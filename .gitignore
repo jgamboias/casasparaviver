@@ -1,1 +1,8 @@
-data/
+# raw downloads only (re-create with scripts/download_data.sh); processed data in site/static/data/ is committed
+/data/
+node_modules/
+.svelte-kit/
+build/
+exports/
+__pycache__/
+.venv/

@@ -4,7 +4,7 @@ Companion to `can-we-fix-our-homes.md`. Covers the method sketch per question, t
 
 ## 1. How Embarriados answers its questions
 
-From the atlas PDF (v5) and their open data model on Zenodo (`model_web.sqlite`, 3,214 areas):
+From the Embarriados atlas (v5) and their open data model on Zenodo (`model_web.sqlite`, 3,214 areas):
 
 - **One unit, one number per indicator.** Each of the 7 indicators is one ratio per area, *min-max scaled to 0–1* across all areas (checked in the data: every indicator spans exactly 0 to 1).
 - **Composite index = equal-weight mean of the 7 scaled indicators, rescaled to 0–1.** Rebuilding it from the published columns gives correlation 1.000 with their `indicador` field. No weighting scheme and no PCA. Areas with a missing indicator have no index (247 of 3,214).
@@ -30,7 +30,7 @@ All of it is in `data/raw/` (gitignored, 1.9 GB). Re-download with `scripts/down
 | INE 0011624 rooms per occupant | `ine/ind_0011624.json` | codes | ✅ 3,092 parishes, 8 bands (now pulled) |
 | INE 0012748 mean income | `ine/ind_0012748.json` (2024), `_2021.json` | codes | ✅ 3,092 parishes, no withheld values |
 | INE 0012757 median income | `ine/ind_0012757.json` (2024) | withheld | ✅ 2,314 of 3,092 parish values withheld (75%), as the doc says; not usable at parish level |
-| Embarriados (reference) | scratchpad only | | Atlas PDF + Zenodo data model |
+| Embarriados (reference) | scratchpad only | | Atlas + Zenodo data model |
 
 **Joins:** all 2,936 BGRI parish codes (mainland + Madeira) appear in every INE table. Re-running the doc's name normalisation gives an exact match for **90.3% of mainland** and **93.3% of Madeira** certificates, which confirms the feasibility figure.
 
@@ -77,16 +77,8 @@ All of it is in `data/raw/` (gitignored, 1.9 GB). Re-download with `scripts/down
 
 **Composite index and types (chapter 04).** Following Embarriados: scale each of the 7 indicators (uninsulated walls, single glazing, uninsulated roofs, overheating risk, overcrowding, 65+, inverted income) 0–1. Use min-max on the shrunk shares, or percentile ranks, which resist outliers better. Index = equal-weight mean, rescaled. "High" = top tercile or a fixed cut, reported as % of parishes and % of residents. Types: k-means (k = 6–8, chosen by silhouette and interpretability) or Ward on the same scaled indicators. Name the types after their dominant indicators, as Embarriados does, and order them by mean index.
 
-## 5. Order of work
 
-1. Build the parish crosswalk (90% automatic, then manual for the rest) and the BGRI-dissolved 2013 parish layer.
-2. Build the certificate table and envelope flags (filtering rule from finding 1).
-3. Look into the missing windows (finding 2) and decide how to handle them before Q1.
-4. Settle the open decisions with a short sensitivity check each: the ambiguous wall class, certificate vs area weighting, the certificate threshold.
-5. Q8 coverage first: it determines where every other map can be trusted.
-6. Q1–Q4, then Q5 what-if, then Q6–Q7 crossings, then the index and types, with Q9 in parallel (independent data).
-
-## 6. Still unverified, or missing
+## 5. Still unverified, or missing
 
 - The certificate validity period (10 years for housing). Check ADENE's rules or the decree (DL 101-D/2020) before writing Q8.
 - The meaning of occupancy-level codes 1–7 in 0011500. Labels are present; map overcrowded = the three "sobrelotado" levels explicitly by label, not by code.

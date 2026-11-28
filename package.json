@@ -1,0 +1,25 @@
+{
+  "name": "casasparaviver",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jgamboias/casasparaviver.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/jgamboias/casasparaviver/issues"
+  },
+  "homepage": "https://github.com/jgamboias/casasparaviver#readme",
+  "private": "true",
+  "devDependencies": {
+    "mapshaper": "^0.6.102"
+  }
+}

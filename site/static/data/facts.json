@@ -1,0 +1,36 @@
+{
+ "certificates": 1711592,
+ "parishes": 2936,
+ "parishes_matched_share": 0.9871,
+ "wall_uninsulated_low": 0.205,
+ "wall_uninsulated_high": 0.7517,
+ "glass_single": 0.444,
+ "roof_uninsulated": 0.6158,
+ "glass_single_stock_weighted": 0.5662,
+ "any_weak_low": 0.551,
+ "any_weak_high": 0.7741,
+ "cohorts_national": {
+  "old_upgraded_glass": 0.3587,
+  "old_upgraded_wall": 0.0877,
+  "old_upgraded_roof": 0.2061,
+  "new_poor_glass": 0.2335,
+  "new_poor_wall": 0.1939,
+  "new_poor_roof": 0.4589
+ },
+ "archetype_r2": {
+  "glass_single": 0.599,
+  "roof_uninsulated": 0.895,
+  "wall_uninsulated_low": 0.992,
+  "wall_uninsulated_high": 0.9
+ },
+ "coverage_wall": 0.9965,
+ "coverage_glass": 0.7671,
+ "coverage_roof": 0.3095,
+ "period_mix_r2": {
+  "glass_single": 0.63,
+  "roof_uninsulated": 0.786,
+  "wall_uninsulated_low": 0.585,
+  "wall_uninsulated_high": 0.809
+ },
+ "min_n": 30
+}

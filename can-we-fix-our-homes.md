@@ -84,7 +84,7 @@ Source: `https://www.sce.pt/estatisticas/download-de-informacao-estatistica/`. I
 
 ## Atlas structure
 
-Mirrors Embarriados: credits and advisory committee, introduction, starting hypothesis, three framing chapters, one spread per indicator, composite index and types, conclusions. Each indicator spread follows the same pattern: expert quote, indicator and data, challenge, policies, one national map and one chart. The site carries interactive maps and open data; the PDF carries the narrative and recommendations.
+Mirrors Embarriados: credits and advisory committee, introduction, starting hypothesis, three framing chapters, one spread per indicator, composite index and types, conclusions. Each indicator spread follows the same pattern: expert quote, indicator and data, challenge, policies, one national map and one chart. The site carries the narrative, recommendations, interactive maps and open data.
 
 **00. Credits and advisory committee.** Embarriados gets much of its authority from a named committee that includes public administration. Equivalent profiles here: ADENE, LNEG, a university building-physics group, a municipal housing company (Gebalis, Domus Social), an energy-poverty NGO. Suggestions only; none approached.
 
@@ -133,7 +133,6 @@ Then seven indicator spreads:
 
 | Format | Role |
 |---|---|
-| PDF atlas (about 25 pages) | Narrative and recommendations; what gets cited and passed around |
 | Website | Map explorer with indicator switcher; "my parish" search opening a parish card (profile, type, comparison with its município); types page; downloads |
 | Open data | Parish indicators, index and types as CSV/GeoPackage, plus the parish-name crosswalk |
 | LinkedIn | One post per indicator spread, then the index, then the types; atlas launch as the synthesis post |
@@ -255,7 +254,7 @@ Other candidates considered, using the same template:
 
 ## Reference: Embarriados
 
-*Embarriados: Atlas de la nueva vulnerabilidad urbana y social de España*, by 300.000 Km/s (Barcelona) and Fundación COTEC. Atlas PDF v5, January 2024.
+*Embarriados: Atlas de la nueva vulnerabilidad urbana y social de España*, by 300.000 Km/s (Barcelona) and Fundación COTEC. Atlas v5, January 2024.
 
 **Question:** if daily mobility had to shrink sharply, which neighbourhoods would lose? The COVID lockdown is used as the limit scenario: on a typical Wednesday, travel fell from 27 to 9 km per inhabitant.
 
@@ -280,7 +279,6 @@ Other candidates considered, using the same template:
 **Open data:** indicators and clusters on Zenodo (record 10500420). No code repository mentioned on the site.
 
 **Links:**
-- Atlas PDF: https://www.embarriados.cotec.es/opendata/Embarriados_v5.pdf
 - Site: https://www.embarriados.cotec.es/
 - datos.gob.es entry: https://datos.gob.es/es/aplicaciones/embarriados
 - Data: https://zenodo.org/records/10500420
