@@ -15,32 +15,32 @@ Principles behind every decision below:
 
 ### Sitemap
 
-Portuguese at the root, English under `/en/` with the **same slugs as Portuguese** (`/en/freguesia/110621/`), so every page has a one-to-one URL in both languages. Parish URLs use the INE code only, with no name slug, because names change and repeat (Santa Maria, São Pedro…).
+Portuguese at the root, English under `/en/` with **English slugs** (`/as-casas/` ↔ `/en/the-homes/`, `/freguesia/110621/` ↔ `/en/parish/110621/`). Every page still has exactly one twin in the other language; the pairing is kept in one route table, not in the URL. Parish URLs use the INE code only, with no name slug, because names change and repeat (Santa Maria, São Pedro…).
 
 | # | Page | PT URL | EN URL | Job |
 |---|---|---|---|---|
 | | Início | `/` | `/en/` | The question, the headline answer, a zoomable national map, the search, the table of contents |
-| 1 | Porque agora | `/porque-agora/` | `/en/porque-agora/` | Introduction and starting hypothesis, merged: why now (EPBD, Eurostat cold-homes figure, heatwaves), and the hypothesis as the page's closing statement |
-| 2 | As casas | `/as-casas/` | `/en/as-casas/` | Framing chapter: stock by period, the archetypes, and "is it just age?" (Q2-A, Q2-E, Q2-B, Q2-C, Q2-D, Q2-F) |
-| 3 | O clima | `/o-clima/` | `/en/o-clima/` | Framing chapter: winter and summer zones, the one-class-hotter what-if |
-| 4 | As pessoas | `/as-pessoas/` | `/en/as-pessoas/` | Framing chapter: income, age and overcrowding; the bivariate insulation × income map |
-| 5 | Indicadores | `/indicadores/` | `/en/indicadores/` | Overview: all seven indicators as linked small-multiple maps, each linking to its page |
-| 5.1 | Paredes sem isolamento | `/indicadores/paredes/` | `/en/indicadores/paredes/` | One question per page (layout in §2.3) |
-| 5.2 | Vidro simples | `/indicadores/vidro-simples/` | `/en/indicadores/vidro-simples/` | 〃 |
-| 5.3 | Coberturas sem isolamento | `/indicadores/coberturas/` | `/en/indicadores/coberturas/` | 〃 |
-| 5.4 | Risco de sobreaquecimento | `/indicadores/sobreaquecimento/` | `/en/indicadores/sobreaquecimento/` | 〃 |
-| 5.5 | Sobrelotação | `/indicadores/sobrelotacao/` | `/en/indicadores/sobrelotacao/` | 〃 |
-| 5.6 | Pessoas com mais de 65 | `/indicadores/mais-de-65/` | `/en/indicadores/mais-de-65/` | 〃 |
-| 5.7 | Capacidade de pagar | `/indicadores/rendimento/` | `/en/indicadores/rendimento/` | 〃 |
-| 6 | Casas desprotegidas | `/casas-desprotegidas/` | `/en/casas-desprotegidas/` | Composite index: national headline, index × income, hex map |
-| 7 | Tipos de freguesia | `/tipos/` | `/en/tipos/` | The 6–8 types on one page, one section each (`#tipo-3` / `#type-3`), each with its own highlight map |
-| 8 | A que ritmo | `/ritmo/` | `/en/ritmo/` | Class mix of newly issued certificates 2014–2026 by município; states plainly what it cannot say about 2030 |
-| 9 | Conclusões | `/conclusoes/` | `/en/conclusoes/` | Recommendations by type: what, from whom, through which instrument |
-| | Explorar | `/explorar/` | `/en/explorar/` | Full-screen map explorer: every indicator, search, parish selection, table view |
-| | A minha freguesia | `/freguesia/` | `/en/freguesia/` | Search page (large search box, list of distritos → municípios → parishes for browsing) |
-| | Ficha de freguesia | `/freguesia/110621/` | `/en/freguesia/110621/` | Parish card, pre-rendered for all 2,936 parishes in both languages |
-| | Dados e método | `/dados/` | `/en/dados/` | Downloads, data dictionary, method per indicator, limits, coverage map, version, citation, licence |
-| | Sobre | `/sobre/` | `/en/sobre/` | Credits, contact, how to report an error |
+| 1 | Porque agora | `/porque-agora/` | `/en/why-now/` | Introduction and starting hypothesis, merged: why now (EPBD, Eurostat cold-homes figure, heatwaves), and the hypothesis as the page's closing statement |
+| 2 | As casas | `/as-casas/` | `/en/the-homes/` | Framing chapter: stock by period, the archetypes, and "is it just age?" (Q2-A, Q2-E, Q2-B, Q2-C, Q2-D, Q2-F) |
+| 3 | O clima | `/o-clima/` | `/en/the-climate/` | Framing chapter: winter and summer zones, the one-class-hotter what-if |
+| 4 | As pessoas | `/as-pessoas/` | `/en/the-people/` | Framing chapter: income, age and overcrowding; the bivariate insulation × income map |
+| 5 | Indicadores | `/indicadores/` | `/en/indicators/` | Overview: all seven indicators as linked small-multiple maps, each linking to its page |
+| 5.1 | Paredes sem isolamento | `/indicadores/paredes/` | `/en/indicators/walls/` | One question per page (layout in §2.3) |
+| 5.2 | Vidro simples | `/indicadores/vidro-simples/` | `/en/indicators/single-glazing/` | 〃 |
+| 5.3 | Coberturas sem isolamento | `/indicadores/coberturas/` | `/en/indicators/roofs/` | 〃 |
+| 5.4 | Risco de sobreaquecimento | `/indicadores/sobreaquecimento/` | `/en/indicators/overheating/` | 〃 |
+| 5.5 | Sobrelotação | `/indicadores/sobrelotacao/` | `/en/indicators/overcrowding/` | 〃 |
+| 5.6 | Pessoas com mais de 65 | `/indicadores/mais-de-65/` | `/en/indicators/over-65/` | 〃 |
+| 5.7 | Capacidade de pagar | `/indicadores/rendimento/` | `/en/indicators/income/` | 〃 |
+| 6 | Casas desprotegidas | `/casas-desprotegidas/` | `/en/unprotected-homes/` | Composite index: national headline, index × income, hex map |
+| 7 | Tipos de freguesia | `/tipos/` | `/en/types/` | The 6–8 types on one page, one section each (`#tipo-3` / `#type-3`), each with its own highlight map |
+| 8 | A que ritmo | `/ritmo/` | `/en/pace/` | Class mix of newly issued certificates 2014–2026 by município; states plainly what it cannot say about 2030 |
+| 9 | Conclusões | `/conclusoes/` | `/en/conclusions/` | Recommendations by type: what, from whom, through which instrument |
+| | Explorar | `/explorar/` | `/en/explore/` | Full-screen map explorer: every indicator, search, parish selection, table view |
+| | A minha freguesia | `/freguesia/` | `/en/parish/` | Search page (large search box, list of distritos → municípios → parishes for browsing) |
+| | Ficha de freguesia | `/freguesia/110621/` | `/en/parish/110621/` | Parish card, pre-rendered for all 2,936 parishes in both languages |
+| | Dados e método | `/dados/` | `/en/data/` | Downloads, data dictionary, method per indicator, limits, coverage map, version, citation, licence |
+| | Sobre | `/sobre/` | `/en/about/` | Credits, contact, how to report an error |
 | | 404 | | | Search box plus links to the home page and the explorer |
 
 Pages exist only for indicators that are in the data contract, so the site can go out with what is ready and lists nothing that isn't. Until the composite index exists, pages 6–9 don't exist, and the home map shows the combined indicator (`any_weak`) instead of the index.
@@ -52,15 +52,15 @@ Pages exist only for indicators that are in the data contract, so the site can g
 - **Mobile header:** wordmark, `PT · EN` and a `Menu` button. The language switch stays outside the menu so it is always one tap away.
 - **Reading order** = the numbered sitemap. Every narrative page ends with a `← anterior / seguinte →` pair that shows the titles. Indicator pages also say "Indicador 2 de 7".
 - **Footer (every page):** repeats the navigation, plus data version ("Dados SCE de fev. 2026 · atualizado a 28 nov. 2026", from `manifest.json`), licence, contact, language switch and theme toggle.
-- **The language switch keeps the page and the state:** same page, same indicator, same selected parish. Explorer query parameters are language-neutral codes, so the switch only swaps the path.
+- **The language switch keeps the page and the state:** same page, same indicator, same selected parish. The switch looks up the page's twin in the route table (`/indicadores/vidro-simples/` ↔ `/en/indicators/single-glazing/`) and carries the query string over unchanged, since explorer parameters are language-neutral codes.
 
 ### Moving between the narrative and the explorer
 
 | From | Link | To |
 |---|---|---|
-| Any map in a chapter or indicator page | `Explorar este mapa →` under the figure | `/explorar/?i=<indicator code>&p=<selected parish, if any>` |
+| Any map in a chapter or indicator page | `Explorar este mapa →` under the figure | `/explorar/?i=<indicator code>&p=<selected parish, if any>` (`/en/explore/?…` in English) |
 | Explorer, indicator panel | `Ler sobre este indicador →` | That indicator's page |
-| Explorer, selected parish | `Ver ficha completa →` | `/freguesia/<code>/` |
+| Explorer, selected parish | `Ver ficha completa →` | `/freguesia/<code>/` (`/en/parish/<code>/`) |
 | Parish card, each indicator row | indicator name → indicator page; `ver no mapa` → explorer with that indicator and this parish selected | |
 | Any page | search (header on desktop, menu on mobile) | parish card |
 | End of every narrative page | "E na sua freguesia?" search box | parish card |
