@@ -1,0 +1,315 @@
+<script>
+  // Zoomable parish map (site-proposal.md §3). SSR shows the static image; the SVG map
+  // replaces it once the geometry and values have loaded.
+  import { onMount } from 'svelte';
+  import { select } from 'd3-selection';
+  import { zoom as d3zoom, zoomIdentity } from 'd3-zoom';
+  import 'd3-transition';
+  import { page } from '$app/state';
+  import { bin, DISTRICTS } from '#lib/indicators.js';
+  import { t, pct, int } from '#lib/i18n/index.js';
+  import { loadGeo, loadValues, staticMap } from './mapdata.js';
+  import { frame } from './geo.js';
+
+  let {
+    lang,
+    indicator, // registry entry
+    version,
+    link, // createMapLink()
+    mode = 'narrative', // 'narrative' | 'app'
+    label, // accessible name of the figure
+    alt, // text for the static image
+    small = false // small multiple: thinner borders, no labels
+  } = $props();
+
+  const uid = $props.id();
+  let geo = $state(null);
+  let vals = $state(null);
+  let svg = $state();
+  let wrap = $state();
+  let tr = $state({ k: 1, x: 0, y: 0 });
+  let settled = $state(1); // k at the end of the last zoom (labels, hatch)
+  let hover = $state(null); // { code, x, y }
+  let hint = $state(null);
+  let widthPx = $state(600);
+  let zoomer, sel, hintTimer;
+  let following = false;
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const byCode = $derived(geo ? new Map(geo.parishes.map((p) => [p.code, p])) : null);
+  const selectedPath = $derived(link.state.selected && byCode?.get(link.state.selected)?.d);
+  const hoverPath = $derived(hover && byCode?.get(hover.code)?.d);
+  const transform = $derived(`translate(${tr.x},${tr.y}) scale(${tr.k})`);
+  const unit = $derived(geo ? widthPx / geo.W : 1); // screen px per viewBox unit
+  const hatchSize = $derived(4 / unit / settled);
+  const box = $derived(geo && geo.madeiraBox);
+  const boxLabel = $derived(box ? place([box[0][0], box[0][1]]) : [0, 0]);
+  const H = $derived(geo?.H ?? page.data.mapH ?? 836);
+  const aspect = $derived(`600 / ${H}`);
+  // Large maps stop at 80 % of the viewport height, so the whole country fits on screen.
+  const maxWidth = $derived(small ? null : `calc(80svh * ${600 / H})`);
+
+  function cls(code) {
+    const [v, , show] = vals.p[code];
+    return show ? `p b${bin(v)}` : 'p thin';
+  }
+
+  // Labels: five cities at national view, district capitals from k ≥ 2 (proposal §3).
+  const labels = $derived(!geo || small ? [] : settled >= 2 ? geo.capitals : geo.cities);
+  const place = (at) => [tr.x + tr.k * at[0], tr.y + tr.k * at[1]];
+
+  // Scale bar from k ≥ 2.
+  const scalebar = $derived.by(() => {
+    if (!geo || tr.k < 2 || small) return null;
+    const pxPerKm = (1000 / geo.metresPerUnit) * tr.k * unit;
+    const km = [1, 2, 5, 10, 20, 50].filter((d) => d * pxPerKm <= 110).pop() ?? 1;
+    return { km, px: km * pxPerKm };
+  });
+
+  function showHint(kind) {
+    if (hint) return;
+    hint = kind;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => (hint = null), 1500);
+  }
+
+  function apply(t) {
+    tr = { k: t.k, x: t.x, y: t.y };
+  }
+
+  const me = {
+    follow(t) {
+      if (!sel) return;
+      following = true;
+      sel.interrupt().call(zoomer.transform, t);
+      following = false;
+      settled = t.k;
+    },
+    zoomBy: (f) => zoomBy(f),
+    flyTo: (name) => flyTo(name)
+  };
+
+  export function zoomBy(f) {
+    sel.transition().duration(reduced() ? 0 : 250).call(zoomer.scaleBy, f);
+  }
+  export function flyTo(name) {
+    const target = name === 'portugal' ? zoomIdentity : (() => {
+      const f = frame(geo.places[name], geo.H);
+      return zoomIdentity.translate(f.x, f.y).scale(f.k);
+    })();
+    sel.transition().duration(reduced() ? 0 : 400).call(zoomer.transform, target);
+  }
+
+  onMount(() => {
+    let cancelled = false;
+    Promise.all([loadGeo(version), loadValues(indicator.code, version)]).then(([g, v]) => {
+      if (cancelled) return;
+      geo = g;
+      vals = v;
+    });
+    const ro = new ResizeObserver(([e]) => (widthPx = e.contentRect.width || 600));
+    ro.observe(wrap);
+    const leave = link.join(me);
+    return () => {
+      cancelled = true;
+      ro.disconnect();
+      leave();
+    };
+  });
+
+  // Attach d3-zoom once the SVG exists.
+  $effect(() => {
+    if (!svg || !geo || zoomer) return;
+    const { W, H } = geo;
+    zoomer = d3zoom()
+      .extent([[0, 0], [W, H]])
+      .scaleExtent([1, 32])
+      .translateExtent([[-0.1 * W, -0.1 * H], [1.1 * W, 1.1 * H]])
+      .filter((e) => {
+        if (e.type === 'wheel') {
+          if (mode === 'app' || e.ctrlKey || e.metaKey) return true;
+          showHint('wheel');
+          return false;
+        }
+        if (e.type === 'touchstart') return mode === 'app' || e.touches.length >= 2;
+        return !e.ctrlKey && !e.button;
+      })
+      .on('zoom', (e) => {
+        apply(e.transform);
+        if (!following) link.broadcast(me, e.transform);
+      })
+      .on('end', (e) => {
+        settled = e.transform.k;
+        if (!following) link.broadcast(me, e.transform);
+      });
+    sel = select(svg).call(zoomer).on('dblclick.zoom', null);
+    if (link.current) me.follow(link.current); // a linked map moved before this one loaded
+  });
+
+  function onpointermove(e) {
+    if (e.pointerType === 'touch') return;
+    const code = e.target?.dataset?.code;
+    if (!code) return (hover = null);
+    const r = wrap.getBoundingClientRect();
+    hover = { code, x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+  }
+  function onclick(e) {
+    const code = e.target?.dataset?.code;
+    if (!code) return;
+    link.state.selected = link.state.selected === code ? null : code;
+  }
+  function onkeydown(e) {
+    const step = 40;
+    const k = { '+': 1.5, '=': 1.5, '-': 1 / 1.5, _: 1 / 1.5 }[e.key];
+    if (k) zoomBy(k);
+    else if (e.key === '0') flyTo('portugal');
+    else if (e.key === 'Escape') link.state.selected = null;
+    else if (e.key.startsWith('Arrow')) {
+      const d = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+      sel.transition().duration(reduced() ? 0 : 150).call(zoomer.translateBy, d[0] / tr.k, d[1] / tr.k);
+    } else return;
+    e.preventDefault();
+  }
+  function ontouchmove(e) {
+    if (mode === 'narrative' && e.touches.length === 1) showHint('touch');
+  }
+
+  function tip(code) {
+    const p = byCode.get(code);
+    const [v, n, show] = vals.p[code];
+    const mun = vals.mun[code.slice(0, 4)];
+    return {
+      name: p.name,
+      where: `${p.mun} · ${DISTRICTS[p.dist] ?? ''}`,
+      value: show ? pct(lang, v) : null,
+      n: show ? t(lang, `ind.${indicator.code}.n`, { n: int(lang, n) }) : t(lang, `ind.${indicator.code}.thin`, { n: int(lang, n) }),
+      cmp: show ? t(lang, 'map.mun', { mun: pct(lang, mun), pt: pct(lang, vals.pt) }) : null
+    };
+  }
+  const tipData = $derived(hover && vals && byCode ? tip(hover.code) : null);
+</script>
+
+<div class="map ramp-{indicator.ramp}" class:small class:app={mode === 'app'} bind:this={wrap}
+     style:aspect-ratio={aspect} style:max-width={maxWidth}>
+  {#if !geo || !vals}
+    <img src={staticMap(indicator.code, version)} {alt} width="600" height={page.data.mapH} />
+  {:else}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+    <svg bind:this={svg} viewBox="0 0 {geo.W} {geo.H}" role="application" aria-roledescription="map" aria-label={label}
+         tabindex="0" {onkeydown} {ontouchmove}
+         class="zk{settled >= 8 ? 4 : settled >= 4 ? 3 : settled >= 2 ? 2 : 1}"
+         data-bin={link.state.bin ?? undefined}>
+      <defs>
+        <pattern id="{uid}-h" patternUnits="userSpaceOnUse" width={hatchSize} height={hatchSize}
+                 patternTransform="rotate(45)">
+          <rect width={hatchSize} height={hatchSize} class="nd" />
+          <line x1="0" y1="0" x2="0" y2={hatchSize} class="hl" stroke-width={hatchSize / 4} />
+        </pattern>
+      </defs>
+      <g {transform}>
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <g class="parishes" style:--hatch-fill="url(#{uid}-h)" {onpointermove} onpointerleave={() => (hover = null)} {onclick}>
+          {#each geo.parishes as p (p.code)}
+            <path d={p.d} class={cls(p.code)} data-code={p.code} />
+          {/each}
+        </g>
+        <path class="mun" d={geo.munMesh} />
+        <path class="dist" d={geo.districtMesh} />
+        <rect class="frame" x={box[0][0]} y={box[0][1]} width={box[1][0] - box[0][0]} height={box[1][1] - box[0][1]} />
+        {#if hoverPath}<path class="hover" d={hoverPath} />{/if}
+        {#if selectedPath}<path class="selected" d={selectedPath} />{/if}
+      </g>
+      {#if !small}
+        <g class="labels" aria-hidden="true" style:font-size="{11 / unit}px" style:stroke-width="{3 / unit}px">
+          <text x={boxLabel[0] + 4 / unit} y={boxLabel[1] + 12 / unit} class="box-label">{t(lang, 'map.madeira')}</text>
+          {#each labels as l (l.name)}
+            {@const [x, y] = place(l.at)}
+            <text {x} {y} text-anchor="middle">{l.name}</text>
+          {/each}
+        </g>
+      {/if}
+    </svg>
+
+    {#if scalebar}
+      <div class="scalebar" aria-hidden="true">
+        <span style:width="{scalebar.px}px"></span>{t(lang, 'map.km', { n: scalebar.km })}
+      </div>
+    {/if}
+
+    {#if tipData}
+      <div class="tooltip" role="presentation"
+           style:left="{hover.x > hover.w - 260 ? hover.x - 252 : hover.x + 12}px"
+           style:top="{hover.y > hover.h - 140 ? hover.y - 120 : hover.y + 12}px">
+        <div class="t-name">{tipData.name}</div>
+        <div class="t-where">{tipData.where}</div>
+        {#if tipData.value}<div class="t-value">{tipData.value}</div>{/if}
+        <div class="t-n">{tipData.n}</div>
+        {#if tipData.cmp}<div class="t-cmp">{tipData.cmp}</div>{/if}
+      </div>
+    {/if}
+
+    {#if hint}
+      <div class="hint" aria-live="polite">{t(lang, hint === 'wheel' ? 'map.hint.wheel' : 'map.hint.touch')}</div>
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .map { position: relative; width: 100%; margin-inline: auto; user-select: none; -webkit-user-select: none; }
+  img, svg { display: block; width: 100%; height: 100%; }
+  svg { touch-action: pan-y; cursor: grab; overflow: hidden; }
+  .app svg { touch-action: none; }
+  svg:active { cursor: grabbing; }
+  svg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .parishes :global(path) {
+    stroke: var(--parish-border); stroke-width: 0.4px; vector-effect: non-scaling-stroke;
+    transition: opacity 150ms, fill 300ms;
+  }
+  .parishes :global(path.thin) { fill: var(--hatch-fill); }
+  .nd { fill: var(--nodata); }
+  .hl { stroke: var(--hatch); }
+  @media (max-width: 640px) { .parishes :global(path) { stroke-width: 0.25px; } }
+  .small .parishes :global(path) { stroke-width: 0.15px; }
+  .zk3 .parishes :global(path) { stroke-width: 0.6px; }
+  .zk4 .parishes :global(path) { stroke-width: 0.75px; }
+
+  .mun { fill: none; stroke: var(--mun-border); stroke-width: 0.5px; vector-effect: non-scaling-stroke; display: none; pointer-events: none; }
+  .zk2 .mun, .zk3 .mun, .zk4 .mun { display: inline; }
+  .dist { fill: none; stroke: var(--district-border); stroke-width: 0.8px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .small .dist { stroke-width: 0.5px; }
+  .frame { fill: none; stroke: var(--axis); stroke-width: 0.75px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .hover { fill: none; stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .selected { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+
+  svg[data-bin] .parishes :global(path) { opacity: 0.25; }
+  svg[data-bin='0'] .parishes :global(path.b0),
+  svg[data-bin='1'] .parishes :global(path.b1),
+  svg[data-bin='2'] .parishes :global(path.b2),
+  svg[data-bin='3'] .parishes :global(path.b3),
+  svg[data-bin='4'] .parishes :global(path.b4) { opacity: 1; }
+
+  .labels text {
+    font-family: var(--sans); font-weight: 500; fill: var(--ink); pointer-events: none;
+    paint-order: stroke; stroke: var(--paper); stroke-linejoin: round;
+  }
+  .labels .box-label { fill: var(--ink-2); stroke: none; }
+
+  .scalebar { position: absolute; left: 8px; bottom: 8px; font: 400 0.75rem var(--sans); color: var(--ink-2); display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
+  .scalebar span { height: 5px; border: 1px solid var(--ink-2); border-top: 0; }
+
+  .tooltip {
+    position: absolute; z-index: 5; max-width: 240px; pointer-events: none;
+    background: var(--paper); border: 1px solid var(--ink-2); border-radius: 8px; padding: 12px;
+    box-shadow: var(--shadow); font: 400 0.8125rem/1.35 var(--sans); color: var(--ink-2);
+  }
+  .t-name { color: var(--ink); font-weight: 500; }
+  .t-value { color: var(--ink); font-weight: 700; font-size: 1.0625rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .t-cmp { margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .hint {
+    position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+    background: color-mix(in oklab, var(--ink) 85%, transparent); color: var(--paper);
+    padding: 8px 14px; border-radius: var(--radius); font: 500 0.875rem var(--sans); pointer-events: none;
+  }
+</style>
