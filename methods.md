@@ -1,6 +1,18 @@
-# How the atlas answers its nine questions
+# How the atlas answers its questions
 
-This document explains, in plain terms, how each of the atlas's nine questions is answered. For each question it covers:
+This page explains, in plain terms, how each of the atlas's questions is answered. The nine questions are:
+
+1. Where are the worst-insulated homes?
+2. Is it just building age?
+3. Poor envelopes in the coldest winters
+4. Where will homes overheat?
+5. What if summers get one class hotter?
+6. Who can pay to fix it?
+7. Who is exposed?
+8. How far can the certificates be trusted?
+9. Are newly certified homes getting better? *(in preparation: not yet on the site)*
+
+For each question it covers:
 
 - what is measured;
 - how it is computed, and why that way;
@@ -8,18 +20,19 @@ This document explains, in plain terms, how each of the atlas's nine questions i
 - the limits of the answer.
 
 Every alternative carries a **status**:
-- **open**: a decision not yet taken;
+- **under review**: a choice that may still change; published values use the method described;
 - **kept as a check**: computed and published beside the main result;
 - **set aside**: considered and not used, with the reason.
 
-All numbers are from build `20261130T075951`. The code files are listed at the end.
+All numbers are from build `20261130T120011`. The code files are listed at the end.
 
 > **Words used here**
 > - **Certificate**: an energy certificate (SCE, issued by ADENE) for one home or one whole building. "Homes" below always means *certified* homes, and counts are certificates.
-> - **Parish (freguesia), município, distrito**: Portugal's three administrative levels. The atlas uses the 2,936 parishes of mainland Portugal and Madeira (2013 boundaries), in 289 municípios (278 on the mainland, 11 in Madeira). The mainland has 18 distritos; Madeira and Porto Santo are treated as two more.
+> - **Parish (freguesia), municipality (município), district (distrito)**: Portugal's three administrative levels. The atlas uses the 2,936 parishes of mainland Portugal and Madeira (2013 boundaries), in 289 municipalities (278 on the mainland, 11 in Madeira). The mainland has 18 districts; Madeira and Porto Santo are treated as two more.
 > - **Climate zones**: the building regulation puts every place in a winter zone, from I1 (mildest) to I3 (coldest), and a summer zone, from V1 (mildest) to V3 (hottest). The zone depends on location and altitude.
 > - **Share**: the percentage of certificates with a given feature, for example single glazing.
-> - **95% interval**: the range the true value very probably lies in, given how many certificates there are.
+> - **Adjusted estimate**: a parish's share, steadied against chance. In parishes with few certificates it is pulled toward the municipality's share, so chance doesn't create extremes (see "Small parishes" below).
+> - **Uncertainty range (95% interval)**: the range the true value very probably lies in, given how many certificates there are.
 > - **Rank correlation (Spearman's ρ)**: from −1 to +1. It measures how far two parish rankings agree: 0 is no relation, and ±0.5 is a clear but loose relation.
 
 ---
@@ -36,7 +49,7 @@ All numbers are from build `20261130T075951`. The code files are listed at the e
   Certificates exist only for homes that were sold, rented, built or renovated, or certified voluntarily. They are **not a census of homes**. Question 8 measures how much of the stock they cover.
 - **Census 2021 (INE, small-area statistics).** Per small area: dwellings, residents, ages, and buildings by construction period.
 - **INE tables.** Mean income per taxpayer (2021 and 2024), overcrowding and rooms per person.
-- **Monthly certificate statistics (ADENE).** Counts of certificates issued per month, município and energy class, 2014–2026. Used only for question 9.
+- **Monthly certificate statistics (ADENE).** Counts of certificates issued per month, municipality and energy class, 2014–2026. Used only for question 9.
 
 ### From a certificate to a parish
 
@@ -49,11 +62,11 @@ The certificate file gives the parish as free text. That text is matched to the 
 5. a list of several old parishes that all belong to one union (4.2%);
 6. close spelling (0.3%).
 
-99.8% of certificates are matched. The other 2,886 count in município and national figures, but not in parish figures.
+99.8% of certificates are matched. The other 2,886 count in municipality and national figures, but not in parish figures.
 
 ### What counts as a "weak" element
 
-Each certificate gets **one class per element**: the class of the wall, roof or window type that covers the largest area. Ties go to the worse class, so a certificate is never counted as better than its data show.
+Each certificate gets **one class per element**: the class of its main wall, roof or window, meaning the type that covers the largest area. Ties go to the worse class, so a certificate is never counted as better than its data show.
 
 | Element | Weak when | Note |
 |---|---|---|
@@ -63,38 +76,38 @@ Each certificate gets **one class per element**: the class of the wall, roof or 
 
 Each share counts only the certificates that record that element. For example, single glazing is a share of certificates with windows, not of all certificates.
 
-### Small parishes: shrinkage and intervals
+### Small parishes: adjusted estimates and intervals
 
-**The idea.** A parish with 20 certificates gives a very noisy share: the true value could be about 20 points higher or lower, enough to move it two colour classes on the map. So every map built from certificates shows a **"shrunk"** estimate instead of the raw share.
+**The idea.** A parish with 20 certificates gives a very noisy share: the true value could be about 20 points higher or lower, enough to move it two colour classes on the map. So every map built from certificates shows an **adjusted estimate** instead of the raw share.
 
-- The estimate is a weighted average of the parish's own share and its município's share.
-- The município's share counts as if it were about 15–25 extra certificates (about 50 for the heat maps).
-- A parish with 20 certificates therefore ends up roughly halfway between its own share and its município's. A parish with 2,000 moves by about 1%.
-- Technically this is an empirical-Bayes beta-binomial model.
+- The estimate is a weighted average of the parish's own share and its municipality's share.
+- The municipality's share counts as if it were about 15–25 extra certificates (about 50 for the heat maps).
+- A parish with 20 certificates therefore ends up roughly halfway between its own share and its municipality's. A parish with 2,000 moves by about 1%.
+- Technically this is an empirical-Bayes beta-binomial model ("shrinkage").
 
-Maps not built from certificates (income, age, coverage) are not shrunk.
+Maps not built from certificates (income, age, coverage) are not adjusted.
 
 **Details.**
 
-- **Small municípios.** In a município with fewer than 3 parishes that have data for the map, the município's share would be mostly the parish's own, so the pull would go nowhere. Those parishes are pulled toward their **distrito** instead. Porto Santo, a distrito of one parish, uses Madeira's.
+- **Small municipalities.** In a municipality with fewer than 3 parishes that have data for the map, the municipality's share would be mostly the parish's own, so the pull would go nowhere. Those parishes are pulled toward their **district** instead. Porto Santo, a district of one parish, uses Madeira's.
 - **The interval.** Each estimate has a 95% interval. It accounts for three things:
   - the parish's own number of certificates;
   - the uncertainty in how strong the pull should be;
-  - the uncertainty in the município's own share.
-- **Calibration check.** Shares are simulated from the fitted model, using the real parish sizes and município structure, and the method is run on them.
+  - the uncertainty in the municipality's own share.
+- **Calibration check.** Shares are simulated from the fitted model, using the real parish sizes and municipality structure, and the method is run on them.
   - The 95% intervals contained the true value 95% of the time.
   - When shares are generally low it was 94.5%, and 93.5% when the true share is under 3%.
-  - Small municípios have too few parishes for this check to say much: 6 parishes, with 97% in one scenario and 87% in the other.
+  - Small municipalities have too few parishes for this check to say much: 6 parishes, with 97% in one scenario and 87% in the other.
 - **Display rule.** The site shows the estimate from 15 certificates, with the observed share beside it in the readout. The raw share on its own is considered usable from 30 certificates.
 
-**Open choices in the shrinkage.**
+**Choices under review in the adjusted estimates.**
 
 | Question | Method followed | Alternatives |
 |---|---|---|
-| **A. Should a parish's own certificates count in the target it is pulled toward?** *Open.* | Yes, the parish is included. Where one parish holds most of a município's certificates, its target is mostly its own share. | **Leave the parish out**: the target becomes the município's share without that parish (in municípios with 3 or more parishes). Values change little, by a median of 0.04 points and at most about 2 points on the glazing map. The largest changes are in mid-sized parishes that hold half or more of a small município's certificates. Small neighbours of a dominant parish hardly move: without themselves, their target is still mostly the dominant parish. It is a small code change. |
-| **B. What target is used when the distrito has fewer than 3 parishes with data?** *Open.* | The national share. Today this affects one parish on one map: Bacelo e Senhora da Saúde (Évora), on "exposed if V2 warms". It is the only parish in its distrito with assessable homes in summer zone V2. Its estimate is 0.05% (interval 0.03–0.07%); its own share is 0.17% (1 of 573 assessable homes). | (1) Use the parish's own share: the value becomes 0.17%, which breaks the rule that a parish is never pulled toward itself. (2) Use a neighbouring distrito: needs a rule for which one. (3) Mark the parish "not applicable": blanks a parish that has data. |
-| **C. How much uncertainty is allowed for the município's share?** *Open.* | The município's share is re-estimated many times from its parishes, picked again at random. With only a few parishes, that makes the share look less uncertain than it is: with 3 parishes, about a fifth less. So the spread is scaled up by √(G/(G−1)), where G is the number of parishes with data in the município (or distrito, where that is the target). It widens intervals only in municípios with few parishes; its effect on the maps is small. | Drop the scaling and accept slightly narrower intervals in municípios with few parishes. |
-| **D. How often is the method tested?** *Open.* | One calibration check, for single glazing. | **One calibration check per map** built from certificates: walls, roofs, any weak element, cold-zone walls and the three heat maps. About 3–4 more minutes per build (an estimate). It checks that the intervals are honest *if the model is right*; it cannot show that the model is wrong for an indicator. The heat-map problem (Q4) was of that second kind, and was caught by checking estimates against the zone caps. |
+| **A. Should a parish's own certificates count in the target it is pulled toward?** *Under review.* | Yes, the parish is included. Where one parish holds most of a municipality's certificates, its target is mostly its own share. | **Leave the parish out**: the target becomes the municipality's share without that parish (in municipalities with 3 or more parishes). Values change little, by a median of 0.04 points and at most about 2 points on the glazing map. The largest changes are in mid-sized parishes that hold half or more of a small municipality's certificates. Small neighbours of a dominant parish hardly move: without themselves, their target is still mostly the dominant parish. |
+| **B. What target is used when the district has fewer than 3 parishes with data?** *Under review.* | The national share. Today this affects one parish on one map: Bacelo e Senhora da Saúde (Évora), on "If V2 warms". It is the only parish in its district with assessable homes in summer zone V2. Its estimate is 0.05% (interval 0.03–0.07%); its own share is 0.17% (1 of 573 assessable homes). | (1) Use the parish's own share: the value becomes 0.17%, which breaks the rule that a parish is never pulled toward itself. (2) Use a neighbouring district: needs a rule for which one. (3) Mark the parish "not applicable": blanks a parish that has data. |
+| **C. How much uncertainty is allowed for the municipality's share?** *Under review.* | The municipality's share is re-estimated many times from its parishes, picked again at random. With only a few parishes, that makes the share look less uncertain than it is: with 3 parishes, about a fifth less. So the spread is scaled up by √(G/(G−1)), where G is the number of parishes with data in the municipality (or district, where that is the target). It widens intervals only in municipalities with few parishes; its effect on the maps is small. | Drop the scaling and accept slightly narrower intervals in municipalities with few parishes. |
+| **D. How often is the method tested?** *Under review.* | One calibration check, for single glazing. | **One calibration check per map** built from certificates: walls, roofs, any weak element, cold-zone walls and the three heat maps. It checks that the intervals are honest *if the model is right*; it cannot show that the model is wrong for an indicator. The heat-map problem (Q4) was of that second kind, and was caught by checking estimates against the zone caps. |
 
 ---
 
@@ -102,7 +115,7 @@ Maps not built from certificates (income, age, coverage) are not shrunk.
 
 **What is measured.** Per parish, four shares of certificates:
 
-- uninsulated walls (low and high reading);
+- uninsulated walls (lower and upper reading);
 - single glazing;
 - uninsulated roof;
 - at least one weak element.
@@ -110,15 +123,15 @@ Maps not built from certificates (income, age, coverage) are not shrunk.
 **How, and why.**
 
 1. Each share counts only the certificates that record that element.
-2. The maps show the shrunk estimate with its 95% interval. The raw share of every parish is in the downloadable data; it is considered reliable from 30 certificates.
+2. The maps show the adjusted estimate with its uncertainty range (95% interval). The raw share of every parish is in the downloadable data; it is considered reliable from 30 certificates.
 3. Nationally:
    - single glazing 44%;
    - uninsulated roofs 62%;
-   - uninsulated walls 21–75%;
+   - uninsulated walls 21% (lower reading) to 75% (upper reading);
    - at least one weak element 55–77%.
 4. **One class per certificate: the element type with the largest area.** For single glazing two other readings were computed: by area (44.4%, the same) and "any single-glazed window" (46.8%). They were not computed for walls or roofs.
 5. **Missing windows are not filled in.** Filling them in from certificates of the same parish and period moves single glazing by less than 0.1 point.
-6. **Madeira is a special case for walls.** Its certifiers rarely use the ambiguous wall type, which makes its low wall reading look worse. The site text says so.
+6. **Madeira is a special case for walls.** Its certifiers rarely use the ambiguous wall type, which makes its lower wall reading look worse. The site text says so.
 
 **Alternatives.**
 
@@ -146,9 +159,9 @@ Maps not built from certificates (income, age, coverage) are not shrunk.
 2. **Spread between parishes within one period**, compared with what chance alone would give. Within a period, the differences between parishes are 1.5 to 3 times as large as chance alone would produce.
 3. **Expected vs observed.** A parish's expected share is what it would have if every home had the national rate for its construction period.
    - The period mix explains 63% of the differences between parishes for glazing and 78% for roofs.
-   - The rest, observed minus expected, is the "not just age" part. It is also shrunk, here toward the expected value.
-4. **A model that separates município from parish differences.** This is a simplified version of the standard model for this (a "mixed" logistic model), written by hand because the usual statistics library isn't installed. It also accounts for building type (house or flat).
-   - Take two parishes with the same mix of building ages and types. Typically, the odds of single glazing in the worse one are 1.6 times those in the better one (1.4 times if both are in the same município).
+   - The rest, observed minus expected, is the "not just age" part. It is also adjusted, here toward the expected value. The site shows it as the **"allowing for age"** view of the walls, windows and roofs maps.
+4. **A model that separates municipality from parish differences.** This is a simplified version of the standard model for this (a "mixed" logistic model), checked by simulation. It also accounts for building type (house or flat).
+   - Take two parishes with the same mix of building ages and types. Typically, the odds of single glazing in the worse one are 1.6 times those in the better one (1.4 times if both are in the same municipality).
    - For a share near 45%, 1.6 times the odds is roughly 45% against 57%.
    - Its 95% intervals contained the true value about 93% of the time in simulation.
 5. **Old stock upgraded, new stock still poor.** Three separate shares each.
@@ -159,7 +172,7 @@ Maps not built from certificates (income, age, coverage) are not shrunk.
    - The four groups explain 60% of the differences between periods for glazing and 90% for roofs.
    - Walls can't test them, because the wall types are defined by age.
    - The certificates can't confirm the 1981–2005 "cavity wall" group: 60–80% of its walls are recorded with the ambiguous type, and single glazing changes sharply inside it (67% in 1991–95, 15% in 2001–05).
-7. **Re-weighting to the census stock.** Certificates over-represent recent homes. So each parish's rate per age band is re-weighted to the census's count of buildings in each of its five age bands, using the município's or distrito's rate where the parish has too few certificates in a band.
+7. **Re-weighting to the census stock.** Certificates over-represent recent homes. So each parish's rate per age band is re-weighted to the census's count of buildings in each of its five age bands, using the municipality's or district's rate where the parish has too few certificates in a band.
    - Single glazing among certificates of homes built before the census is 47%.
    - Re-weighted to the census age mix it is 57%: 56.6% by buildings, 56.3% by dwellings.
    - Of the gap from the 44% headline, 2.6 points come from leaving out post-census homes, 9.3 from which periods get certified, and 0.3 from counting buildings rather than dwellings.
@@ -168,8 +181,8 @@ Maps not built from certificates (income, age, coverage) are not shrunk.
 
 | | Method followed | Alternatives |
 |---|---|---|
-| Model for step 4 | Simplified moment-based version, checked by simulation (about 93%) | (1) The full mixed model, which needs software not installed here. *Set aside for that reason.* (2) **Penalised quasi-likelihood**: the current estimate repeated 3–5 times on adjusted data, about 60 lines of new code. It is expected to reduce the remaining under-estimate of the município-level differences, but would need its own simulation check. It would change the downloadable parish effects and the odds ratios quoted above; no site text quotes them. *Open.* |
-| Census weights | Buildings per age band for the parish values, and for the version also adjusted by building size. Dwelling weights are computed only nationally. | **Dwellings per age band everywhere.** Each small area's dwellings are spread over its buildings' age bands. This removes the "buildings, not dwellings" caveat. It is itself an approximation: it assumes dwellings are spread evenly over a small area's buildings. The exact source, an INE table of dwellings by building period, is not held. Nationally the difference is 0.3 points; in parishes of blocks of flats it could be larger. *Open.* |
+| Model for step 4 | Simplified moment-based version, checked by simulation (about 93%) | (1) The full mixed model. *Set aside for now;* the simplified version is checked by simulation. (2) **Penalised quasi-likelihood**: the current estimate repeated 3–5 times on adjusted data. It is expected to reduce the remaining under-estimate of the municipality-level differences, but would need its own simulation check. It would change the downloadable parish effects and the odds ratios quoted above; no site text quotes them. *Under review.* |
+| Census weights | Buildings per age band for the parish values, and for the version also adjusted by building size. Dwelling weights are computed only nationally. | **Dwellings per age band everywhere.** Each small area's dwellings are spread over its buildings' age bands. This removes the "buildings, not dwellings" caveat. It is itself an approximation: it assumes dwellings are spread evenly over a small area's buildings. The exact source, an INE table of dwellings by building period, is not held. Nationally the difference is 0.3 points; in parishes of blocks of flats it could be larger. *Under review.* |
 
 **Limits.**
 
@@ -187,7 +200,7 @@ Maps not built from certificates (income, age, coverage) are not shrunk.
 1. **Has the stock adapted to the cold?** Element shares are compared by winter zone. Each zone's rates are re-weighted to the same national mix of construction periods, so that the older stock of the interior doesn't drive the comparison. Madeira is left out because of how its certifiers record walls.
    - Answer: certified homes on the mainland are not better insulated in the cold zones.
    - Walls are uninsulated in 20–74% of homes in I2 + I3, against 19–76% in I1.
-2. **Per parish.** The map shows the share of uninsulated walls among certificates in I2 or I3 (high reading: the ambiguous wall type counted as uninsulated), shrunk like the Q1 maps.
+2. **Per parish.** The map shows the share of uninsulated walls among certificates in I2 or I3 (high reading: the ambiguous wall type counted as uninsulated), adjusted like the Q1 maps.
    - I3 alone has too few certificates for a map: 298 parishes have 30 or more.
    - Parishes with no cold-zone certificates are **not applicable** and left blank, which is different from "too few".
 
@@ -215,7 +228,7 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
    - Across five threshold variants the national share runs from 20% to 30%, and parish rankings agree with the default at ρ 0.50–0.96.
 3. **Per parish, respecting the climate zone.** The zone is set by location and altitude, not by chance, so a parish whose assessable homes are all in mild zone V1 cannot have any risk. The share is therefore split in two:
    - (share of assessable homes in V2/V3) × (share at risk among them);
-   - only the second part is shrunk toward the município, and the zone share is taken as observed;
+   - only the second part is adjusted toward the municipality, and the zone share is taken as observed;
    - no parish can show more risk than its zone mix allows;
    - parishes with every assessable home in V1 (for example Folgosinho and Sabugueiro) are **not applicable**.
 
@@ -224,7 +237,7 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 | | Method followed | Alternatives |
 |---|---|---|
 | Threshold for "large glazing" | Median for the building type, on scaled area | National median (raw or scaled), top third, "half of all glass faces south or west". *Kept as checks.* |
-| Parishes with very few in-zone certificates. *Open.* | When a parish has only one certificate in the zone and its município's rate is close to 0% or to 100%, the estimate's distribution is so lopsided that its average (the published value) falls outside its own 95% interval. The interval is **widened to contain the estimate**. Affected parishes: 3 shown on "exposed if V2 warms", and 6 on the strict version (which has no map); all values are under 0.25%. Four strict-version parishes, all in Vila Nova de Gaia, have an interval of zero width. | (1) Publish the **median** instead of the average as the estimate, for every parish. The median always lies inside the interval, but all values would move slightly, and the estimates would no longer add up exactly to the certificate counts. (2) Hide parishes with few in-zone certificates: with a threshold of 5, 120 of the 1,563 parishes now shown on "exposed if V2 warms" would disappear. (3) Relax the site's "estimate inside its interval" rule: the site would then show an estimate outside its own interval for these parishes. |
+| Parishes with very few in-zone certificates. *Under review.* | When a parish has only one certificate in the zone and its municipality's rate is close to 0% or to 100%, the estimate's distribution is so lopsided that its average (the published value) falls outside its own 95% interval. The interval is **widened to contain the estimate**. Affected parishes: 3 shown on "If V2 warms", and 6 on the strict version (which has no map); all values are under 0.25%. Four strict-version parishes, all in Vila Nova de Gaia, have an interval of zero width. | (1) Publish the **median** instead of the average as the estimate, for every parish. The median always lies inside the interval, but all values would move slightly, and the estimates would no longer add up exactly to the certificate counts. (2) Hide parishes with few in-zone certificates: with a threshold of 5, 120 of the 1,563 parishes now shown on "If V2 warms" would disappear. (3) Relax the site's "estimate inside its interval" rule: the site would then show an estimate outside its own interval for these parishes. |
 
 **Limits.**
 
@@ -259,11 +272,11 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 
 **How, and why.**
 
-1. **Rank correlations**, nationally and within each distrito. The within-distrito version removes the north/south and coast/interior contrasts. Intervals come from resampling whole municípios, because neighbouring parishes resemble each other.
+1. **Rank correlations**, nationally and within each district. The within-district version removes the north/south and coast/interior contrasts. Intervals come from resampling whole municipalities, because neighbouring parishes resemble each other.
    - Levels barely follow income: single glazing −0.08.
    - Upgrades do: windows +0.22, walls +0.25, roofs +0.47.
 2. **A regression** of window upgrades on income.
-   - It compares parishes in the same distrito and of similar density.
+   - It compares parishes in the same district and of similar density.
    - It uses the 593 parishes with at least 30 pre-1961 certificates with windows.
    - **Weights.** Big urban parishes have many certificates. Weighted by certificate count, the 21 parishes of Lisboa held a third of the weight. So no parish counts for more than the parish at the 95th percentile of certificate counts.
    - **Result.** 10% more income goes with about 2 percentage points more old homes with upgraded windows, for example 36% instead of 34% (95% interval 1.0–2.4). Across weightings it is 1.3 to 2.1 points. The direction holds in every version; the size depends on how much the cities weigh.
@@ -277,9 +290,9 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 
 | | Method followed | Alternatives |
 |---|---|---|
-| Regression weights. *Open.* | Certificate counts, capped at the 95th percentile. Unweighted, square-root, uncapped and without-Lisboa fits are kept as checks. | Make another weighting the default, or report only the range. |
-| Checking how much single places drive the result. *Open.* | For this regression: the largest município's share of the weight, the fit without it, and the middle value of the resampled fits. | Also show which 10 parishes alone move the result most (Cook's distance), for this regression and for the Q8 coverage model, and the Q8 fit without its largest município. Notebook output only. |
-| Caveat sentence on the site. *Open.* | "These are upper bounds: only about half of these certificates record the windows." | Add "**and 40% the roof**". The same sentence quotes roof upgrades, which rest on fewer certificates (39.9% of pre-1961 certificates record a roof). Needs one new published number. |
+| Regression weights. *Under review.* | Certificate counts, capped at the 95th percentile. Unweighted, square-root, uncapped and without-Lisboa fits are kept as checks. | Make another weighting the default, or report only the range. |
+| Checking how much single places drive the result. *Under review.* | For this regression: the largest municipality's share of the weight, the fit without it, and the middle value of the resampled fits. | Also show which 10 parishes alone move the result most (Cook's distance), for this regression and for the Q8 coverage model, and the Q8 fit without its largest municipality. |
+| Caveat sentence on the site | "These are upper bounds: only about half of these certificates record the windows, and about 40% the roof, and the old homes that record them may be the very ones that were renovated." The roof share (39.9% of pre-1961 certificates record a roof) is a published number. | The earlier version mentioned windows only. *Replaced.* |
 
 **Limits.**
 
@@ -295,7 +308,7 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 
 **How, and why.**
 
-1. **Rank correlations** of each population layer with each indicator, nationally and within distrito. Older residents live in older buildings: the over-65 share correlates at ρ 0.60 with the glazing *expected from building age*, against 0.46 with the observed glazing.
+1. **Rank correlations** of each population layer with each indicator, nationally and within district. Older residents live in older buildings: the over-65 share correlates at ρ 0.60 with the glazing *expected from building age*, against 0.46 with the observed glazing.
 2. **Over- or under-represented in the worst fifth.** Parishes are ranked on the estimate, so small parishes don't fill the top.
    - The fifth of parishes with the highest estimated single glazing is home to 18.5% of all residents and 19.9% of people over 65. The ratio is 1.08 (95% interval 1.00–1.17): about the same, or slightly more.
    - Overcrowded households: ratio 1.14.
@@ -306,12 +319,12 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 
 | Method followed | Alternatives |
 |---|---|
-| Worst fifth of shown parishes, ranked on estimates | Other cut-offs (worst tenth, worst third). *Open.* Ranking on raw shares. *Set aside:* it was the earlier method, and small parishes filled the top. |
+| Worst fifth of shown parishes, ranked on estimates | Other cut-offs (worst tenth, worst third). *Under review.* Ranking on raw shares. *Set aside:* it was the earlier method, and small parishes filled the top. |
 
 **Limits.**
 
 - These are co-locations, not proof that the same people live in the poor homes.
-- Neighbouring parishes are similar (a spatial check confirms it strongly), so the intervals come from resampling whole municípios.
+- Neighbouring parishes are similar (a spatial check confirms it strongly), so the intervals come from resampling whole municipalities.
 
 ---
 
@@ -325,7 +338,7 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 **How, and why.**
 
 1. **What goes with coverage.** Coverage is compared with income, rented share, recent construction, blocks of flats, vacant or second homes and density. The comparison is on a ratio scale, so a parish going from 10% to 20% counts the same as one going from 20% to 40%.
-   - Together these account for 64–71% of the variation, depending on whether big parishes weigh more (79% with distrito).
+   - Together these account for 64–71% of the variation, depending on whether big parishes weigh more (79% once the district is added).
    - Rented, recent and richer parishes have more certificates in every version.
    - This describes associations, not causes.
 2. **Does coverage bias what the certificates show?** Inside each parish, certificates' construction periods are compared with the census mix.
@@ -336,12 +349,13 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 
 | Method followed | Alternatives |
 |---|---|
-| Census mix by buildings, compared with whole-building certificates | Census mix by **dwellings** (each small area's dwellings spread over its buildings' age bands), compared with all certificates. This removes the unit caveat, but it is itself an approximation: it assumes dwellings are spread evenly over a small area's buildings. *Open.* |
-| How much single places drive the model: not shown for this model | See Q6. *Open.* |
+| Census mix by buildings, compared with whole-building certificates | Census mix by **dwellings** (each small area's dwellings spread over its buildings' age bands), compared with all certificates. This removes the unit caveat, but it is itself an approximation: it assumes dwellings are spread evenly over a small area's buildings. *Under review.* |
+| How much single places drive the model: not shown for this model | See Q6. *Under review.* |
 
 **Limits.**
 
-- The validity period of residential certificates (believed to be 10 years) is unconfirmed.
+- The 10-year validity of residential certificates is not yet confirmed in the text of the law.
+- According to ADENE, detached houses with 50 m² of floor area or less are exempt from certification (Decree-Law 101-D/2020, art. 18), so very small houses may be under-represented.
 - The file has no issue date per certificate.
 - There is no sales variable to compare coverage with.
 
@@ -349,7 +363,7 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 
 ## Q9. Are newly certified homes getting better?
 
-**What is measured.** The energy class mix of certificates issued each year for **existing homes**, 2014–2026, nationally and per município. Classes are scored A+ = 1 … F = 8. This is the **flow** of new certificates, not the stock.
+**What is measured.** The energy class mix of certificates issued each year for **existing homes**, 2014–2026, nationally and per municipality. Classes are scored A+ = 1 … F = 8. This is the **flow** of new certificates, not the stock.
 
 **How, and why.**
 
@@ -361,17 +375,17 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
    - Between 2017 and 2025, certificates in the good classes (A+ to B-) went from 10% to 13%, and those in the poor classes (E–F) from 33% to 30%.
    - The average class improved by about 0.03 class steps a year, roughly one step in 35 years.
    - Allowing for the smaller size of homes certified lately, and for region, changes this very little.
-3. **Per município.** A weighted straight-line trend in the yearly mean class.
+3. **Per municipality.** A weighted straight-line trend in the yearly mean class.
    - Its uncertainty is the larger of two estimates: one from sample sizes, one from year-to-year scatter.
-   - Municípios need at least 30 certificates every year.
-   - A município is "improving" or "worsening" only when its 95% interval excludes zero: 64 improving, 6 worsening, 184 with no clear trend. About 13 would be flagged by chance alone.
-   - For the map, trends are shrunk toward the national trend.
+   - Municipalities need at least 30 certificates every year.
+   - A municipality is "improving" or "worsening" only when its 95% interval excludes zero: 64 improving, 6 worsening, 184 with no clear trend. About 13 would be flagged by chance alone.
+   - For the map, trends are adjusted toward the national trend.
 
 **Alternatives.**
 
 | Method followed | Alternatives |
 |---|---|
-| Weighted straight-line trend of the mean class, with conservative uncertainty | An **ordinal model**, which treats the classes as ordered categories rather than as numbers 1–8; it is the standard model for class counts. It needs software not installed here, or substantial new code. The national sentences would change little; the município map would get better-founded trends. *Open.* |
+| Weighted straight-line trend of the mean class, with conservative uncertainty | An **ordinal model**, which treats the classes as ordered categories rather than as numbers 1–8; it is the standard model for class counts. It needs substantial new code. The national sentences would change little; the municipality map would get better-founded trends. *Under review.* |
 
 **Limits.**
 
@@ -389,7 +403,7 @@ The risk can only be judged when both a roof and oriented windows are recorded: 
 | Every number quoted on the site | `site/static/data/facts*.json` |
 | Matching certificates to parishes | `pipeline/parishes.py`, `pipeline/crosswalk_manual.csv` |
 | Element classes | `pipeline/envelope.py` |
-| Shrinkage, intervals, calibration | `pipeline/stats.py` (`eb_shares`, `eb_calibration`) |
+| Adjusted estimates, intervals, calibration | `pipeline/stats.py` (`eb_shares`, `eb_calibration`) |
 | Every method choice and its effect | `site/static/data/figures/sensitivity.csv` |
-| Published columns | `site/static/data/README.md` |
+| Published columns | the data dictionary on the site; technical notes in `site/static/data/README.md` |
 | Full rebuild | `scripts/build_data.sh` |

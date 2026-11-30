@@ -403,7 +403,7 @@ def shrunk_residual(g, min_n=1):
     g.attrs["signal_sd"] = np.sqrt(max(s2 - binom, 0)); g.attrs["prior_m"] = M
     return g
 
-shr = {k: shrunk_residual(adj[k]) for k in ["glass_single", "roof_uninsulated"]}
+shr = {k: shrunk_residual(adj[k]) for k in ["glass_single", "roof_uninsulated", "wall_uninsulated_low"]}
 pd.DataFrame({k: {"between-parish SD of the age-adjusted effect (points)": v.attrs["signal_sd"] * 100,
                   "expected by chance per side (2.5% of parishes)": round(0.025 * len(v)),
                   "parishes clearly worse than age predicts (lower bound > 0)": int((v.resid_lo > 0).sum()),
@@ -806,6 +806,8 @@ for k in ["glass_single", "roof_uninsulated", "wall_uninsulated_low", "wall_unin
 for k, v in shr.items():
     for c in ["resid_eb", "resid_lo", "resid_hi"]:
         par[f"{k}_{c}"] = v[c]
+    par[f"n_{k}_resid"] = v.n                                   # certificates with a construction period
+    par[f"show_{k}_resid_eb"] = par[f"n_{k}_resid"].fillna(0) >= MIN_N_EB
 for k, v in lgt.items():
     for c in ["effect_pp", "effect_lo", "effect_hi"]:
         par[f"{k}_age_{c}"] = v[c]
@@ -842,6 +844,15 @@ mun_tbl.index.name = "mun_code"
 mun_out = mun_tbl[[*EB_IND, *{v for v in EB_IND.values()}]].round(4)
 for c in set(EB_IND.values()):
     mun_out[c] = mun_out[c].astype(int)
+# município "compared with age": observed minus what the national period rates predict, from all its certificates
+def mun_resid(df, elem, bad):
+    d = df.dropna(subset=[elem, "period"]).assign(bad=lambda x: x[elem].isin(bad))
+    d = d.assign(exp=d.period.map(d.groupby("period").bad.mean()))
+    g = d.groupby("mun_code")[["bad", "exp"]].mean()
+    return g.bad - g.exp
+for elem, bad, key in [("glass", ["single"], "glass_single"), ("roof", ["uninsulated"], "roof_uninsulated"),
+                       ("wall", ["uninsulated"], "wall_uninsulated_low")]:
+    mun_out[f"{key}_resid"] = mun_resid(det, elem, bad).reindex(mun_out.index).round(4)
 mun_out.reset_index().to_csv(OUT / "municipio_q1q2.csv", index=False)
 
 mun = ine.drop_duplicates("mun_code").set_index("mun_code").mun_name
@@ -894,6 +905,17 @@ sens_rows = [
      "result": int(par.show_glass_single_eb.sum() - par.show_glass.eq(True).sum()), "rho_vs_default": np.nan}]
 log_sensitivity(OUT / "figures/sensitivity.csv", "q1_q2", sens_rows)
 
+# by construction period, for the text: single glazing before 1981 (range of the periods) and after 2006 (pooled)
+PRE1981 = ["≤1945", "1946–1960", "1961–1970", "1971–1980"]
+POST2006 = ["após 2006", "2006–2010", "2011–2013", "2014–2020", "após 2021"]
+post2006 = det.loc[det.period.isin(POST2006) & det.glass.notna(), "glass"].eq("single").mean()
+# roofs: the three Alentejo distritos lead the mainland (the claim in the roofs map title)
+ALENTEJO = {"PORTALEGRE", "ÉVORA", "EVORA", "BEJA"}
+top3 = set(dist.drop(index=["FUNCHAL"], errors="ignore").roof_uninsulated.nlargest(3).index.str.upper())
+assert len(top3 & ALENTEJO) == 3, f"roofs: top three mainland distritos are {top3}, not the Alentejo"
+_r = det[det.Distrito.str.upper().isin(ALENTEJO) & det.roof.notna()]
+roof_alentejo = _r.roof.eq("uninsulated").mean()
+
 facts = {
     "certificates": int(len(det)), "parishes": int(len(ine)), "parishes_matched_share": round(float(det.code.notna().mean()), 4),
     "wall_uninsulated_low": round(float(nat.wall_uninsulated_low), 4), "wall_uninsulated_high": round(float(nat.wall_uninsulated_high), 4),
@@ -908,6 +930,11 @@ facts = {
     "glass_single_imputed": round(float(nat_imputed), 4), "glass_single_raked": round(float(nat_raked), 4),
     "element_rho_min": round(float(min(agree_pairs)), 2), "element_rho_max": round(float(max(agree_pairs)), 2),
     "old_glass_recorded": round(float(cohort_cov.loc["old_upgraded_glass", "recorded (share of cohort)"]), 4),
+    "old_roof_recorded": round(float(cohort_cov.loc["old_upgraded_roof", "recorded (share of cohort)"]), 4),
+    "glass_single_pre1981_min": round(float(per.loc[PRE1981, "glass_single"].min()), 4),
+    "glass_single_pre1981_max": round(float(per.loc[PRE1981, "glass_single"].max()), 4),
+    "glass_single_post2006": round(float(post2006), 4),
+    "roof_uninsulated_alentejo": round(float(roof_alentejo), 4),
     "built": NOW(), "build_id": BUILD_ID, "notebook": "notebooks/q1_q2_insulation.ipynb",
 }
 json.dump(facts, open(OUT / "facts.json", "w"), indent=1, ensure_ascii=False)

@@ -41,7 +41,12 @@
  "element_rho_min": 0.65,
  "element_rho_max": 0.73,
  "old_glass_recorded": 0.5235,
- "built": "2026-11-30T08:04:42",
- "build_id": "20261130T075951",
+ "old_roof_recorded": 0.3986,
+ "glass_single_pre1981_min": 0.6317,
+ "glass_single_pre1981_max": 0.7218,
+ "glass_single_post2006": 0.0308,
+ "roof_uninsulated_alentejo": 0.8128,
+ "built": "2026-11-30T12:03:11",
+ "build_id": "20261130T120011",
  "notebook": "notebooks/q1_q2_insulation.ipynb"
 }

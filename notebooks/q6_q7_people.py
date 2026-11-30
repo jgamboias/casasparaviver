@@ -97,6 +97,24 @@ age["density_log"] = np.log10(age.N_INDIVIDUOS / (age.Shape_Area / 1e6))
 assert np.isfinite(age.density_log).all(), "a parish has no area (BGRI field names differ between files?)"
 
 ppl = q1[["name", "mun_code"]].join(income).join(crowd).join(age)
+
+# "Interior" for the map titles: the eight inland distritos (Bragança, Vila Real, Viseu, Guarda, Castelo Branco,
+# Portalegre, Évora, Beja), by INE distrito code. A coarse split, used only to check a "more inland" sentence.
+INTERIOR = {"02", "04", "05", "07", "09", "12", "17", "18"}
+inl = age.index.str[:2].isin(INTERIOR)
+over65_interior = age.N_INDIVIDUOS_65_OU_MAIS[inl].sum() / age.N_INDIVIDUOS[inl].sum()
+over65_rest = age.N_INDIVIDUOS_65_OU_MAIS[~inl].sum() / age.N_INDIVIDUOS[~inl].sum()
+assert over65_interior > over65_rest, "over-65 share is not higher inland"
+print(f"over 65: inland distritos {over65_interior:.1%}, rest {over65_rest:.1%}")
+
+# Eurostat ilc_mdes01: share of people unable to keep their home adequately warm (context line on the home page)
+es = json.loads((RAW / "eurostat/ilc_mdes01.json").read_text())
+_t = {v: k for k, v in es["dimension"]["time"]["category"]["index"].items()}
+_g = es["dimension"]["geo"]["category"]["index"]
+_nt = len(_t)
+cold = {g: {int(_t[int(i) % _nt]): v for i, v in es["value"].items() if int(i) // _nt == gi} for g, gi in _g.items()}
+cold_year = max(set(cold["PT"]) & set(cold["EU27_2020"]))
+print("unable to keep home warm, %:", {g: cold[g][cold_year] for g in cold}, cold_year)
 print("missing:", ppl[["income_2021", "income_2024", "overcrowded_share", "under1_room_share", "over65_share"]].isna().sum().to_dict())
 nat = {"overcrowded": crowd.overcrowded.sum() / crowd.households.sum(), "over65": age.N_INDIVIDUOS_65_OU_MAIS.sum() / age.N_INDIVIDUOS.sum(),
        "under1_room": (rpw[under1].sum(axis=1).sum() / rpw["T"].sum()), "income_2021": inc["pt_2021"], "income_2024": inc["pt_2024"]}
@@ -530,10 +548,13 @@ facts = {
     "over65_in_worst_glass": round(float(rg["over 65"]), 4), "residents_in_worst_glass": round(float(rg["residents"]), 4),
     "overcrowded_ratio_worst_glass": round(float(rg["ratio overcrowded"]), 2),
     "over65_in_worst_heat": round(float(rep.loc["heat_risk", "over 65"]), 4), "residents_in_worst_heat": round(float(rep.loc["heat_risk", "residents"]), 4),
+    "over65_share_interior": round(float(over65_interior), 4), "over65_share_rest": round(float(over65_rest), 4),
+    "eurostat_cold_pt": round(cold["PT"][cold_year] / 100, 4), "eurostat_cold_eu": round(cold["EU27_2020"][cold_year] / 100, 4),
+    "eurostat_cold_year": int(cold_year),
 }
 json.dump(facts, open(OUT / "facts_q6q7.json", "w"), indent=1, ensure_ascii=False)
 update_manifest(ROOT, OUT, "q6_q7_people",
-                inputs=[ROOT / "data/interim/parishes.geojson"] + [RAW / "ine" / f for f in ["ind_0012748_2021.json", "ind_0012748.json", "ind_0011500.json", "ind_0011624.json"]]
+                inputs=[ROOT / "data/interim/parishes.geojson"] + [RAW / "ine" / f for f in ["ind_0012748_2021.json", "ind_0012748.json", "ind_0011500.json", "ind_0011624.json"]] + [RAW / "eurostat/ilc_mdes01.json"]
                 + [OUT / "parish_q1q2.csv", OUT / "parish_q3q5.csv"] + [RAW / "bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg", RAW / "bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg"],
                 outputs=[f for f in written(OUT) if f.name != "manifest.json"])
 facts

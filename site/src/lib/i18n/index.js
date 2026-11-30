@@ -5,7 +5,7 @@ const messages = { pt, en };
 import { LOCALE, fmt, pct, int, num } from './format.js';
 export { LOCALE, pct, int, num, factVars, FACT_FORMATS } from './format.js';
 
-/** t('pt', 'fig.q1a.title', { n: 3 }) — missing keys fail loudly (check:i18n catches them first). */
+/** t('pt', 'ind.glass_single.title', vars) — missing keys fail loudly (check:i18n catches them first). */
 export function t(lang, key, vars = {}) {
   const s = messages[lang]?.[key];
   if (s == null) throw new Error(`Missing message "${key}" (${lang})`);

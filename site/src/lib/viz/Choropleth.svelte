@@ -6,7 +6,7 @@
   import { zoom as d3zoom, zoomIdentity } from 'd3-zoom';
   import 'd3-transition';
   import { page } from '$app/state';
-  import { bin, DISTRICTS } from '#lib/indicators.js';
+  import { colour, DISTRICTS } from '#lib/indicators.js';
   import { t, int, value } from '#lib/i18n/index.js';
   import { loadGeo, loadValues, staticMap } from './mapdata.js';
   import { frame } from './geo.js';
@@ -51,7 +51,7 @@
 
   function cls(code) {
     const [v, , show, , , na] = vals.p[code];
-    return show ? `p b${bin(v, indicator.breaks)}` : na ? 'p na' : 'p thin';
+    return show ? `p b${colour(indicator, v)}` : na ? 'p na' : 'p thin';
   }
 
   // Labels: five cities at national view, district capitals from k ≥ 2 (proposal §3).
@@ -205,7 +205,9 @@
       n: na ? t(lang, `ind.${indicator.code}.na`)
         : show && raw != null ? t(lang, 'map.observed', { raw: fmt(raw), n: t(lang, `ind.${indicator.code}.n`, { n: int(lang, n) }) })
         : show || !indicator.show ? t(lang, `ind.${indicator.code}.n`, { n: int(lang, n) }) : t(lang, `ind.${indicator.code}.thin`, { n: int(lang, n) }),
-      cmp: show ? (mun != null ? t(lang, 'map.mun', { mun: fmt(mun), pt: fmt(vals.pt) }) : t(lang, 'map.pt', { pt: fmt(vals.pt) })) : null
+      cmp: !show ? null
+        : vals.pt == null ? (mun != null ? t(lang, 'map.mun.only', { mun: fmt(mun) }) : null)
+        : mun != null ? t(lang, 'map.mun', { mun: fmt(mun), pt: fmt(vals.pt) }) : t(lang, 'map.pt', { pt: fmt(vals.pt) })
     };
   }
   const tipData = $derived(hover && vals && byCode ? tip(hover.code) : null);
@@ -227,17 +229,22 @@
           <rect width={hatchSize} height={hatchSize} class="nd" />
           <line x1="0" y1="0" x2="0" y2={hatchSize} class="hl" stroke-width={hatchSize / 4} />
         </pattern>
+        <!-- not applicable: dots, so it differs from the hatch by texture as well as colour -->
+        <pattern id="{uid}-d" patternUnits="userSpaceOnUse" width={hatchSize} height={hatchSize}>
+          <rect width={hatchSize} height={hatchSize} class="na-bg" />
+          <circle cx={hatchSize / 2} cy={hatchSize / 2} r={hatchSize / 6} class="na-dot" />
+        </pattern>
       </defs>
       <g {transform}>
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <g class="parishes" style:--hatch-fill="url(#{uid}-h)" {onpointermove} onpointerleave={() => (hover = null)} {onclick}>
+        <g class="parishes" style:--hatch-fill="url(#{uid}-h)" style:--na-fill="url(#{uid}-d)" {onpointermove} onpointerleave={() => (hover = null)} {onclick}>
           {#each geo.parishes as p (p.code)}
             <path d={p.d} class={cls(p.code)} data-code={p.code} />
           {/each}
         </g>
         <path class="mun" d={geo.munMesh} />
         <path class="dist" d={geo.districtMesh} />
-        <rect class="frame" x={box[0][0]} y={box[0][1]} width={box[1][0] - box[0][0]} height={box[1][1] - box[0][1]} />
+        <rect class="frame" class:dash={indicator.madeira} x={box[0][0]} y={box[0][1]} width={box[1][0] - box[0][0]} height={box[1][1] - box[0][1]} />
         {#if hoverPath}<path class="hover" d={hoverPath} />{/if}
         {#if selectedPath}<path class="selected" d={selectedPath} />{/if}
       </g>
@@ -290,7 +297,9 @@
     transition: opacity 150ms, fill 300ms;
   }
   .parishes :global(path.thin) { fill: var(--hatch-fill); }
-  .parishes :global(path.na) { fill: var(--paper); }
+  .parishes :global(path.na) { fill: var(--na-fill); }
+  .na-bg { fill: var(--paper); }
+  .na-dot { fill: var(--hatch); }
   .nd { fill: var(--nodata); }
   .hl { stroke: var(--hatch); }
   @media (max-width: 640px) { .parishes :global(path) { stroke-width: 0.25px; } }
@@ -303,6 +312,7 @@
   .dist { fill: none; stroke: var(--district-border); stroke-width: 0.8px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .small .dist { stroke-width: 0.5px; }
   .frame { fill: none; stroke: var(--axis); stroke-width: 0.75px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .frame.dash { stroke: var(--ink-2); stroke-dasharray: 4 3; }
   .hover { fill: none; stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .selected { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
 

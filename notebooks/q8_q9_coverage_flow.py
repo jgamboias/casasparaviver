@@ -77,6 +77,14 @@ cv["show_coverage"] = cv.certificates_all > 0          # a structural zero (no m
 pre = ~det.post2021
 nat_cov = pre.sum() / bg.N_ALOJAMENTOS_FAMILIARES.sum()
 nat_cov_usual = pre.sum() / bg.N_ALOJAMENTOS_FAM_CLASS_RHABITUAL.sum()
+# "Interior" for the map titles: the eight inland distritos (Bragança, Vila Real, Viseu, Guarda, Castelo Branco,
+# Portalegre, Évora, Beja), by INE distrito code. A coarse split, used only to check a "more inland" sentence.
+INTERIOR = {"02", "04", "05", "07", "09", "12", "17", "18"}
+inl = cv.index.str[:2].isin(INTERIOR)
+cov_interior = cv.certificates[inl].sum() / cv.N_ALOJAMENTOS_FAMILIARES[inl].sum()
+cov_rest = cv.certificates[~inl].sum() / cv.N_ALOJAMENTOS_FAMILIARES[~inl].sum()
+assert cov_interior < cov_rest, "coverage is not lower inland"
+print(f"coverage: inland distritos {cov_interior:.1%}, rest {cov_rest:.1%}")
 print(f"national (all certificates, without post-2021 homes): {nat_cov:.1%} of family dwellings, {nat_cov_usual:.1%} of usual-residence dwellings")
 print(f"post-2021 certificates: {det.post2021.mean():.1%} of all · parishes with no certificate: {(cv.certificates_all == 0).sum()} "
       f"(largest: {cv[cv.certificates_all == 0].N_ALOJAMENTOS_FAMILIARES.max():.0f} dwellings)")
@@ -490,6 +498,7 @@ facts = {
     "built": NOW(), "build_id": BUILD_ID, "notebook": "notebooks/q8_q9_coverage_flow.ipynb",
     "coverage": round(float(nat_cov), 4), "coverage_usual": round(float(nat_cov_usual), 4),
     "coverage_median_parish": round(float(cv.coverage.median()), 4),
+    "coverage_interior": round(float(cov_interior), 4), "coverage_rest": round(float(cov_rest), 4),
     "coverage_r2_drivers_min": round(float(min(r2s["weighted"], r2s["unweighted"])), 2),
     "coverage_r2_drivers_max": round(float(max(r2s["weighted"], r2s["unweighted"])), 2),
     "coverage_r2_fe": round(float(r2s["weighted + distrito FE"]), 2),

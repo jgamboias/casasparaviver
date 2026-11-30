@@ -50,7 +50,7 @@ Pages exist only for indicators that are in the data contract, so the site can g
 - **Header (every page):** wordmark (links home) · `Atlas ▾` · `Explorar` · `A minha freguesia` · `Dados e método` · `Sobre` · language switch `PT · EN` · theme toggle. The header does not stay fixed on narrative pages. The explorer has its own fixed app header (§2.4).
 - **`Atlas ▾`** opens a panel listing the reading order with numbers 1–9, indicators indented under 5. On mobile the panel is the menu itself.
 - **Mobile header:** wordmark, `PT · EN` and a `Menu` button. The language switch stays outside the menu so it is always one tap away.
-- **Reading order** = the numbered sitemap. Every narrative page ends with a `← anterior / seguinte →` pair that shows the titles. Indicator pages also say "Indicador 2 de 7".
+- **Reading order** = the numbered sitemap. Every narrative page ends with a `← anterior / seguinte →` pair that shows the titles. Indicator pages carry the kicker "As casas · Indicador" (no "n of 7" count until all indicator pages exist).
 - **Footer (every page):** repeats the navigation, plus data version ("Dados SCE de fev. 2026 · atualizado a 28 nov. 2026", from `manifest.json`), licence, contact, language switch and theme toggle.
 - **The language switch keeps the page and the state:** same page, same indicator, same selected parish. The switch looks up the page's twin in the route table (`/indicadores/vidro-simples/` ↔ `/en/indicators/single-glazing/`) and carries the query string over unchanged, since explorer parameters are language-neutral codes.
 
@@ -69,11 +69,11 @@ Explorer URL: `?i=glass_single&p=110621&v=resid`. `i` is the indicator code from
 
 ### Page contents, in order
 
-**Início.** (1) Question as title, standfirst with the headline number. (2) Search box. (3) Zoomable national map of the headline indicator with its legend. (4) Three stat tiles (e.g. 44 % single glazing · 62 % uninsulated roofs · 1.71M certificates read). (5) Table of contents: numbered list of chapters with one-line summaries; indicators as a 7-item grid with a small swatch of their ramp. (6) Two entry blocks: "Explorar o mapa" and "Descarregar os dados". (7) Credits line, then the footer.
+**Início.** (1) Question as title, standfirst with the headline number. (2) Search box. (3) Zoomable national map of the headline indicator with its legend. (4) Three stat tiles, each with its denominator (e.g. "44 % of certificates that record windows have single glazing (windows are recorded in 77 %)" · "62 % of certificates that record a roof have an uninsulated roof (only 31 % record one)" · "1 711 592 residential energy certificates analysed (Feb 2026)"). (5) Table of contents: numbered list of chapters with one-line summaries; indicators as a 7-item grid with a small swatch of their ramp. (6) Two entry blocks: "Explorar o mapa" and "Descarregar os dados". (7) Credits line, then the footer.
 
 **Chapter (1–4, 6–9).** (1) Kicker "Capítulo 2 · As casas". (2) Title as a question or statement. (3) Standfirst: the answer in two sentences. (4) Data line: "Dados: ADENE SCE (fev. 2026), INE Censos 2021 · 8 min de leitura". (5) Body text with figures between paragraphs. Each figure sits right after the paragraph that names its finding. Definitions sit in inline `<details>` blocks ("O que conta como parede sem isolamento?"). (6) "E na sua freguesia?" search. (7) Previous/next.
 
-**Indicator page (5.x).** Same order as an Embarriados spread, with the map moved first: (1) Kicker "Indicador 2 de 7 · As casas". (2) Title as the question ("Onde ainda há vidro simples?"). (3) Standfirst with the national figure. (4) The national map, zoomable, with a `Valor / Face à idade` view switch where a residual exists. (5) Definition box: what is counted, denominator, coverage, minimum certificates, source. (6) "O desafio": why it matters (text). (7) The indicator's chart (from the atlas table). (8) "Políticas" (text). (9) Search, then previous/next indicator.
+**Indicator page (5.x).** Same order as an Embarriados spread, with the map moved first: (1) Kicker "As casas · Indicador". (2) Title as the question ("Onde ainda há vidro simples?"). (3) Standfirst with the national figure. (4) The national map, zoomable, with a `Valor / Face à idade` view switch where a residual exists. (5) Definition box: what is counted, denominator, coverage, minimum certificates, source. (6) "O desafio": why it matters (text). (7) The indicator's chart (from the atlas table). (8) "Políticas" (text). (9) Search, then previous/next indicator.
 
 **Explorer.** Indicator list, legend, map, selection panel, `Mapa / Tabela` toggle, source line and downloads.
 
@@ -97,7 +97,7 @@ Desktop:
 │ Atlas da habitação e do clima                              Sobre   PT · EN  ◐ │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│  Conseguimos arranjar as nossas      │  [legend ░░▒▒▓▓██  ▨ < 30 cert.]      │
+│  Que casas precisam de ser melhoradas│  [legend ░░▒▒▓▓██  ▨ < 30 cert.]      │
 │  casas a tempo?                      │ ┌───────────────────────────┐  [+]    │
 │                                      │ │▓▓▓▓▓▓▓▓▓▓                 │  [−]    │
 │  Standfirst: 55 % dos certificados   │ │▓▓▓▓▓▓▓▓▓▓▓▓               │  [⌂]    │
@@ -138,7 +138,7 @@ Mobile:
 ┌─────────────────────────────────┐
 │ Casas para viver  PT·EN  Menu   │
 ├─────────────────────────────────┤
-│ Conseguimos arranjar as         │
+│ Que casas precisam de ser       │
 │ nossas casas a tempo?           │
 │                                 │
 │ Standfirst (2 sentences)        │
@@ -187,7 +187,7 @@ Desktop: a 680 px text column, centred. Figures break out to 1040 px ("wide") wh
 │           │ legend                                        │                   │
 │           │ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  │                   │
 │           │ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  │                   │
-│           │ Fonte … · Nota amostra … · Ver dados · Descarregar │              │
+│           │ Fonte … · Nota amostra … · Ver tabela · Descarregar dados (CSV) │              │
 │           └──────────────────────────────────────────────┘                   │
 │                 Body paragraph ……………………………                                 │
 │                 ▸ O que conta como parede sem isolamento?   (<details>)      │
@@ -219,7 +219,7 @@ Mobile: one column with 16 px gutters. Charts use the full content width. Maps g
 │ legend                          │
 │ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ │
 │ ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ │
-│ Fonte … Ver dados · Descarregar │
+│ Fonte … Ver tabela · Descarr.   │
 │ Body …                          │
 │ ▸ O que conta como …?           │
 │ E na sua freguesia? ⌕           │
@@ -256,7 +256,7 @@ The map uses the wide frame. In the static previews the Lisbon/Porto/Madeira ins
 │           │ │└────┘                 0─50 km│ │ Ver ficha completa → │    │   │
 │           │ └──────────────────────────────┘ └──────────────────────┘    │   │
 │           │ Fonte: ADENE, SCE… · Nota: 729 freguesias com menos de 30… │   │
-│           │ Ver dados · Descarregar · Explorar este mapa →              │   │
+│           │ Ver tabela · Descarregar · Explorar este mapa →             │   │
 │           └──────────────────────────────────────────────────────────────┘   │
 │                 ┌──────────────────────────────────────┐                     │
 │                 │ DEFINIÇÃO                              │  (tinted box)      │
@@ -297,7 +297,7 @@ Mobile: the map is full-bleed. Controls sit above the map, so a thumb doesn't co
 │ │ 38 %  (município 45, PT 44) │ │
 │ │ Ver ficha completa →        │ │
 │ └─────────────────────────────┘ │
-│ Fonte … · Ver dados · Descarr.  │
+│ Fonte … · Ver tabela · Descarr. │
 │ Explorar este mapa →            │
 │ DEFINIÇÃO box                   │
 │ O DESAFIO …                     │
@@ -323,7 +323,7 @@ Desktop:
 │ ○ Paredes          │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓      [−]    │ Lisboa·Lisboa  │
 │ ● Vidro simples    │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓      [⌂]    │                │
 │ ○ Coberturas       │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             │ Vidro simples  │
-│ ○ Combinado        │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             │ 38 % ██████░░  │
+│ ○ Elemento fraco   │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             │ 38 % ██████░░  │
 │ O CLIMA            │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             │ ┆mun 45 ┆PT 44 │
 │ ○ Zona de inverno  │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             │ 2 140 cert.    │
 │ ○ Sobreaquecimento │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             │                │
@@ -391,7 +391,7 @@ Desktop: two columns. The left column (fixed while scrolling) holds the locator 
 │ │░▓▓[■]▓░ zoomable, opens  │                     de 2 140 cert. · no mapa → │
 │ │▓░▓▓░▓ on the parish +    │  Paredes s/ isol.  12–61 % ·─[●━━━]┆──┆─·      │
 │ │░▓░▓▓░ neighbours         │  Coberturas s/ is. 55 %   ·────┆──●─┆─·        │
-│ └──────────────────────────┘  Combinado          …                           │
+│ └──────────────────────────┘  Elemento fraco     …                           │
 │ Tipo 3 · Centros históricos   O CLIMA                                        │
 │ renovados  (badge → /tipos/)  Zona de inverno I1 · Zona de verão V3          │
 │                               Risco de sobreaquecimento   …                  │
@@ -486,7 +486,7 @@ Why not the alternatives:
 |---|---|---|
 | Zoom buttons | `+` `−` `⌂` (reset to Portugal), stacked top-right inside the map, 32 px | same, 44 px targets |
 | Place buttons | above or beside the map (`Portugal · Lisboa · Porto · Madeira`) | one row above the map |
-| Scroll wheel / trackpad on **narrative pages** | does **not** zoom; the page scrolls. `Ctrl`/`⌘` + wheel zooms. The first plain wheel over the map shows "Use Ctrl + scroll para ampliar" for 1.5 s | n/a |
+| Scroll wheel / trackpad on **narrative pages** | does **not** zoom; the page scrolls. `Ctrl`/`⌘` + wheel zooms. The first plain wheel over the map shows "Para ampliar, use Ctrl (ou ⌘) e a roda do rato" for 1.5 s | n/a |
 | Scroll wheel on **explorer** | zooms directly (the page doesn't scroll there) | n/a |
 | Drag | pans (cursor `grab`) | **narrative pages:** one finger scrolls the page (`touch-action: pan-y`), two fingers pan and pinch, with the hint "Use dois dedos para mover o mapa" on the first one-finger drag. **Explorer and parish card locator:** one finger pans |
 | Pinch | trackpad pinch zooms | zooms |
@@ -621,11 +621,11 @@ Portuguese runs longer than English, so every title, button and switcher label i
 │ └───────────────────────────────────────────┘              │
 │ Fonte: ADENE, SCE, certificados válidos (fev. 2026); INE…  │
 │ Nota: 729 freguesias com menos de 30 certificados…        │
-└ Ver dados · Descarregar · Explorar este mapa →             ┘
+└ Ver tabela · Descarregar · Explorar este mapa →            ┘
 ```
 
 - No border or background around figures. Each figure is set off by spacing and a hairline under its source line.
-- `Ver dados` swaps the plot for its table in place.
+- `Ver tabela` swaps the plot for its table in place.
 - The frame is the same in the 1200×628 cards:
   - **Size and type:** 48 px margins; title at 40 px.
   - **Layout:** for maps, the national map on the left two-thirds, with Lisbon and Porto insets stacked on the right. Madeira sits in its box on the main map, as on the site.

@@ -1,5 +1,6 @@
 <script>
   import { href } from '#lib/routes.js';
+  import { t } from '#lib/i18n/index.js';
   let { lang, route } = $props();
   const id = $derived(route?.id ?? 'home');
   const other = $derived(lang === 'pt' ? 'en' : 'pt');
@@ -8,7 +9,7 @@
   $effect(() => { search = location.search; });
 </script>
 
-<span class="switch">
+<span class="switch" role="group" aria-label={t(lang, 'nav.lang')}>
   {#each ['pt', 'en'] as l (l)}
     {#if l === lang}
       <b lang={l}>{l.toUpperCase()}</b>

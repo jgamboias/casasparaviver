@@ -14,6 +14,12 @@
     <div>
       <a class="name" href={href('home', lang)}>{t(lang, 'site.name')}</a>
       <p class="data">{t(lang, 'footer.data', { release, built })}</p>
+      <p class="data">
+        <a href={href('sobre', lang)}>{t(lang, 'about.kicker')}</a> ·
+        <a href={href('sobre', lang, '#cite')}>{t(lang, 'about.cite.h')}</a> ·
+        <a href={href('sobre', lang, '#licence')}>{t(lang, 'about.licence.h')}</a>
+      </p>
+      <p class="data">{t(lang, 'footer.licence')}</p>
       <div class="tools"><LangSwitch {lang} {route} /><ThemeToggle {lang} /></div>
     </div>
     <nav aria-label={t(lang, 'nav.atlas')}><AtlasMenu {lang} current={route?.id} /></nav>

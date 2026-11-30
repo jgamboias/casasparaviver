@@ -1,7 +1,7 @@
 // Static map image per indicator: shown while the interactive map loads and when JS is off.
 // Keeps the Lisboa and Porto insets (site-proposal.md §3), placed in the sea west of the coast.
 import { error } from '@sveltejs/kit';
-import { indicators, byCode, bin } from '#lib/indicators.js';
+import { indicators, byCode, colour } from '#lib/indicators.js';
 import { data, mapValues } from '#lib/server/data.js';
 import { prepare, W } from '#lib/viz/geo.js';
 import { svgThemeCss } from '#lib/theme/palettes.js';
@@ -19,7 +19,7 @@ export function GET({ params }) {
   const paths = g.parishes
     .map(({ code, d }) => {
       const [v, , show, , , na] = p[code];
-      return show ? `<path class="b${bin(v, ind.breaks)}" d="${d}"/>` : na ? `<path class="na" d="${d}"/>` : `<path class="t" d="${d}"/>`;
+      return show ? `<path class="b${colour(ind, v)}" d="${d}"/>` : na ? `<path class="nap" d="${d}"/>` : `<path class="t" d="${d}"/>`;
     })
     .join('');
 
@@ -43,10 +43,10 @@ export function GET({ params }) {
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
 <style>${svgThemeCss(ind.ramp)}</style>
-<defs><pattern id="h" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" class="nd"/><line x1="0" y1="0" x2="0" y2="4" class="hl"/></pattern>
+<defs><pattern id="h" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" class="nd"/><line x1="0" y1="0" x2="0" y2="4" class="hl"/></pattern><pattern id="d" patternUnits="userSpaceOnUse" width="4" height="4"><rect width="4" height="4" class="na"/><circle cx="2" cy="2" r=".7" class="dot"/></pattern>
 <g id="m"><g class="parishes">${paths}</g><path class="dist" d="${g.districtMesh}"/></g></defs>
 <use href="#m"/>
-<rect class="frame" x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}"/>
+<rect class="frame${ind.madeira ? ' dash' : ''}" x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}"/>
 <text class="lab" x="${bx0 + 4}" y="${by0 + 11}">Madeira</text>
 ${insetSvg}
 </svg>`;

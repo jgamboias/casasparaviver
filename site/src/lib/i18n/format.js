@@ -19,6 +19,7 @@ export const num = (lang, v, digits = 2) =>
  *  with one decimal (shares near 0% or 100% get one decimal). `tools/check-data.mjs` renders every message and fails if a correlation, slope, ratio or
  *  dissimilarity comes out as a percentage. */
 export const FACT_FORMATS = [
+  [/_year$/, (lang, v) => String(v)],                                       // calendar years, never grouped (2025, not 2,025)
   [/(^|_)rho(_|$)/, (lang, v) => num(lang, v, 2)],                         // correlations
   [/_D_|_D$/, (lang, v) => num(lang, v, 2)],                                 // dissimilarity index
   [/_slope/, (lang, v) => num(lang, v, 3)],                                  // class points per year

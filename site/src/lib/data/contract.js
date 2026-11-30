@@ -46,7 +46,7 @@ export function validate({ facts, manifest, topo, files, munFiles }) {
     for (const c of [valCol, i.n, i.show, i.lo, i.hi, i.na].filter(Boolean)) need(cols.includes(c), `${f}: missing column "${c}"`);
     const mcols = munFiles?.[i.file]?.columns ?? [];
     need(mcols.includes(i.code), `${MUN_FILES[i.file]}: missing column "${i.code}"`);
-    need(typeof factOf(facts, i.fact) === 'number', `facts: missing "${i.fact}"`);
+    need(i.fact === null || typeof factOf(facts, i.fact) === 'number', `facts: missing "${i.fact}"`); // null: no national value (age residuals)
     need(i.breaks?.length === 4 && i.breaks.every((b, k) => k === 0 || b > i.breaks[k - 1]), `indicator "${i.code}": needs 4 increasing breaks`);
     const [lo, hi] = i.domain ?? [null, null];
     const floor = i.col?.endsWith('_eb') ? minEb : minN;

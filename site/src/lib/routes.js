@@ -7,9 +7,7 @@ export const LANGS = ['pt', 'en'];
 
 export const pages = [
   { id: 'home', kind: 'home', pt: '', en: '' },
-  { id: 'o-clima', kind: 'chapter', chapter: 'climate', num: 3, pt: 'o-clima', en: 'the-climate' },
-  { id: 'as-pessoas', kind: 'chapter', chapter: 'people', num: 4, pt: 'as-pessoas', en: 'the-people' },
-  { id: 'indicadores', kind: 'indicators', pt: 'indicadores', en: 'indicators' },
+  { id: 'indicadores', kind: 'indicators', num: 1, pt: 'indicadores', en: 'indicators' },
   {
     id: 'vidro-simples',
     kind: 'indicator',
@@ -17,8 +15,25 @@ export const pages = [
     pt: 'indicadores/vidro-simples',
     en: 'indicators/single-glazing'
   },
-  { id: 'dados', kind: 'chapter', chapter: 'data', pt: 'dados', en: 'data' }
+  { id: 'o-clima', kind: 'chapter', chapter: 'climate', num: 2, pt: 'o-clima', en: 'the-climate' },
+  { id: 'as-pessoas', kind: 'chapter', chapter: 'people', num: 3, pt: 'as-pessoas', en: 'the-people' },
+  { id: 'dados', kind: 'chapter', chapter: 'data', num: 4, pt: 'dados', en: 'data' },
+  { id: 'metodo', kind: 'method', pt: 'metodo', en: 'method' },
+  { id: 'dicionario', kind: 'dictionary', pt: 'dados/dicionario', en: 'data/dictionary' },
+  { id: 'sobre', kind: 'about', pt: 'sobre', en: 'about' }
 ];
+
+/** Message prefix of each page (its kicker, title and standfirst keys). */
+export const prefixOf = (page) =>
+  ({ home: 'home', indicators: 'indicators', indicator: 'glass', method: 'method', dictionary: 'dict', about: 'about' })[page.kind] ??
+  page.chapter;
+
+/** Reading order for the previous/next links at the foot of each page. */
+export const ORDER = ['indicadores', 'vidro-simples', 'o-clima', 'as-pessoas', 'dados', 'metodo'];
+export function neighbours(id) {
+  const i = ORDER.indexOf(id);
+  return i < 0 ? [null, null] : [ORDER[i - 1] ?? null, ORDER[i + 1] ?? null];
+}
 
 const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
 

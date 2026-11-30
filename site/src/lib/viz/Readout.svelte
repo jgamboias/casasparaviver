@@ -1,5 +1,5 @@
 <script>
-  // The selected parish, with município and Portugal for comparison (site-proposal.md §2.3).
+  // The selected parish, with its município and Portugal for comparison (site-proposal.md §2.3).
   import { t, int, value } from '#lib/i18n/index.js';
   import { DISTRICTS } from '#lib/indicators.js';
   import { loadGeo, loadValues } from './mapdata.js';
@@ -19,16 +19,18 @@
     return { ...p, v, n, show, ciLo, ciHi, na, raw, munShare: vals.mun?.[code.slice(0, 4)], pt: vals.pt };
   });
   const fmt = (x) => value(lang, indicator, x);
+  const madeira = $derived(indicator.madeira && info && (info.dist === '31' || info.dist === '32'));
   // Bar position on the indicator's own scale; open-ended scales run to twice the last break.
-  const lo = $derived(indicator.domain?.[0] ?? 0);
-  const hi = $derived(indicator.domain?.[1] ?? indicator.breaks[3] * (indicator.fmt === 'eur' ? 1.4 : 2));
+  const lo = $derived(indicator.bar?.[0] ?? indicator.domain?.[0] ?? 0);
+  const hi = $derived(indicator.bar?.[1] ?? indicator.domain?.[1] ?? indicator.breaks[3] * (indicator.fmt === 'eur' ? 1.4 : 2));
   const x = (v) => Math.max(0, Math.min(200, ((v - lo) / (hi - lo)) * 200));
+  const zero = $derived(lo < 0 ? x(0) : 0); // diverging scales fill from zero
 </script>
 
-<div class="readout" aria-live="polite">
+<div class="readout">
   {#if info}
     <div class="head">
-      <div>
+      <div aria-live="polite">
         <div class="label">{t(lang, 'map.selected')}</div>
         <div class="name">{info.name}</div>
         <div class="where">{info.mun} · {DISTRICTS[info.dist] ?? ''}</div>
@@ -36,24 +38,35 @@
       <button type="button" onclick={() => (link.state.selected = null)} aria-label={t(lang, 'map.clear')}>✕</button>
     </div>
     {#if info.show}
-      {#if info.raw != null}<div class="label est">{t(lang, 'map.estimated')}</div>{/if}
-      <div class="value">{fmt(info.v)}</div>
-      {#if info.ciLo != null}<div class="ci">{t(lang, 'map.ci', { lo: fmt(info.ciLo), hi: fmt(info.ciHi) })}</div>{/if}
+      <div aria-live="polite">
+        {#if info.raw != null}<div class="label est">{t(lang, 'map.estimated')}</div>{/if}
+        <div class="value">{fmt(info.v)}</div>
+      </div>
+      {#if info.ciLo != null}<div class="ci" title={t(lang, 'map.ci.help')}>{t(lang, 'map.ci', { lo: fmt(info.ciLo), hi: fmt(info.ciHi) })}</div>{/if}
       <svg class="bar" viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true">
         <rect x="0" y="6" width="200" height="6" class="track" />
         {#if info.ciLo != null}<rect x={x(info.ciLo)} y="4" width={Math.max(1, x(info.ciHi) - x(info.ciLo))} height="10" class="ci-band" />{/if}
-        <rect x="0" y="6" width={x(info.v)} height="6" class="fill" />
+        <rect x={Math.min(zero, x(info.v))} y="6" width={Math.abs(x(info.v) - zero)} height="6" class="fill" />
         {#if info.munShare != null}<line x1={x(info.munShare)} x2={x(info.munShare)} y1="1" y2="17" class="tick" />{/if}
-        <line x1={x(info.pt)} x2={x(info.pt)} y1="1" y2="17" class="tick pt" />
+        {#if info.pt != null}<line x1={x(info.pt)} x2={x(info.pt)} y1="1" y2="17" class="tick pt" />{/if}
       </svg>
+      <div class="key" aria-hidden="true">
+        {#if info.munShare != null}<span><i class="k"></i>{t(lang, 'map.tick.mun')}</span>{/if}
+        {#if info.pt != null}<span><i class="k pt"></i>{t(lang, 'map.tick.pt')}</span>{/if}
+      </div>
       <div class="cmp">
-        {info.munShare != null ? t(lang, 'map.mun', { mun: fmt(info.munShare), pt: fmt(info.pt) }) : t(lang, 'map.pt', { pt: fmt(info.pt) })}
+        {#if info.pt == null}
+          {#if info.munShare != null}{t(lang, 'map.mun.only', { mun: fmt(info.munShare) })}{/if}
+        {:else}
+          {info.munShare != null ? t(lang, 'map.mun', { mun: fmt(info.munShare), pt: fmt(info.pt) }) : t(lang, 'map.pt', { pt: fmt(info.pt) })}
+        {/if}
       </div>
       <div class="n">
         {info.raw != null
           ? t(lang, 'map.observed', { raw: fmt(info.raw), n: t(lang, `ind.${indicator.code}.n`, { n: int(lang, info.n) }) })
           : t(lang, `ind.${indicator.code}.n`, { n: int(lang, info.n) })}
       </div>
+      {#if madeira}<div class="n note">{t(lang, 'map.note.madeira_walls')}</div>{/if}
     {:else if info.na}
       <div class="n">{t(lang, `ind.${indicator.code}.na`)}</div>
     {:else}
@@ -70,15 +83,20 @@
   .label { font: 600 0.6875rem var(--sans); letter-spacing: 0.06em; text-transform: uppercase; }
   .name { font: 600 1.0625rem/1.25 var(--serif); color: var(--ink); margin-top: 2px; }
   button { background: none; border: 0; cursor: pointer; width: 44px; height: 44px; margin: -10px -12px 0 0; font-size: 1rem; }
-  .value { font: 700 1.5rem var(--sans); color: var(--ink); margin-top: var(--space-3); font-variant-numeric: tabular-nums; }
-  .bar { display: block; width: 100%; height: 18px; margin: 4px 0; }
+  .value { font: 700 1.5rem var(--sans); color: var(--ink); margin-top: var(--space-1); font-variant-numeric: tabular-nums; }
+  .bar { display: block; width: 100%; height: 18px; margin: 4px 0 0; }
   .track { fill: var(--grid); }
   .fill { fill: var(--r4); }
   .ci-band { fill: var(--r2); opacity: 0.7; }
-  .ci { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .ci { font-size: 0.8125rem; font-variant-numeric: tabular-nums; cursor: help; text-decoration: underline dotted; text-underline-offset: 0.2em; }
   .est { margin-top: var(--space-3); }
   .tick { stroke: var(--ink-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .tick.pt { stroke: var(--ink); stroke-dasharray: 2 2; }
+  .key { display: flex; gap: var(--space-3); font-size: 0.75rem; margin-bottom: 4px; }
+  .key span { display: inline-flex; align-items: center; gap: 4px; }
+  .k { display: inline-block; width: 0; height: 12px; border-left: 1.5px solid var(--ink-2); }
+  .k.pt { border-left: 1.5px dashed var(--ink); }
   .cmp { font-variant-numeric: tabular-nums; }
+  .note { margin-top: var(--space-2); }
   .empty { margin: 0; }
 </style>
