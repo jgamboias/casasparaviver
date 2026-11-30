@@ -32,8 +32,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
-        env:
-          BASE_PATH: /casasparaviver
       - run: npm run encrypt
         env:
           STATICRYPT_PASSWORD: ${{ secrets.SITE_PASSWORD }}
