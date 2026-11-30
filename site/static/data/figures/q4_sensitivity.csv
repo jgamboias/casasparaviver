@@ -1,0 +1,6 @@
+threshold,at risk (V2/V3),at risk strict (V3),certificates (V2/V3),rho_vs_default,rho_vs_income
+type_median_scaled (default),0.2842,0.1274,107588.0,1.0,0.3221
+national_median_scaled,0.2946,0.1313,111528.0,0.9648,0.2511
+national_median_raw (previous),0.2987,0.1329,113084.0,0.9481,0.2241
+top_tercile_scaled,0.2034,0.0887,77012.0,0.9218,0.2825
+half_share,0.2525,0.1231,95605.0,0.5022,0.1397

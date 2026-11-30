@@ -1,0 +1,5 @@
+pair,parishes,Moran's I of residuals,permutation p
+glass_single ~ income_2021,2220.0,0.5705,0.001
+old_upgraded_glass ~ income_2021,593.0,0.3725,0.001
+glass_single ~ over65_share,2220.0,0.5126,0.001
+glass_single ~ overcrowded_share,2220.0,0.5409,0.001

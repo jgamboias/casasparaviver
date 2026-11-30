@@ -7,7 +7,7 @@
   import 'd3-transition';
   import { page } from '$app/state';
   import { bin, DISTRICTS } from '#lib/indicators.js';
-  import { t, pct, int } from '#lib/i18n/index.js';
+  import { t, int, value } from '#lib/i18n/index.js';
   import { loadGeo, loadValues, staticMap } from './mapdata.js';
   import { frame } from './geo.js';
 
@@ -50,8 +50,8 @@
   const maxWidth = $derived(small ? null : `calc(80svh * ${600 / H})`);
 
   function cls(code) {
-    const [v, , show] = vals.p[code];
-    return show ? `p b${bin(v)}` : 'p thin';
+    const [v, , show, , , na] = vals.p[code];
+    return show ? `p b${bin(v, indicator.breaks)}` : na ? 'p na' : 'p thin';
   }
 
   // Labels: five cities at national view, district capitals from k ≥ 2 (proposal §3).
@@ -90,22 +90,20 @@
   };
 
   export function zoomBy(f) {
-    sel.transition().duration(reduced() ? 0 : 250).call(zoomer.scaleBy, f);
+    sel.transition().duration(reduced() ? 0 : 350).call(zoomer.scaleBy, f);
   }
   export function flyTo(name) {
     const target = name === 'portugal' ? zoomIdentity : (() => {
       const f = frame(geo.places[name], geo.H);
       return zoomIdentity.translate(f.x, f.y).scale(f.k);
     })();
-    sel.transition().duration(reduced() ? 0 : 400).call(zoomer.transform, target);
+    sel.transition().duration(reduced() ? 0 : 600).call(zoomer.transform, target);
   }
 
   onMount(() => {
     let cancelled = false;
-    Promise.all([loadGeo(version), loadValues(indicator.code, version)]).then(([g, v]) => {
-      if (cancelled) return;
-      geo = g;
-      vals = v;
+    loadGeo(version).then((g) => {
+      if (!cancelled) geo = g;
     });
     const ro = new ResizeObserver(([e]) => (widthPx = e.contentRect.width || 600));
     ro.observe(wrap);
@@ -117,6 +115,25 @@
     };
   });
 
+  // Values follow the indicator, so a switcher can change it without rebuilding the map.
+  $effect(() => {
+    const code = indicator.code;
+    let live = true;
+    loadValues(code, version).then((v) => {
+      if (live) vals = v;
+    });
+    return () => (live = false);
+  });
+
+  // Wheel zoom: one mouse-wheel notch ≈ ×1.15. d3's default multiplies Ctrl+wheel by 10 (meant for
+  // trackpad pinch), which made a Ctrl+wheel notch zoom ×4; here only pinch-sized deltas get a boost,
+  // and every event is capped.
+  function wheelDelta(e) {
+    let d = -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002);
+    if (e.ctrlKey && e.deltaMode === 0 && Math.abs(e.deltaY) < 25) d *= 5;
+    return Math.max(-0.25, Math.min(0.25, d));
+  }
+
   // Attach d3-zoom once the SVG exists.
   $effect(() => {
     if (!svg || !geo || zoomer) return;
@@ -124,6 +141,7 @@
     zoomer = d3zoom()
       .extent([[0, 0], [W, H]])
       .scaleExtent([1, 32])
+      .wheelDelta(wheelDelta)
       .translateExtent([[-0.1 * W, -0.1 * H], [1.1 * W, 1.1 * H]])
       .filter((e) => {
         if (e.type === 'wheel') {
@@ -160,7 +178,7 @@
   }
   function onkeydown(e) {
     const step = 40;
-    const k = { '+': 1.5, '=': 1.5, '-': 1 / 1.5, _: 1 / 1.5 }[e.key];
+    const k = { '+': 1.3, '=': 1.3, '-': 1 / 1.3, _: 1 / 1.3 }[e.key];
     if (k) zoomBy(k);
     else if (e.key === '0') flyTo('portugal');
     else if (e.key === 'Escape') link.state.selected = null;
@@ -176,14 +194,18 @@
 
   function tip(code) {
     const p = byCode.get(code);
-    const [v, n, show] = vals.p[code];
-    const mun = vals.mun[code.slice(0, 4)];
+    const [v, n, show, lo, hi, na, raw] = vals.p[code];
+    const mun = vals.mun?.[code.slice(0, 4)];
+    const fmt = (x) => value(lang, indicator, x);
     return {
       name: p.name,
       where: `${p.mun} · ${DISTRICTS[p.dist] ?? ''}`,
-      value: show ? pct(lang, v) : null,
-      n: show ? t(lang, `ind.${indicator.code}.n`, { n: int(lang, n) }) : t(lang, `ind.${indicator.code}.thin`, { n: int(lang, n) }),
-      cmp: show ? t(lang, 'map.mun', { mun: pct(lang, mun), pt: pct(lang, vals.pt) }) : null
+      value: show ? fmt(v) : null,
+      ci: show && lo != null ? t(lang, 'map.ci', { lo: fmt(lo), hi: fmt(hi) }) : null,
+      n: na ? t(lang, `ind.${indicator.code}.na`)
+        : show && raw != null ? t(lang, 'map.observed', { raw: fmt(raw), n: t(lang, `ind.${indicator.code}.n`, { n: int(lang, n) }) })
+        : show || !indicator.show ? t(lang, `ind.${indicator.code}.n`, { n: int(lang, n) }) : t(lang, `ind.${indicator.code}.thin`, { n: int(lang, n) }),
+      cmp: show ? (mun != null ? t(lang, 'map.mun', { mun: fmt(mun), pt: fmt(vals.pt) }) : t(lang, 'map.pt', { pt: fmt(vals.pt) })) : null
     };
   }
   const tipData = $derived(hover && vals && byCode ? tip(hover.code) : null);
@@ -243,6 +265,7 @@
         <div class="t-name">{tipData.name}</div>
         <div class="t-where">{tipData.where}</div>
         {#if tipData.value}<div class="t-value">{tipData.value}</div>{/if}
+        {#if tipData.ci}<div class="t-ci">{tipData.ci}</div>{/if}
         <div class="t-n">{tipData.n}</div>
         {#if tipData.cmp}<div class="t-cmp">{tipData.cmp}</div>{/if}
       </div>
@@ -267,6 +290,7 @@
     transition: opacity 150ms, fill 300ms;
   }
   .parishes :global(path.thin) { fill: var(--hatch-fill); }
+  .parishes :global(path.na) { fill: var(--paper); }
   .nd { fill: var(--nodata); }
   .hl { stroke: var(--hatch); }
   @media (max-width: 640px) { .parishes :global(path) { stroke-width: 0.25px; } }

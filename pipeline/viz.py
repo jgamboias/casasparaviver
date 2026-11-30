@@ -23,6 +23,7 @@ PAPER, INK, INK2 = "#f5f5f0", "#1c1c1a", "#5f5f58"
 GRID, AXIS, BORDER, DISTRICT = "#e3e3dc", "#c4c4bc", "#ffffff", "#8f8f88"
 NODATA, HATCH = "#e2e2dc", "#b9b9b2"
 WINTER = ["#d8ebfb", "#a2bfda", "#7094ba", "#406b9b", "#10427b"]
+SUMMER = ["#ffe7cc", "#eebc92", "#db9061", "#c66335", "#af2f09"]
 BREAKS = [0.2, 0.4, 0.6, 0.8]
 DIVERGING = ["#1f6b62", "#5f9d93", "#b5d2cc", "#e6e5df", "#d9c3e0", "#a77fb6", "#6f3f86"]  # better ... worse
 DBREAKS = [-0.25, -0.15, -0.05, 0.05, 0.15, 0.25]
@@ -54,12 +55,14 @@ class Frame:
 
     def __init__(self, title, sub, source, body_h, width=760, legend=None, legend_h=26):
         self.W = width
-        t_lines = textwrap.wrap(title, 72 * width // 760)
+        t_lines = textwrap.wrap(title, 62 * width // 760)  # Source Serif 15 pt: about 62 characters per 760 px
         s_lines = textwrap.wrap(sub, 100 * width // 760)
         self.pad = 16
         y = self.pad
         lh = lambda pt, spacing: pt * DPI / 72 * spacing  # line height in px
-        heights = {"title": lh(SIZE["title"], 1.2) * len(t_lines) + 4, "sub": lh(SIZE["sub"], 1.3) * len(s_lines) + 12,
+        # matplotlib's linespacing multiplies the font's own line height (ascent + descent), not the point size,
+        # so the space a block takes is about 1.45× (serif) / 1.5× (Inter) the point size per line.
+        heights = {"title": lh(SIZE["title"], 1.45) * len(t_lines) + 4, "sub": lh(SIZE["sub"], 1.5) * len(s_lines) + 12,
                    "legend": legend_h if legend else 0}
         self.top = y + heights["title"] + heights["sub"] + heights["legend"] + 16
         self.H = int(self.top + body_h + 34)

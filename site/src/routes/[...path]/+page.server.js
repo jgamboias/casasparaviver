@@ -10,7 +10,7 @@ export function load({ params }) {
   if (!m) error(404);
   const { facts } = data();
   const { page, lang } = m;
-  const out = { lang, route: { id: page.id, kind: page.kind }, facts };
+  const out = { lang, route: { id: page.id, kind: page.kind, chapter: page.chapter ?? null }, facts };
   if (page.kind === 'indicator') out.thin = thinCount(page.indicator);
   return out;
 }

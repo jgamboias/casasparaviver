@@ -18,8 +18,8 @@ export function GET({ params }) {
 
   const paths = g.parishes
     .map(({ code, d }) => {
-      const [v, , show] = p[code];
-      return show ? `<path class="b${bin(v)}" d="${d}"/>` : `<path class="t" d="${d}"/>`;
+      const [v, , show, , , na] = p[code];
+      return show ? `<path class="b${bin(v, ind.breaks)}" d="${d}"/>` : na ? `<path class="na" d="${d}"/>` : `<path class="t" d="${d}"/>`;
     })
     .join('');
 

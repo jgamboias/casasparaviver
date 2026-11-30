@@ -37,3 +37,39 @@ PERIODS = {
     "após 2021":         ("após 2021",  None),  # built after the 2021 census: not in the BGRI stock
 }
 PERIOD_ORDER = [v[0] for v in PERIODS.values()]
+
+def attributes(bgri_paths, cols):
+    """Parish sums of BGRI attribute columns, without geometry (fast).
+
+    Field names are matched case-insensitively per file (the Madeira layer spells `SHAPE_Area`, the mainland
+    `Shape_Area`), and a field missing from a file is an error, never a silent zero."""
+    import pyogrio
+    parts = []
+    for p in bgri_paths:
+        have = {f.upper(): f for f in pyogrio.read_info(p)["fields"]}
+        missing = [c for c in cols if c.upper() not in have]
+        assert not missing, f"{p}: missing BGRI fields {missing}"
+        df = pyogrio.read_dataframe(p, columns=["DTMNFR21"] + [have[c.upper()] for c in cols], read_geometry=False)
+        parts.append(df.rename(columns={have[c.upper()]: c for c in cols}))
+    d = pd.concat(parts).groupby("DTMNFR21")[cols].sum()
+    d.index.name = "code"
+    return d
+
+def dwellings_by_band(bgri_paths):
+    """Family dwellings per parish × construction band, allocated within each BGRI subsection (a small block) in
+    proportion to its buildings in each band. An approximation of dwellings by building age without a new table:
+    subsections are small, so their buildings are close to uniform."""
+    import pyogrio
+    want = ["N_ALOJAMENTOS_FAMILIARES", *BANDS]
+    parts = []
+    for p in bgri_paths:
+        have = {f.upper(): f for f in pyogrio.read_info(p)["fields"]}
+        missing = [c for c in want if c.upper() not in have]
+        assert not missing, f"{p}: missing BGRI fields {missing}"
+        df = pyogrio.read_dataframe(p, columns=["DTMNFR21"] + [have[c] for c in want], read_geometry=False)
+        parts.append(df.rename(columns={have[c]: c for c in want}))
+    sub = pd.concat(parts)
+    tot = sub[BANDS].sum(axis=1)
+    d = sub[BANDS].div(tot.where(tot > 0), axis=0).mul(sub.N_ALOJAMENTOS_FAMILIARES, axis=0).fillna(0).groupby(sub.DTMNFR21).sum()
+    d.index.name = "code"
+    return d

@@ -1,23 +1,72 @@
-// Indicators the site shows, read from the contract columns in parish_q1q2.csv.
+// Indicators the site shows, read from the parish files of the data contract.
 // To move into the pipeline as indicators.json (tech-plan.md §3).
-export const BREAKS = [0.2, 0.4, 0.6, 0.8]; // fixed bins, never computed in the browser
+//   file    parish CSV in static/data (FILES below); `col` is the value column when it isn't `code`
+//           (shares estimated from certificates are mapped as their shrunk value, `<code>_eb`)
+//   lo, hi  95% interval columns, when the value has one
+//   n       denominator column (certificates, residents, households or dwellings)
+//   show    display-flag column, or null when every parish with a value is shown
+//   na      column marking parishes where the indicator doesn't apply (drawn blank, not hatched)
+//   mun     município value: column `code` of MUN_FILES[file], computed from all the município's certificates
+//   fact    national value in the merged facts ('q3q5.heat_risk' reads facts_q3q5.json)
+//   fmt     'pct' share · 'pp' change in percentage points · 'eur' euros
+//   breaks  four fixed class breaks, never computed in the browser
+//   domain  [low, high] ends for the legend and readout bar; null = open-ended
+export const BREAKS = [0.2, 0.4, 0.6, 0.8];
+
+export const FILES = {
+  q1q2: 'parish_q1q2.csv',
+  q3q5: 'parish_q3q5.csv',
+  q6q7: 'parish_q6q7.csv',
+  q8: 'parish_q8.csv'
+};
+export const MUN_FILES = {
+  q1q2: 'municipio_q1q2.csv',
+  q3q5: 'municipio_q3q5.csv',
+  q6q7: 'municipio_q6q7.csv',
+  q8: 'municipio_q8.csv'
+};
+
+const share = { fmt: 'pct', breaks: BREAKS, domain: [0, 1] };
+// Certificate shares: mapped as the shrunk value with its 95% interval, shown from 15 certificates.
+const eb = (code) => ({ col: `${code}_eb`, lo: `${code}_lo`, hi: `${code}_hi`, show: `show_${code}_eb` });
 
 export const indicators = [
-  { code: 'wall_uninsulated_low', n: 'n_wall', show: 'show_wall', ramp: 'winter', fact: 'wall_uninsulated_low' },
-  { code: 'glass_single', n: 'n_glass', show: 'show_glass', ramp: 'winter', fact: 'glass_single', page: 'vidro-simples' },
-  { code: 'roof_uninsulated', n: 'n_roof', show: 'show_roof', ramp: 'summer', fact: 'roof_uninsulated' },
-  { code: 'any_weak_low', n: 'n_any', show: 'show_any', ramp: 'winter', fact: 'any_weak_low' }
+  // As casas (Q1)
+  { code: 'wall_uninsulated_low', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_low'), ramp: 'winter', fact: 'wall_uninsulated_low', ...share },
+  { code: 'glass_single', group: 'homes', file: 'q1q2', n: 'n_glass', ...eb('glass_single'), ramp: 'winter', fact: 'glass_single', page: 'vidro-simples', ...share },
+  { code: 'roof_uninsulated', group: 'homes', file: 'q1q2', n: 'n_roof', ...eb('roof_uninsulated'), ramp: 'summer', fact: 'roof_uninsulated', ...share },
+  { code: 'any_weak_low', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_low'), ramp: 'winter', fact: 'any_weak_low', ...share },
+  // O clima (Q3–Q5)
+  { code: 'i23_wall_high', group: 'climate', file: 'q3q5', n: 'n_i23', ...eb('i23_wall_high'), na: 'na_i23', ramp: 'winter',
+    fact: 'q3q5.i23_wall_uninsulated_high', ...share },
+  { code: 'heat_risk', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_risk'), na: 'na_heat_risk', ramp: 'summer', fact: 'q3q5.heat_risk', ...share },
+  { code: 'heat_v2_exposed', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_v2_exposed'), show: 'show_heat_risk_eb', na: 'na_heat_v2', ramp: 'summer',
+    fact: 'q3q5.heat_v2_exposed_share', fmt: 'pct', breaks: [0.05, 0.1, 0.2, 0.3], domain: [0, null] },
+  // As pessoas (Q6–Q7)
+  { code: 'income_2021', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', fact: 'q6q7.income_pt_2021',
+    fmt: 'eur', breaks: [9000, 10500, 12000, 14000], domain: [null, null] },
+  { code: 'over65_share', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', fact: 'q6q7.over65_share',
+    fmt: 'pct', breaks: [0.2, 0.25, 0.3, 0.4], domain: [0, 1] },
+  { code: 'overcrowded_share', group: 'people', file: 'q6q7', n: 'households', show: null, ramp: 'people', fact: 'q6q7.overcrowded_share',
+    fmt: 'pct', breaks: [0.05, 0.08, 0.11, 0.15], domain: [0, 1] },
+  // Dados e método (Q8)
+  { code: 'coverage', group: 'data', file: 'q8', n: 'dwellings', show: 'show_coverage', thinLegend: 'ind.coverage.thin_legend', ramp: 'winter', fact: 'q8q9.coverage',
+    fmt: 'pct', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, null] }
 ];
 
 export const byCode = Object.fromEntries(indicators.map((i) => [i.code, i]));
+export const inGroup = (g) => indicators.filter((i) => i.group === g);
 
-/** Bin index 0–4 for a share, or -1 when missing. */
-export function bin(v) {
+/** Bin index 0–4 for a value, or -1 when missing. */
+export function bin(v, breaks = BREAKS) {
   if (v == null || Number.isNaN(v)) return -1;
   let b = 0;
-  while (b < BREAKS.length && v >= BREAKS[b]) b++;
+  while (b < breaks.length && v >= breaks[b]) b++;
   return b;
 }
+
+/** A national value from the merged facts: 'glass_single' or 'q3q5.heat_risk'. */
+export const factOf = (facts, path) => path.split('.').reduce((o, k) => o?.[k], facts);
 
 // INE district codes (2013). 31 and 32 are the Madeira islands.
 export const DISTRICTS = {

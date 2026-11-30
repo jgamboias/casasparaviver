@@ -1,6 +1,7 @@
 // Browser-side loaders. Each file is fetched once and kept across page navigations.
 import { asset, resolve } from '$app/paths';
 import { prepare } from './geo.js';
+import { FILES } from '#lib/indicators.js';
 
 let topo;
 const values = new Map();
@@ -20,4 +21,4 @@ export function loadValues(code, version) {
 }
 
 export const staticMap = (code, version) => resolve(`/map/${code}.svg`) + '?v=' + version;
-export const csvUrl = (version) => asset('data/parish_q1q2.csv') + '?v=' + version;
+export const csvUrl = (version, file = 'q1q2') => asset(`data/${FILES[file]}`) + '?v=' + version;

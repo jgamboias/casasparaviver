@@ -1,0 +1,627 @@
+# ---
+# jupyter:
+#   jupytext:
+#     formats: ipynb,py:percent
+#   kernelspec:
+#     display_name: Python 3
+#     language: python
+#     name: python3
+# ---
+
+# %% [markdown]
+# # Q6 and Q7: the people
+#
+# **Q6.** Who can pay to fix it? Parish mean income against insulation quality, and the places that break the pattern
+# (wealthy parishes with poor housing, poor parishes with good housing). The study's starting hypothesis is that
+# *whether a home gets fixed* follows income, so the test has two parts: income against the **level** of weak elements,
+# and income against **upgrades of old homes** (pre-1961 homes with an improved element), which is what "being fixed"
+# means.
+# **Q7.** Who is exposed? Are overcrowded households and people over 65 concentrated where homes are worst insulated
+# (cold) or most at risk of overheating (heat)?
+#
+# Inputs: INE 0012748 (mean gross declared income per taxpayer, 2021 and 2024), INE 0011500 (households by occupancy
+# level, Censos 2021), INE 0011624 (residents by rooms per occupant), BGRI 2021 (residents by age, area), and the parish
+# indicators already in the contract (`parish_q1q2.csv`, `parish_q3q5.csv`).
+#
+# **Caveat for everything below: these are parish-level co-locations (ecological), not proof that the same people live
+# in the poor homes.** Mean income is per taxpayer, not per household; the median is withheld for 75% of parishes.
+# Parishes are not independent (neighbours resemble each other), so national correlations are shown next to
+# within-distrito ones and with a spatial-autocorrelation check (§4).
+#
+# Diagnostic plots here are for checking only; the published figures are built in the site, not here.
+
+# %%
+import sys, json
+from pathlib import Path
+import numpy as np, pandas as pd, geopandas as gpd
+import matplotlib.pyplot as plt
+
+ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
+sys.path.insert(0, str(ROOT))
+from pipeline.parishes import ine_values
+from pipeline.census import attributes
+from pipeline.stats import rho, ols, bootstrap, cluster_bootstrap, log_sensitivity
+from pipeline.contract import BUILD_ID, NOW, require_same_build, update_manifest, written
+
+RAW = ROOT / "data/raw"
+OUT = ROOT / "site/static/data"; (OUT / "figures").mkdir(parents=True, exist_ok=True)
+MIN_N = 30
+pd.set_option("display.width", 160, "display.max_columns", 30)
+plt.rcParams.update({"figure.dpi": 90, "axes.spines.top": False, "axes.spines.right": False})
+
+require_same_build(OUT, ["facts.json", "facts_q3q5.json"])
+q1 = pd.read_csv(OUT / "parish_q1q2.csv", dtype={"code": str, "mun_code": str}).set_index("code")
+q35 = pd.read_csv(OUT / "parish_q3q5.csv", dtype={"code": str, "mun_code": str}).set_index("code")
+f35 = json.loads((OUT / "facts_q3q5.json").read_text())
+mun_name = ine_values(RAW / "ine/ind_0012748.json").query("level == 'mun'").drop_duplicates("code").set_index("code").geodsg
+print(f"{len(q1):,} parishes in the contract")
+
+# %% [markdown]
+# ## 1. The people layers
+#
+# - **Income**: mean gross declared income per taxpayer (€), 2021 (the census year) and 2024 (latest).
+# - **Overcrowding**: share of households (classic dwellings, usual residence) in an overcrowded dwelling, i.e. one,
+#   two, or three or more rooms short, by INE's occupancy index. Selected by label, not code.
+# - **Under one room per person**: share of residents in dwellings with fewer than 1 room per occupant (0011624), a
+#   second reading of crowding.
+# - **Over 65**: share of residents aged 65 or more (BGRI 2021).
+
+# %%
+inc = {}
+for y, f in [("2021", "ind_0012748_2021.json"), ("2024", "ind_0012748.json")]:
+    d = ine_values(RAW / "ine" / f)
+    inc[f"income_{y}"] = d[d.level == "parish"].set_index("code").value
+    inc[f"mun_{y}"] = d[d.level == "mun"].drop_duplicates("code").set_index("code").value
+    inc[f"pt_{y}"] = float(d.loc[d.geodsg.eq("Portugal"), "value"].iloc[0])
+income = pd.DataFrame({k: v for k, v in inc.items() if k.startswith("income")})
+
+oc = ine_values(RAW / "ine/ind_0011500.json"); oc = oc[oc.level == "parish"]
+lab = oc.drop_duplicates("dim_3").set_index("dim_3").dim_3_t
+over_codes = [k for k, v in lab.items() if v.startswith("Alojamento sobrelotado")]
+print("overcrowded levels:", [lab[k] for k in over_codes])
+ocw = oc.pivot_table(index="code", columns="dim_3", values="value", aggfunc="sum")
+crowd = pd.DataFrame({"households": ocw["T"], "overcrowded": ocw[over_codes].sum(axis=1)})
+crowd["overcrowded_share"] = crowd.overcrowded / crowd.households
+
+rp = ine_values(RAW / "ine/ind_0011624.json"); rp = rp[rp.level == "parish"]
+rlab = rp.drop_duplicates("dim_3").set_index("dim_3").dim_3_t
+under1 = [k for k, v in rlab.items() if v.startswith("Menos de 0.5") or v.startswith("0.5 a menos de 1 ")]
+print("under one room per person:", [rlab[k] for k in under1])
+rpw = rp.pivot_table(index="code", columns="dim_3", values="value", aggfunc="sum")
+crowd["under1_room_share"] = rpw[under1].sum(axis=1) / rpw["T"]
+
+age = attributes([RAW / "bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg", RAW / "bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg"],
+                 ["N_INDIVIDUOS", "N_INDIVIDUOS_65_OU_MAIS", "Shape_Area"])
+age["over65_share"] = age.N_INDIVIDUOS_65_OU_MAIS / age.N_INDIVIDUOS
+age["density_log"] = np.log10(age.N_INDIVIDUOS / (age.Shape_Area / 1e6))
+assert np.isfinite(age.density_log).all(), "a parish has no area (BGRI field names differ between files?)"
+
+ppl = q1[["name", "mun_code"]].join(income).join(crowd).join(age)
+print("missing:", ppl[["income_2021", "income_2024", "overcrowded_share", "under1_room_share", "over65_share"]].isna().sum().to_dict())
+nat = {"overcrowded": crowd.overcrowded.sum() / crowd.households.sum(), "over65": age.N_INDIVIDUOS_65_OU_MAIS.sum() / age.N_INDIVIDUOS.sum(),
+       "under1_room": (rpw[under1].sum(axis=1).sum() / rpw["T"].sum()), "income_2021": inc["pt_2021"], "income_2024": inc["pt_2024"]}
+print({k: round(float(v), 4) for k, v in nat.items()})
+ppl.describe().T[["mean", "25%", "50%", "75%", "min", "max"]].style.format("{:,.3f}")
+
+# %% [markdown]
+# ## 2. Q6: who can pay to fix it?
+#
+# ### 2a. Levels of weak elements against income
+# Spearman rank correlation between parish income and each insulation indicator, over parishes shown for that
+# indicator (at least `MIN_N` certificates), nationally and **within distrito** (ranks taken inside each distrito, then
+# correlated: removes the north/south and coast/interior contrasts). Negative = richer parishes have fewer weak elements.
+
+# %%
+IND = {"glass_single": "show_glass", "glass_single_stock": "show_glass", "glass_single_resid": "show_glass",
+       "wall_uninsulated_low": "show_wall", "wall_uninsulated_high": "show_wall", "wall_ambiguous": "show_wall",
+       "roof_uninsulated": "show_roof", "any_weak_low": "show_any", "heat_risk": "show_heat_risk"}
+all_ = q1.join(q35[["heat_risk", "heat_risk_eb", "show_heat_risk", "i23_wall_high", "i23_wall_high_eb", "show_i23", "show_i23_wall_high_eb"]]).join(ppl.drop(columns=["name", "mun_code"]))
+all_["dist"] = all_.index.str[:2]
+
+def within_rho(df, a, b):
+    r = df.groupby("dist")[[a, b]].rank(pct=True)
+    return rho(r[a], r[b])
+
+rows = {}
+for ind, show in IND.items():
+    s = all_[all_[show].eq(True)]
+    rows[ind] = {"parishes": len(s), "vs income 2021": rho(s[ind], s.income_2021), "vs income 2024": rho(s[ind], s.income_2024),
+                 "within distrito": within_rho(s, ind, "income_2021")}
+levels = pd.DataFrame(rows).T
+# 95% intervals for the quoted correlations, resampling whole municípios (neighbouring parishes are not independent)
+for ind in ["glass_single", "roof_uninsulated", "wall_uninsulated_low"]:
+    s = all_[all_[IND[ind]].eq(True)]
+    levels.loc[ind, ["ci low", "ci high"]] = cluster_bootstrap(s, s.mun_code, lambda d: rho(d[ind], d.income_2021), reps=500)
+levels.style.format({"parishes": "{:,.0f}"} | {c: "{:+.2f}" for c in ["vs income 2021", "vs income 2024", "within distrito", "ci low", "ci high"]}, na_rep="")
+
+# %% [markdown]
+# The wall "low" reading needs care: richer parishes have more certificates in the ambiguous wall class
+# (`wall_ambiguous` above), which lowers their explicitly-uninsulated share by construction.
+#
+# ### 2b. Upgrades of old homes against income
+# `old_upgraded_*` (from q1_q2 §4d): among pre-1961 certificates, the share with multiple glazing, explicitly insulated
+# walls or an insulated roof. Pre-1961 homes were built without insulation, so these measure **retrofits**.
+# `new_poor_*`: post-1990 certificates still single-glazed or uninsulated. Parishes with at least `MIN_N` certificates in
+# the cohort. Caveat (q1_q2 §4d): only about half of pre-1961 certificates record windows, so these shares are upper
+# bounds, and they are certificate shares, not stock shares.
+
+# %%
+UPG = ["old_upgraded_glass", "old_upgraded_wall", "old_upgraded_roof", "new_poor_glass", "new_poor_wall", "new_poor_roof"]
+up = {}
+for k in UPG:
+    s = all_[all_[f"n_{k}"] >= MIN_N]
+    up[k] = {"parishes": len(s), "vs income 2021": rho(s[k], s.income_2021), "within distrito": within_rho(s, k, "income_2021")}
+# (the model below has 95% intervals from a município block bootstrap, so spatially dependent parishes move together)
+up = pd.DataFrame(up).T
+for k in ["old_upgraded_glass", "old_upgraded_wall", "old_upgraded_roof"]:
+    s = all_[all_[f"n_{k}"] >= MIN_N]
+    up.loc[k, ["ci low", "ci high"]] = cluster_bootstrap(s, s.mun_code, lambda d: rho(d[k], d.income_2021), reps=500)
+display(up.style.format({"parishes": "{:,.0f}", "vs income 2021": "{:+.2f}", "within distrito": "{:+.2f}", "ci low": "{:+.2f}", "ci high": "{:+.2f}"}, na_rep=""))
+
+# Weighted least squares with distrito fixed effects and density: how many points of upgrade per 10% more income?
+# Weights: certificates in the cohort, capped at their 95th percentile, so a few large urban parishes (Lisboa holds a
+# third of the uncapped weight) can't set the slope alone. The uncapped, √n, unweighted and without-Lisboa fits are
+# kept as sensitivity rows, and the range across them is what to quote.
+def upgrade_model(df, k, cluster="dist", weight="capped"):
+    s = df[df[f"n_{k}"] >= MIN_N].dropna(subset=[k, "income_2021", "density_log"])
+    assert np.isfinite(s.density_log).all()
+    X = pd.get_dummies(s.dist, prefix="d", drop_first=True, dtype=float)
+    X.insert(0, "const", 1.0); X["log_income"] = np.log(s.income_2021); X["density_log"] = s.density_log
+    n = s[f"n_{k}"].astype(float)
+    w = {"capped": n.clip(upper=n.quantile(0.95)), "n": n, "sqrt": np.sqrt(n), "none": None}[weight]
+    return s, X, ols(s[k], X, w=w, cluster=s[cluster])
+
+model = {}
+for k in ["old_upgraded_glass", "old_upgraded_wall", "old_upgraded_roof"]:
+    s, X, fit = upgrade_model(all_.assign(mun=all_.mun_code), k)
+    b_ = fit.loc["log_income"]
+    se_mun = upgrade_model(all_.assign(mun=all_.mun_code), k, cluster="mun")[2].loc["log_income", "se_cluster"]
+    # município block bootstrap: parishes of a município move together (Moran's I of these residuals is high, §4)
+    boot = cluster_bootstrap(s, s.mun_code, lambda d: upgrade_model(d, k)[2].loc["log_income", "coef"], reps=500)
+    model[k] = {"parishes": len(s), "coef log income": b_.coef, "se (cluster distrito)": b_.se_cluster, "se (cluster município)": se_mun,
+                "points per +10% income": b_.coef * np.log(1.1) * 100,
+                "bootstrap 95% low": boot[0] * np.log(1.1) * 100, "bootstrap 95% high": boot[1] * np.log(1.1) * 100,   # município blocks
+                "coef density": fit.loc["density_log", "coef"]}
+model = pd.DataFrame(model).T
+display(model.style.format("{:.3f}").format("{:,.0f}", subset=["parishes"]))
+
+# Leverage: the same slope (points per +10% income) under other weights, without the município holding the most
+# weight, and the bootstrap median
+LISBOA = "1106"
+pp10 = lambda fit: fit.loc["log_income", "coef"] * np.log(1.1) * 100
+spec = {}
+for k in ["old_upgraded_glass", "old_upgraded_roof"]:
+    s_, _, _ = upgrade_model(all_, k)
+    wn = s_[f"n_{k}"] / s_[f"n_{k}"].sum()
+    top_mun = wn.groupby(s_.mun_code).sum().idxmax()
+    groups = [g for _, g in s_.groupby("mun_code")]
+    rng = np.random.default_rng(20261130)
+    boot_all = [pp10(upgrade_model(pd.concat([groups[i] for i in rng.integers(0, len(groups), len(groups))]), k)[2]) for _ in range(200)]
+    spec[k] = {"capped at P95 (default)": pp10(upgrade_model(all_, k)[2]), "weighted by n": pp10(upgrade_model(all_, k, weight="n")[2]),
+               "weighted by √n": pp10(upgrade_model(all_, k, weight="sqrt")[2]), "unweighted": pp10(upgrade_model(all_, k, weight="none")[2]),
+               "without Lisboa (default weights)": pp10(upgrade_model(all_[all_.mun_code != LISBOA], k)[2]),
+               "bootstrap median (município blocks)": float(np.median(boot_all)),
+               f"largest município's share of the n weight ({top_mun})": wn.groupby(s_.mun_code).sum().max()}
+spec = pd.DataFrame(spec)
+SPEC_ROWS = ["capped at P95 (default)", "weighted by n", "weighted by √n", "unweighted", "without Lisboa (default weights)"]
+spec.round(3)
+
+# %% [markdown]
+# ### 2c. Income deciles
+# Parishes ranked by 2021 income and cut into ten groups of equal **residents** (not equal parishes); a parish goes to
+# the decile that contains its population **midpoint**, and income ties are broken by parish code. For each decile: the
+# levels of weak elements and the upgrade shares, pooled over its certificates (so they are the decile's own share,
+# not a mean of parish shares). Upgrade shares are pooled from the unmasked cohort counts (`k_old_upgraded_*`,
+# `n_old_upgraded_*`) of every parish in the decile, so small rural parishes count.
+
+# %%
+def pooled(df, ind, n):
+    d = df.dropna(subset=[ind])
+    return (d[ind] * d[n]).sum() / d[n].sum() if d[n].sum() else np.nan
+
+def by_resident_groups(df, k):
+    d = df.dropna(subset=["income_2021", "N_INDIVIDUOS"]).rename_axis("code").reset_index().sort_values(["income_2021", "code"]).set_index("code")
+    mid = (d.N_INDIVIDUOS.cumsum() - d.N_INDIVIDUOS / 2) / d.N_INDIVIDUOS.sum()
+    return np.minimum((mid * k).astype(int), k - 1) + 1, d
+
+dec_id, dd = by_resident_groups(all_, 10)
+dd["decile"] = dec_id
+# upgrade shares pooled from the unmasked counts of every parish (k_* / n_*), not only parishes with ≥ MIN_N
+pool_k = lambda g, k: g[f"k_{k}"].sum() / g[f"n_{k}"].sum() if g[f"n_{k}"].sum() else np.nan
+dec = dd.groupby("decile").apply(lambda g: pd.Series({
+    "parishes": len(g), "residents": g.N_INDIVIDUOS.sum(), "income_min": g.income_2021.min(), "income_max": g.income_2021.max(),
+    "glass_single": pooled(g, "glass_single", "n_glass"), "roof_uninsulated": pooled(g, "roof_uninsulated", "n_roof"),
+    "wall_uninsulated_low": pooled(g, "wall_uninsulated_low", "n_wall"), "wall_uninsulated_high": pooled(g, "wall_uninsulated_high", "n_wall"),
+    "any_weak_low": pooled(g, "any_weak_low", "n_any"),
+    "old_upgraded_glass": pool_k(g, "old_upgraded_glass"), "n_old_upgraded_glass": g.n_old_upgraded_glass.sum(),
+    "old_upgraded_roof": pool_k(g, "old_upgraded_roof"), "n_old_upgraded_roof": g.n_old_upgraded_roof.sum(),
+    "old_upgraded_wall": pool_k(g, "old_upgraded_wall"), "n_old_upgraded_wall": g.n_old_upgraded_wall.sum(),
+    "certificates": g.n.sum()}), include_groups=False)
+assert abs(dec.n_old_upgraded_glass.sum() - all_.dropna(subset=["income_2021", "N_INDIVIDUOS"]).n_old_upgraded_glass.sum()) < 1
+dec.style.format("{:.0%}").format("{:,.0f}", subset=["parishes", "residents", "income_min", "income_max", "certificates",
+                                                     "n_old_upgraded_glass", "n_old_upgraded_roof", "n_old_upgraded_wall"])
+
+# %% [markdown]
+# ### 2d. Bivariate classes: income × single glazing, with confidence
+# Terciles of parishes (shown for glazing) on 2021 income and on single glazing. A parish is counted in a glazing tercile
+# **with confidence** only when the 95% interval of its (shrunk) single-glazing share lies wholly inside that tercile
+# (income has no sampling error). The corners are the exceptions Q6 asks for: **wealthy parishes with poor housing**
+# and **poor parishes with good housing**.
+
+# %%
+b = all_[all_.show_glass.eq(True)].dropna(subset=["income_2021"]).copy()
+b["inc_t"] = pd.qcut(b.income_2021, 3, labels=False)           # 0 low … 2 high
+b["def_t"] = pd.qcut(b.glass_single, 3, labels=False)          # 0 low … 2 high deficit
+INC_CUTS = b.income_2021.quantile([1 / 3, 2 / 3]).round(0).tolist(); DEF_CUTS = b.glass_single.quantile([1 / 3, 2 / 3]).round(4).tolist()
+print(f"income tercile cuts (€): {INC_CUTS} · single-glazing tercile cuts: {[f'{x:.0%}' for x in DEF_CUTS]}")
+b["def_sure"] = np.select([b.glass_single_hi < DEF_CUTS[0], (b.glass_single_lo >= DEF_CUTS[0]) & (b.glass_single_hi < DEF_CUTS[1]),
+                           b.glass_single_lo >= DEF_CUTS[1]], [0, 1, 2], default=-1)
+cells = b.groupby(["inc_t", "def_t"]).agg(parishes=("income_2021", "size"), residents=("N_INDIVIDUOS", "sum")).unstack()
+sure = b[b.def_sure.ge(0)].groupby(["inc_t", "def_sure"]).size().unstack().reindex(index=[0, 1, 2], columns=[0, 1, 2]).fillna(0).astype(int)
+names = dict(index={0: "income low", 1: "mid", 2: "high"}, columns={0: "glazing good", 1: "mid", 2: "poor"})
+display(cells["parishes"].rename(**names).style.set_caption("parishes (point estimates)"))
+display(sure.rename(**names).style.set_caption("parishes whose glazing tercile is certain at 95%"))
+b["mun"] = b.mun_code.map(mun_name)
+cols = ["name", "mun", "income_2021", "glass_single", "glass_single_lo", "glass_single_hi", "n_glass", "glass_single_expected"]
+fmt = {"glass_single": "{:.0%}", "glass_single_lo": "{:.0%}", "glass_single_hi": "{:.0%}", "glass_single_expected": "{:.0%}", "income_2021": "{:,.0f}"}
+display(b[(b.inc_t == 2) & (b.def_sure == 2)].sort_values("income_2021", ascending=False)[cols].head(12).style.format(fmt).set_caption("wealthy, poor glazing (certain)"))
+display(b[(b.inc_t == 0) & (b.def_sure == 0)].sort_values("income_2021")[cols].head(12).style.format(fmt).set_caption("poor, good glazing (certain)"))
+
+# %% [markdown]
+# ### 2e. The Embarriados cut, with uncertainty
+# Residents grouped by income quartile (quartiles of residents, midpoint assignment). "High single glazing" is defined
+# on residents too: the **resident-weighted top third** of shrunk parish values (`glass_single_eb`), so both sides of
+# the cut are about people. Bootstrap 95% intervals resample whole municípios (1,000 draws, fixed seed), keeping the cut and the
+# quartile membership fixed, so they show sampling variation in who sits above the cut, not in the cut itself. The
+# "differ beyond sampling noise" check is a conservative overlap test and is not used in any site text.
+
+# %%
+q_id, q = by_resident_groups(all_[all_.show_glass_single_eb.eq(True)], 4)
+q["quartile"] = q_id
+srt = q.sort_values("glass_single_eb")
+HIGH_CUT = float(srt.glass_single_eb[(srt.N_INDIVIDUOS.cumsum() / srt.N_INDIVIDUOS.sum()) >= 2 / 3].iloc[0])
+def quart_shares(d):
+    hi = d.glass_single_eb >= HIGH_CUT
+    return np.array([d.N_INDIVIDUOS[hi & d.quartile.eq(k)].sum() / d.N_INDIVIDUOS[d.quartile.eq(k)].sum() for k in [1, 2, 3, 4]])
+quart = pd.DataFrame({"residents": q.groupby("quartile").N_INDIVIDUOS.sum(), "in high single-glazing parish": quart_shares(q)})
+ci = cluster_bootstrap(q, q.mun_code, quart_shares, reps=1000)
+quart["low"], quart["high"] = ci[0], ci[1]
+print(f"high single glazing = shrunk share ≥ {HIGH_CUT:.1%} (resident-weighted top third)")
+quart.style.format("{:.0%}").format("{:,.0f}", subset=["residents"])
+
+# %% [markdown]
+# ### Q6 findings (computed)
+
+# %%
+ov = lambda a, c: not (a[1] < c[0] or c[1] < a[0])
+qq = quart[["low", "high"]].values
+quart_note = ("the four intervals overlap, so no quartile stands out" if all(ov(qq[i], qq[j]) for i in range(4) for j in range(i + 1, 4))
+              else "some quartiles differ beyond sampling noise")
+mg = model.loc["old_upgraded_glass"]; mr = model.loc["old_upgraded_roof"]
+print("\n".join([
+    f"- Levels of weak elements barely follow income. Spearman with 2021 income: single glazing {levels.loc['glass_single', 'vs income 2021']:+.2f} "
+    f"(within distrito {levels.loc['glass_single', 'within distrito']:+.2f}), roofs {levels.loc['roof_uninsulated', 'vs income 2021']:+.2f}, "
+    f"walls {levels.loc['wall_uninsulated_low', 'vs income 2021']:+.2f} (low reading, partly an artefact: ambiguous walls {levels.loc['wall_ambiguous', 'vs income 2021']:+.2f}) "
+    f"to {levels.loc['wall_uninsulated_high', 'vs income 2021']:+.2f} (high). Building age decides most of the level.",
+    f"- Upgrades of old homes do follow income: pre-1961 certificates with multiple glazing {up.loc['old_upgraded_glass', 'vs income 2021']:+.2f} "
+    f"(within distrito {up.loc['old_upgraded_glass', 'within distrito']:+.2f}), insulated walls {up.loc['old_upgraded_wall', 'vs income 2021']:+.2f}, "
+    f"insulated roofs {up.loc['old_upgraded_roof', 'vs income 2021']:+.2f}.",
+    f"- Holding density and distrito fixed, 10% more income goes with {spec.loc[SPEC_ROWS, 'old_upgraded_glass'].min():.1f} to "
+    f"{spec.loc[SPEC_ROWS, 'old_upgraded_glass'].max():.1f} more points of upgraded windows in old homes across weightings (default "
+    f"{mg['points per +10% income']:.1f}, 95% {mg['bootstrap 95% low']:.1f} to {mg['bootstrap 95% high']:.1f}) and "
+    f"{spec.loc[SPEC_ROWS, 'old_upgraded_roof'].min():.1f} to {spec.loc[SPEC_ROWS, 'old_upgraded_roof'].max():.1f} for roofs. The sign is robust; "
+    "the size depends on how much the large urban parishes weigh.",
+    f"- By income decile, old-home window upgrades stay between {dec.old_upgraded_glass.loc[1:8].min():.0%} and {dec.old_upgraded_glass.loc[1:8].max():.0%} "
+    f"in the eight poorest tenths, then {dec.old_upgraded_glass.loc[9]:.0%} and {dec.old_upgraded_glass.loc[10]:.0%} in the two richest; roofs {dec.old_upgraded_roof.iloc[0]:.0%} to {dec.old_upgraded_roof.iloc[-1]:.0%} (highest in decile {int(dec.old_upgraded_roof.idxmax())}, "
+    f"{dec.old_upgraded_roof.max():.0%}). Single glazing levels stay between "
+    f"{dec.glass_single.min():.0%} and {dec.glass_single.max():.0%}.",
+    "- Residents in a high single-glazing parish, by income quartile (lowest → highest): "
+    + ", ".join(f"{v:.0%} ({l:.0%}–{h:.0%})" for v, l, h in quart[["in high single-glazing parish", "low", "high"]].values) + f"; {quart_note}.",
+    f"- With 95% confidence on glazing, {int(sure.loc[2, 2])} wealthy parishes have poor glazing and {int(sure.loc[0, 0])} poor parishes have good glazing.",
+    f"- Heat risk against income is weak and depends on the flag's threshold (Spearman {f35['heat_income_rho_min']:+.2f} to {f35['heat_income_rho_max']:+.2f}, q3_q5 §3c).",
+    "- Caveat: ecological, mean income per taxpayer, and the upgrade shares rest on the old certificates that record each element.",
+]))
+
+# %% [markdown]
+# ## 3. Q7: who is exposed?
+#
+# ### 3a. Correlations
+# Spearman between each people layer and the cold indicators (single glazing, any weak element, I2/I3 walls) and the
+# heat indicator (Q4), over parishes shown for that indicator. Also the over-65 share against the glazing *expected
+# from building age* and against the age-adjusted residual: is the link with older residents about old buildings?
+
+# %%
+PEOPLE = ["overcrowded_share", "under1_room_share", "over65_share", "income_2021"]
+TARGET = {"glass_single": "show_glass", "any_weak_low": "show_any", "i23_wall_high": "show_i23", "heat_risk": "show_heat_risk",
+          "glass_single_expected": "show_glass", "glass_single_resid": "show_glass"}
+corr = pd.DataFrame({t: {p: rho(all_[all_[sh].eq(True)][p], all_[all_[sh].eq(True)][t]) for p in PEOPLE} for t, sh in TARGET.items()})
+corr_within = pd.DataFrame({t: {p: within_rho(all_[all_[sh].eq(True)], p, t) for p in PEOPLE} for t, sh in TARGET.items()})
+display(corr.style.format("{:+.2f}").set_caption("national"))
+corr_within.style.format("{:+.2f}").set_caption("within distrito")
+
+# %% [markdown]
+# ### 3b. Over- or under-represented in the worst parishes?
+# For each indicator, the **worst fifth** of shown parishes, ranked on the **shrunk** value where one exists (so small
+# parishes don't fill the top). Of everyone in shown parishes, what share of residents, of people over 65 and of
+# overcrowded households live in that worst fifth? If people over 65 were spread like everyone else, their share would
+# equal the residents' share; the ratio says how far off it is. 95% intervals on the ratios from a município block
+# bootstrap.
+
+# %%
+RANK_ON = {"glass_single": "glass_single_eb", "any_weak_low": "any_weak_low_eb", "i23_wall_high": "i23_wall_high_eb", "heat_risk": "heat_risk_eb"}
+def rep_stats(s, col):
+    worst = s[col] >= s[col].quantile(0.8)
+    tot = s[["N_INDIVIDUOS", "N_INDIVIDUOS_65_OU_MAIS", "overcrowded", "households"]].sum()
+    w = s.loc[worst, ["N_INDIVIDUOS", "N_INDIVIDUOS_65_OU_MAIS", "overcrowded", "households"]].sum()
+    sh = w / tot
+    return np.array([sh.N_INDIVIDUOS, sh.N_INDIVIDUOS_65_OU_MAIS, sh.overcrowded, sh.N_INDIVIDUOS_65_OU_MAIS / sh.N_INDIVIDUOS,
+                     sh.overcrowded / sh.households, w.N_INDIVIDUOS_65_OU_MAIS, w.overcrowded, worst.sum()])
+
+rep = {}
+for t in ["glass_single", "any_weak_low", "i23_wall_high", "heat_risk"]:
+    s = all_[all_[TARGET[t]].eq(True)].dropna(subset=["N_INDIVIDUOS", "overcrowded", RANK_ON[t]])
+    v = rep_stats(s, RANK_ON[t]); ci = cluster_bootstrap(s, s.mun_code, lambda d: rep_stats(d, RANK_ON[t])[3:5], reps=500)
+    rep[t] = {"parishes": int(v[7]), "residents": v[0], "over 65": v[1], "overcrowded households": v[2], "ratio over 65": v[3],
+              "ratio over 65 low": ci[0][0], "ratio over 65 high": ci[1][0], "ratio overcrowded": v[4],
+              "ratio overcrowded low": ci[0][1], "ratio overcrowded high": ci[1][1], "people over 65": int(v[5]), "overcrowded households n": int(v[6])}
+rep = pd.DataFrame(rep).T
+rep.style.format("{:.0%}").format("{:.2f}", subset=[c for c in rep if c.startswith("ratio")]).format("{:,.0f}", subset=["parishes", "people over 65", "overcrowded households n"])
+
+# %% [markdown]
+# ### 3c. Bivariate terciles
+# The two pairings the atlas plans: **over 65 × heat risk** and **overcrowding × single glazing**. Share of people over
+# 65 (or of overcrowded households) in each cell.
+
+# %%
+def bivar(x, y, show, weight):
+    s = all_[all_[show].eq(True)].dropna(subset=[x, y, weight]).copy()
+    s["xt"] = pd.qcut(s[x], 3, labels=False); s["yt"] = pd.qcut(s[y], 3, labels=False)
+    t = s.groupby(["xt", "yt"])[weight].sum().unstack() / s[weight].sum()
+    return s, t
+
+s65, t65 = bivar("over65_share", "heat_risk", "show_heat_risk", "N_INDIVIDUOS_65_OU_MAIS")
+display(t65.rename(index={0: "65+ low", 1: "mid", 2: "high"}, columns={0: "heat risk low", 1: "mid", 2: "high"})
+        .style.format("{:.0%}").set_caption("share of people over 65 (parishes shown for heat risk)"))
+soc, toc = bivar("overcrowded_share", "glass_single", "show_glass", "overcrowded")
+display(toc.rename(index={0: "overcrowding low", 1: "mid", 2: "high"}, columns={0: "single glazing low", 1: "mid", 2: "high"})
+        .style.format("{:.0%}").set_caption("share of overcrowded households (parishes shown for glazing)"))
+
+# %% [markdown]
+# ### Q7 findings (computed)
+
+# %%
+rg = rep.loc["glass_single"]
+print("\n".join([
+    f"- People over 65 are {nat['over65']:.0%} of residents; overcrowded households {nat['overcrowded']:.0%} of households "
+    f"({nat['under1_room']:.0%} of residents have under one room each).",
+    f"- Parishes with older housing have older residents: over-65 share vs single glazing Spearman {corr.loc['over65_share', 'glass_single']:+.2f}, "
+    f"vs the glazing expected from building age {corr.loc['over65_share', 'glass_single_expected']:+.2f}, vs the age-adjusted residual "
+    f"{corr.loc['over65_share', 'glass_single_resid']:+.2f}. The link runs mostly through old buildings.",
+    f"- Across parishes, overcrowding runs against the cold indicators (vs single glazing {corr.loc['overcrowded_share', 'glass_single']:+.2f}, "
+    f"vs I2/I3 walls {corr.loc['overcrowded_share', 'i23_wall_high']:+.2f}): it is urban, the poor envelopes are mostly rural. Counted in "
+    f"households, the worst fifth for single glazing holds {rg['ratio overcrowded']:.2f}× its share of overcrowded households "
+    f"(95% {rg['ratio overcrowded low']:.2f}–{rg['ratio overcrowded high']:.2f}).",
+    f"- The worst fifth of parishes for single glazing (ranked on shrunk values) holds {rg['residents']:.0%} of residents and "
+    f"{rg['over 65']:.0%} of people over 65 ({rg['people over 65']:,.0f} people; ratio {rg['ratio over 65']:.2f}, 95% {rg['ratio over 65 low']:.2f}–{rg['ratio over 65 high']:.2f}).",
+    f"- For heat risk: {rep.loc['heat_risk', 'over 65']:.0%} of people over 65 against {rep.loc['heat_risk', 'residents']:.0%} of residents "
+    f"(ratio {rep.loc['heat_risk', 'ratio over 65']:.2f}).",
+]))
+
+# %% [markdown]
+# ## 4. Spatial check
+#
+# Neighbouring parishes resemble each other, so 2,000+ parishes are not 2,000+ independent observations. Moran's I
+# (queen contiguity from the parish polygons, row-standardised weights, 999 seeded permutations) for the residuals of a
+# rank regression of each quoted pair. A high I means the national correlation's apparent precision is overstated; the
+# within-distrito correlations above are the more conservative reading.
+
+# %%
+G = gpd.read_file(ROOT / "data/interim/parishes.geojson").set_index("code")[["geometry"]]
+Gb = G.buffer(50)   # close slivers left by simplification so neighbours touch
+left, right = Gb.sindex.query(Gb.geometry if hasattr(Gb, "geometry") else Gb, predicate="intersects")
+nb = pd.DataFrame({"i": G.index[left], "j": G.index[right]}).query("i != j")
+
+def morans_i(v: pd.Series, perms=999, seed=1):
+    v = v.dropna(); e = nb[nb.i.isin(v.index) & nb.j.isin(v.index)]
+    idx = {c: k for k, c in enumerate(v.index)}
+    ii, jj = e.i.map(idx).values, e.j.map(idx).values
+    w = 1 / e.i.map(e.groupby("i").size()).values
+    vals = v.values - v.mean(); S0 = w.sum(); n = len(v); zz = (vals ** 2).sum()
+    stat = lambda p: n / S0 * (w * p[ii] * p[jj]).sum() / zz
+    I = stat(vals)
+    rng = np.random.default_rng(seed)
+    sims = np.array([stat(rng.permutation(vals)) for _ in range(perms)])
+    return I, (np.sum(sims >= I) + 1) / (perms + 1)
+
+def rank_resid(df, y, x):
+    s = df[[y, x]].dropna().rank(pct=True)
+    fit = ols(s[y], pd.DataFrame({"const": 1.0, "x": s[x]}))
+    return s[y] - (fit.coef["const"] + fit.coef["x"] * s[x])
+
+spatial = {}
+for (y, x, sh) in [("glass_single", "income_2021", "show_glass"), ("old_upgraded_glass", "income_2021", None),
+                   ("glass_single", "over65_share", "show_glass"), ("glass_single", "overcrowded_share", "show_glass")]:
+    d = all_[all_[sh].eq(True)] if sh else all_[all_[f"n_{y}"] >= MIN_N]
+    I, p = morans_i(rank_resid(d, y, x))
+    spatial[f"{y} ~ {x}"] = {"parishes": len(d), "Moran's I of residuals": I, "permutation p": p}
+pd.DataFrame(spatial).T.style.format({"parishes": "{:,.0f}", "Moran's I of residuals": "{:.2f}", "permutation p": "{:.3f}"})
+
+# %% [markdown]
+# ## 5. Write the data contract
+#
+# - `parish_q6q7.csv`: one row per parish: income 2021 and 2024, overcrowding, under one room per person, over 65,
+#   their counts, and the bivariate classes (income × single glazing; over 65 × heat risk).
+# - `municipio_q6q7.csv`: município values (income from INE's own município series; shares pooled from all parishes).
+# - `figures/q6_levels_income.csv`, `figures/q6_upgrades_income.csv`, `figures/q6_income_deciles.csv`,
+#   `figures/q6_income_quartiles.csv`, `figures/q7_representation.csv`, `figures/q7_correlations.csv`,
+#   `figures/q67_spatial.csv`; rows in `figures/sensitivity.csv`.
+# - `facts_q6q7.json`.
+
+# %%
+par = ppl[["name", "mun_code", "income_2021", "income_2024", "households", "overcrowded", "overcrowded_share",
+           "under1_room_share", "N_INDIVIDUOS", "N_INDIVIDUOS_65_OU_MAIS", "over65_share"]].rename(
+    columns={"N_INDIVIDUOS": "residents", "N_INDIVIDUOS_65_OU_MAIS": "residents_65"})
+par["bivar_income_glass"] = (b.inc_t * 3 + b.def_t).reindex(par.index)       # 0..8: income tercile × glazing tercile
+par["bivar_income_glass_sure"] = b.def_sure.ge(0).reindex(par.index)          # glazing tercile certain at 95%
+par["bivar_65_heat"] = (s65.xt * 3 + s65.yt).reindex(par.index)              # 0..8: 65+ tercile × heat tercile
+par.index.name = "code"
+out = par.reset_index()
+for c in ["income_2021", "income_2024", "households", "overcrowded", "residents", "residents_65"]:
+    out[c] = out[c].round(0).astype("Int64")
+for c in ["bivar_income_glass", "bivar_65_heat"]:
+    out[c] = out[c].astype("Int64")
+out["bivar_income_glass_sure"] = out.bivar_income_glass_sure.eq(True)
+for c in ["overcrowded_share", "under1_room_share", "over65_share"]:
+    out[c] = out[c].round(4)
+assert out.code.is_unique and len(out) == len(q1)
+assert out[["overcrowded_share", "under1_room_share", "over65_share"]].apply(lambda s: s.dropna().between(0, 1).all()).all()
+out.to_csv(OUT / "parish_q6q7.csv", index=False)
+
+mp = par.groupby("mun_code")[["households", "overcrowded", "residents", "residents_65"]].sum()
+mun_out = pd.DataFrame({"income_2021": inc["mun_2021"].reindex(mp.index), "income_2024": inc["mun_2024"].reindex(mp.index),
+                        "residents": mp.residents, "over65_share": mp.residents_65 / mp.residents,
+                        "households": mp.households, "overcrowded_share": mp.overcrowded / mp.households})
+assert mun_out.income_2021.notna().all(), "a município has no INE income value"
+mun_out.round(4).rename_axis("mun_code").reset_index().to_csv(OUT / "municipio_q6q7.csv", index=False)
+
+levels.round(4).rename_axis("indicator").to_csv(OUT / "figures/q6_levels_income.csv")
+pd.concat([up, model.drop(columns="parishes")], axis=1).round(4).rename_axis("indicator").to_csv(OUT / "figures/q6_upgrades_income.csv")
+dec.round(4).to_csv(OUT / "figures/q6_income_deciles.csv")
+quart.round(4).to_csv(OUT / "figures/q6_income_quartiles.csv")
+rep.round(4).rename_axis("indicator").to_csv(OUT / "figures/q7_representation.csv")
+pd.concat({"national": corr, "within_distrito": corr_within}).round(3).rename_axis(["scope", "layer"]).to_csv(OUT / "figures/q7_correlations.csv")
+pd.DataFrame(spatial).T.round(4).rename_axis("pair").to_csv(OUT / "figures/q67_spatial.csv")
+log_sensitivity(OUT / "figures/sensitivity.csv", "q6_q7", [
+    {"indicator": "income vs single glazing", "choice": "national Spearman", "value": "default", "metric": "spearman", "result": levels.loc["glass_single", "vs income 2021"], "rho_vs_default": np.nan},
+    {"indicator": "income vs single glazing", "choice": "within-distrito Spearman", "value": "", "metric": "spearman", "result": levels.loc["glass_single", "within distrito"], "rho_vs_default": np.nan},
+    {"indicator": "income vs old-home window upgrades", "choice": "national Spearman", "value": "", "metric": "spearman", "result": up.loc["old_upgraded_glass", "vs income 2021"], "rho_vs_default": np.nan},
+    {"indicator": "income vs old-home window upgrades", "choice": "within-distrito Spearman", "value": "", "metric": "spearman", "result": up.loc["old_upgraded_glass", "within distrito"], "rho_vs_default": np.nan},
+    {"indicator": "worst-fifth ranking (glazing)", "choice": "over-65 ratio, ranked on shrunk values", "value": "default", "metric": "ratio", "result": rep.loc["glass_single", "ratio over 65"], "rho_vs_default": np.nan},
+] + [{"indicator": f"income slope, {k} (points per +10% income)", "choice": f"WLS weights: {c}", "value": "default" if c == SPEC_ROWS[0] else "",
+      "metric": "slope", "result": spec.loc[c, k], "rho_vs_default": np.nan} for k in spec for c in SPEC_ROWS])
+
+facts = {
+    "built": NOW(), "build_id": BUILD_ID, "notebook": "notebooks/q6_q7_people.ipynb", "min_n": MIN_N,
+    "income_pt_2021": int(round(nat["income_2021"])), "income_pt_2024": int(round(nat["income_2024"])),
+    "income_tercile_cuts_2021": [int(x) for x in INC_CUTS], "glass_tercile_cuts": DEF_CUTS,
+    "rho_glass_income": round(float(levels.loc["glass_single", "vs income 2021"]), 2),
+    "rho_upgraded_glass_income": round(float(up.loc["old_upgraded_glass", "vs income 2021"]), 2),
+    "rho_upgraded_wall_income": round(float(up.loc["old_upgraded_wall", "vs income 2021"]), 2),
+    "rho_upgraded_roof_income": round(float(up.loc["old_upgraded_roof", "vs income 2021"]), 2),
+    "rho_upgraded_glass_income_within": round(float(up.loc["old_upgraded_glass", "within distrito"]), 2),
+    "upgraded_glass_pp_per_10pct_income": round(float(mg["points per +10% income"]), 1),
+    "upgraded_glass_pp_per_10pct_income_lo": round(float(mg["bootstrap 95% low"]), 1), "upgraded_glass_pp_per_10pct_income_hi": round(float(mg["bootstrap 95% high"]), 1),
+    "decile_upgraded_roof_max": round(float(dec.old_upgraded_roof.max()), 4), "decile_upgraded_roof_max_decile": int(dec.old_upgraded_roof.idxmax()),
+    "ratio_over65_worst_glass": round(float(rg["ratio over 65"]), 2),
+    "ratio_over65_worst_glass_lo": round(float(rg["ratio over 65 low"]), 2), "ratio_over65_worst_glass_hi": round(float(rg["ratio over 65 high"]), 2),
+    "upgraded_glass_pp_per_10pct_income_spec_min": round(float(spec.loc[SPEC_ROWS, "old_upgraded_glass"].min()), 1),
+    "upgraded_glass_pp_per_10pct_income_spec_max": round(float(spec.loc[SPEC_ROWS, "old_upgraded_glass"].max()), 1),
+    "decile_upgraded_glass_d1_8_min": round(float(dec.old_upgraded_glass.loc[1:8].min()), 4),
+    "decile_upgraded_glass_d1_8_max": round(float(dec.old_upgraded_glass.loc[1:8].max()), 4),
+    "decile_upgraded_glass_d9": round(float(dec.old_upgraded_glass.loc[9]), 4),
+    "decile_glass_poorest": round(float(dec.glass_single.iloc[0]), 4), "decile_glass_richest": round(float(dec.glass_single.iloc[-1]), 4),
+    "decile_upgraded_glass_poorest": round(float(dec.old_upgraded_glass.iloc[0]), 4), "decile_upgraded_glass_richest": round(float(dec.old_upgraded_glass.iloc[-1]), 4),
+    "decile_upgraded_roof_poorest": round(float(dec.old_upgraded_roof.iloc[0]), 4), "decile_upgraded_roof_richest": round(float(dec.old_upgraded_roof.iloc[-1]), 4),
+    "quartile_high_glass": [round(float(v), 4) for v in quart["in high single-glazing parish"]],
+    "wealthy_poor_housing_sure": int(sure.loc[2, 2]), "poor_good_housing_sure": int(sure.loc[0, 0]),
+    "overcrowded_share": round(float(nat["overcrowded"]), 4), "over65_share": round(float(nat["over65"]), 4), "under1_room_share": round(float(nat["under1_room"]), 4),
+    "rho_over65_glass": round(float(corr.loc["over65_share", "glass_single"]), 2),
+    "rho_over65_glass_expected": round(float(corr.loc["over65_share", "glass_single_expected"]), 2),
+    "over65_in_worst_glass": round(float(rg["over 65"]), 4), "residents_in_worst_glass": round(float(rg["residents"]), 4),
+    "overcrowded_ratio_worst_glass": round(float(rg["ratio overcrowded"]), 2),
+    "over65_in_worst_heat": round(float(rep.loc["heat_risk", "over 65"]), 4), "residents_in_worst_heat": round(float(rep.loc["heat_risk", "residents"]), 4),
+}
+json.dump(facts, open(OUT / "facts_q6q7.json", "w"), indent=1, ensure_ascii=False)
+update_manifest(ROOT, OUT, "q6_q7_people",
+                inputs=[ROOT / "data/interim/parishes.geojson"] + [RAW / "ine" / f for f in ["ind_0012748_2021.json", "ind_0012748.json", "ind_0011500.json", "ind_0011624.json"]]
+                + [OUT / "parish_q1q2.csv", OUT / "parish_q3q5.csv"] + [RAW / "bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg", RAW / "bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg"],
+                outputs=[f for f in written(OUT) if f.name != "manifest.json"])
+facts
+
+# %% [markdown]
+# ## 6. Figures: first look at how they would appear on the site
+
+# %%
+from importlib import reload
+import pipeline.viz as V
+reload(V)
+SRC = "Fonte: ADENE, SCE (fev. 2026); INE, rendimento bruto declarado por sujeito passivo (2021); INE, Censos 2021."
+# viz-plan.md bivariate 3×3: rows income high → low, columns deficit low → high
+BIV = {(2, 0): "#e6e4dc", (2, 1): "#ddb596", (2, 2): "#d0854c", (1, 0): "#a0b9c9", (1, 1): "#988c91", (1, 2): "#8a605b",
+       (0, 0): "#5a8fb5", (0, 1): "#566387", (0, 2): "#4a3a5c"}
+BIV_LIST = [BIV[(i, d)] for i in range(3) for d in range(3)]   # index = income*3 + deficit
+
+def bivar_legend(xlab, ylab, size=72):
+    """3×3 key drawn in the frame's legend row (pass legend_h=size + 30)."""
+    from matplotlib.patches import Rectangle
+    def draw(fr, y):
+        ax = fr.fig.add_axes([22 / fr.W, 1 - (y + size) / fr.H, size / fr.W, size / fr.H]); ax.set_axis_off()
+        ax.set_xlim(0, 3); ax.set_ylim(0, 3)
+        for (i, d), c in BIV.items():
+            ax.add_patch(Rectangle((d, i), 0.94, 0.94, color=c, lw=0))
+        fr.text(22, y + size + 14, xlab + " →", fontsize=V.SIZE["small"])
+        fr.text(22 + size + 8, y + 10, "↑ " + ylab, fontsize=V.SIZE["small"])
+    return draw
+
+# %% [markdown]
+# ### Q6-A · Upgrades of old homes by income decile
+# **Answers** "does fixing follow income?" directly. **Works:** ten bars per element, residents-based deciles; the slope
+# is the finding. **Weak:** rests on pre-1961 certificates that record the element (upper bounds).
+
+# %%
+fr = V.Frame("Nas freguesias mais ricas, mais casas antigas foram melhoradas",
+             "Parte dos certificados de casas anteriores a 1961 com vidro duplo ou cobertura isolada, por décimo de residentes "
+             "ordenados pelo rendimento médio da sua freguesia (2021).", SRC, body_h=240,
+             legend=V.key_legend([("bar", V.ELEMENT["glass"], "Vidro duplo ou triplo"), ("bar", V.ELEMENT["roof"], "Cobertura isolada")]))
+ax = fr.ax(40, 0, 690, 210); w = 0.38
+for j, (col, el) in enumerate([("old_upgraded_glass", "glass"), ("old_upgraded_roof", "roof")]):
+    ax.bar(dec.index + (j - 0.5) * w, dec[col], width=w - 0.04, color=V.ELEMENT[el])
+ax.set_xticks(dec.index, ["1.º\nmais pobres"] + [f"{i}.º" for i in range(2, 10)] + ["10.º\nmais ricos"])
+ax.set_ylim(0, 0.7); ax.set_yticks([0, .25, .5], ["0%", "25%", "50%"]); V.style_axis(ax)
+
+# %% [markdown]
+# ### Q6-B · Levels by income decile
+# **Answers** "are poorer places worse insulated?" **Works:** the flat profile is the finding. **Weak:** hides geography.
+
+# %%
+fr = V.Frame("O vidro simples é quase igual em todos os escalões de rendimento",
+             "Parte dos certificados com vidro simples, por décimo de residentes ordenados pelo rendimento médio da sua freguesia (2021).",
+             SRC, body_h=240)
+ax = fr.ax(40, 0, 690, 210)
+ax.bar(dec.index, dec.glass_single, color=V.ELEMENT["glass"], width=0.7)
+for x, v in zip(dec.index, dec.glass_single):
+    ax.text(x, v + 0.015, V.pct(v), ha="center", fontproperties=V.F["sans"], fontsize=V.SIZE["small"], color=V.INK)
+ax.set_xticks(dec.index, ["1.º\nmais pobres"] + [f"{i}.º" for i in range(2, 10)] + ["10.º\nmais ricos"])
+ax.set_ylim(0, max(0.7, dec.glass_single.max() + 0.08)); ax.set_yticks([0, .25, .5], ["0%", "25%", "50%"]); V.style_axis(ax)
+
+# %% [markdown]
+# ### Q6-C · Bivariate map: income × single glazing
+# **Answers** "who can pay?" on one map. **Works:** shows that the nine classes are spread everywhere. **Weak:** when
+# the two variables barely correlate, a bivariate map is hard to read; needs the key and a tooltip naming both classes.
+
+# %%
+h = V.map_height(G, 470)
+fr = V.Frame("Rendimento e vidro simples quase não andam juntos",
+             "Freguesias por tercil de rendimento médio por sujeito passivo (2021) e tercil da parte de certificados com vidro simples. "
+             "Tracejado: menos de 30 certificados com janelas.", SRC, body_h=h,
+             legend=bivar_legend("Mais vidro simples", "Mais rendimento"), legend_h=104)
+V.choropleth(fr, G, par.bivar_income_glass, par.bivar_income_glass.notna(), breaks=[i + 0.5 for i in range(8)], colors=BIV_LIST)
+
+# %% [markdown]
+# ### Q7-A · Who lives in the worst fifth?
+# **Answers** "are older people concentrated where homes are worst?" as representation shares. **Works:** pairs of bars
+# per indicator. **Weak:** the ratios are close to 1; ecological caveat must sit next to it.
+
+# %%
+show_ = ["glass_single", "any_weak_low", "i23_wall_high", "heat_risk"]
+names_ = {"glass_single": "Vidro simples", "any_weak_low": "Algum elemento fraco", "i23_wall_high": "Paredes, zonas frias", "heat_risk": "Risco de calor"}
+fr = V.Frame("Nas freguesias com piores casas, os mais velhos pesam um pouco mais do que a população",
+             "Parte dos residentes, das pessoas com 65 ou mais anos e dos agregados sobrelotados que vive no quinto de freguesias "
+             "com valores mais altos em cada indicador.", SRC, body_h=230,
+             legend=V.key_legend([("bar", V.INK2, "Residentes"), ("bar", V.SUMMER[3], "65 ou mais anos"), ("bar", V.WINTER[3], "Agregados sobrelotados")]))
+ax = fr.ax(40, 0, 690, 200); x = np.arange(len(show_)); w = 0.26
+for j, (col, c) in enumerate([("residents", V.INK2), ("over 65", V.SUMMER[3]), ("overcrowded households", V.WINTER[3])]):
+    v = rep.loc[show_, col].astype(float).values; ax.bar(x + (j - 1) * w, v, width=w - 0.03, color=c)
+    for xi, vi in zip(x + (j - 1) * w, v):
+        ax.text(xi, vi + 0.006, V.pct(vi), ha="center", fontproperties=V.F["sans"], fontsize=V.SIZE["small"], color=V.INK)
+ax.set_xticks(x, [names_[k] for k in show_]); ax.set_yticks([]); V.style_axis(ax, ygrid=False)

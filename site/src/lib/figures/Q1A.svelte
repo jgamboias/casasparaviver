@@ -21,9 +21,9 @@
 
 <Figure {lang} {title} subtitle={t(lang, 'fig.q1a.subtitle')} ramp={ind.ramp}
         source={t(lang, 'fig.source')}
-        notes={[t(lang, 'fig.note.thin', { count: thin, min_n: facts.min_n }), t(lang, 'fig.note.azores')]}
+        notes={[t(lang, 'fig.note.thin', { count: thin, min_n: facts.min_n_eb }), t(lang, 'fig.note.azores')]}
         download={csvUrl(version)}>
-  {#snippet legend()}<Legend {lang} ramp={ind.ramp} {link} minN={facts.min_n} />{/snippet}
+  {#snippet legend()}<Legend {lang} indicator={ind} {link} minN={ind.col?.endsWith("_eb") ? facts.min_n_eb : facts.min_n} />{/snippet}
   {#snippet controls()}<PlaceButtons {lang} {link} />{/snippet}
   {#snippet table()}<ParishTable {lang} indicators={[ind]} {version} />{/snippet}
   <div class="layout">

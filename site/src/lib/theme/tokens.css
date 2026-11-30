@@ -6,6 +6,8 @@
   --surface-tint: color-mix(in oklab, var(--paper) 96%, var(--ink));
   --ramp-winter-1: #d8ebfb; --ramp-winter-2: #a2bfda; --ramp-winter-3: #7094ba; --ramp-winter-4: #406b9b; --ramp-winter-5: #10427b;
   --ramp-summer-1: #ffe7cc; --ramp-summer-2: #eebc92; --ramp-summer-3: #db9061; --ramp-summer-4: #c66335; --ramp-summer-5: #af2f09;
+  /* people: provisional single-hue plum ramp toward the bivariate's dark corner (#4a3a5c); not yet run through the validator */
+  --ramp-people-1: #f1e9f1; --ramp-people-2: #d6c2d9; --ramp-people-3: #b096b8; --ramp-people-4: #7f6690; --ramp-people-5: #4a3a5c;
   --section-accent: var(--ink);
   --shadow: 0 2px 10px rgb(0 0 0 / 0.12);
 
@@ -29,6 +31,7 @@
     --nodata: #2a2b28; --hatch: #4d4e4a;
     --ramp-winter-1: #163045; --ramp-winter-2: #2d5471; --ramp-winter-3: #457b9f; --ramp-winter-4: #5ea4cf; --ramp-winter-5: #7bcfff;
     --ramp-summer-1: #53230a; --ramp-summer-2: #7f431b; --ramp-summer-3: #ac672c; --ramp-summer-4: #da8e3d; --ramp-summer-5: #ffbb69;
+    --ramp-people-1: #2b2230; --ramp-people-2: #47394f; --ramp-people-3: #6a5877; --ramp-people-4: #9479a0; --ramp-people-5: #c4abcf;
     --shadow: 0 2px 12px rgb(0 0 0 / 0.5);
     color-scheme: dark;
   }
@@ -39,6 +42,7 @@
   --nodata: #2a2b28; --hatch: #4d4e4a;
   --ramp-winter-1: #163045; --ramp-winter-2: #2d5471; --ramp-winter-3: #457b9f; --ramp-winter-4: #5ea4cf; --ramp-winter-5: #7bcfff;
   --ramp-summer-1: #53230a; --ramp-summer-2: #7f431b; --ramp-summer-3: #ac672c; --ramp-summer-4: #da8e3d; --ramp-summer-5: #ffbb69;
+  --ramp-people-1: #2b2230; --ramp-people-2: #47394f; --ramp-people-3: #6a5877; --ramp-people-4: #9479a0; --ramp-people-5: #c4abcf;
   --shadow: 0 2px 12px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
@@ -46,4 +50,5 @@
 /* Map fills: a map sets class "ramp-<name>", each parish path a bin class. */
 .ramp-winter { --r1: var(--ramp-winter-1); --r2: var(--ramp-winter-2); --r3: var(--ramp-winter-3); --r4: var(--ramp-winter-4); --r5: var(--ramp-winter-5); }
 .ramp-summer { --r1: var(--ramp-summer-1); --r2: var(--ramp-summer-2); --r3: var(--ramp-summer-3); --r4: var(--ramp-summer-4); --r5: var(--ramp-summer-5); }
+.ramp-people { --r1: var(--ramp-people-1); --r2: var(--ramp-people-2); --r3: var(--ramp-people-3); --r4: var(--ramp-people-4); --r5: var(--ramp-people-5); }
 .b0 { fill: var(--r1); } .b1 { fill: var(--r2); } .b2 { fill: var(--r3); } .b3 { fill: var(--r4); } .b4 { fill: var(--r5); }

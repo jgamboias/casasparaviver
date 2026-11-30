@@ -2,59 +2,69 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { csvParse } from 'd3-dsv';
-import { indicators } from '#lib/indicators.js';
-import { validate } from '#lib/data/contract.js';
+import { indicators, byCode, FILES, MUN_FILES, factOf } from '#lib/indicators.js';
+import { validate, FACT_FILES } from '#lib/data/contract.js';
 
 const DIR = path.resolve('static/data');
 const read = (f) => fs.readFileSync(path.join(DIR, f), 'utf8');
 
 let cached;
 
+/** facts.json at the top level, each facts_<x>.json under its key: facts.q3q5.heat_risk. */
+export function readFacts(readFile = read) {
+  const facts = JSON.parse(readFile('facts.json'));
+  for (const [k, f] of Object.entries(FACT_FILES)) facts[k] = JSON.parse(readFile(f));
+  return facts;
+}
+
 export function data() {
   if (cached) return cached;
-  const facts = JSON.parse(read('facts.json'));
+  const facts = readFacts();
   const manifest = JSON.parse(read('manifest.json'));
   const topo = JSON.parse(read('parishes.topo.json'));
-  const rows = csvParse(read('parish_q1q2.csv'));
-  const errors = validate({ facts, manifest, topo, rows });
+  const files = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, csvParse(read(f))]));
+  const munFiles = Object.fromEntries(Object.entries(MUN_FILES).map(([k, f]) => [k, csvParse(read(f))]));
+  const errors = validate({ facts, manifest, topo, files, munFiles });
   if (errors.length) throw new Error('Data contract check failed:\n- ' + errors.join('\n- '));
 
   const num = (s) => (s === '' || s == null ? null : +s);
-  const bool = (s) => s === 'True';
-  const parishes = rows.map((r) => {
+  const byFile = Object.fromEntries(Object.entries(files).map(([k, rows]) => [k, new Map(rows.map((r) => [r.code, r]))]));
+  const parishes = files.q1q2.map((r) => {
     const p = { code: r.code, name: r.name, mun: r.mun_code };
     for (const i of indicators) {
-      p[i.code] = num(r[i.code]);
-      p[i.n] = num(r[i.n]);
-      p[i.show] = bool(r[i.show]);
+      const row = byFile[i.file].get(r.code);
+      p[i.code] = num(row[i.col ?? i.code]);
+      p['n_' + i.code] = num(row[i.n]) ?? 0;
+      p['show_' + i.code] = i.show ? row[i.show] === 'True' : p[i.code] != null;
+      p['na_' + i.code] = i.na ? row[i.na] === 'True' : false;
+      p['lo_' + i.code] = i.lo ? num(row[i.lo]) : null;
+      p['hi_' + i.code] = i.hi ? num(row[i.hi]) : null;
+      p['raw_' + i.code] = i.col ? num(row[i.code]) : null; // the observed share, when the map shows an estimate
     }
     return p;
   });
-  cached = { facts, manifest, topo, parishes, version: manifest.built.replace(/\D/g, '') };
+  const mun = Object.fromEntries(Object.entries(munFiles).map(([k, rows]) => [k, new Map(rows.map((r) => [r.mun_code, r]))]));
+  cached = { facts, manifest, topo, parishes, mun, version: manifest.built.replace(/\D/g, '') };
   return cached;
 }
 
-/** Map values for one indicator: parish → [value|null, n, show], plus município and national shares. */
+/** Map values for one indicator: parish → [value|null, n, show, lo, hi, na, observed], plus município and national values.
+ *  The município value comes from the notebooks (all the município's certificates, matched to a parish or not). */
 export function mapValues(code) {
-  const { parishes, facts } = data();
-  const ind = indicators.find((i) => i.code === code);
+  const { parishes, facts, mun } = data();
+  const ind = byCode[code];
   const p = {};
-  const mun = {};
   for (const r of parishes) {
-    const v = r[ind.code];
-    const n = r[ind.n] ?? 0;
-    p[r.code] = [r[ind.show] ? v : null, n, r[ind.show] ? 1 : 0];
-    if (v != null && n > 0) {
-      const m = (mun[r.mun] ??= [0, 0]);
-      m[0] += v * n; // shares are certificate shares, so this sums counts
-      m[1] += n;
-    }
+    const show = r['show_' + code] && !r['na_' + code];
+    p[r.code] = [show ? r[code] : null, r['n_' + code], show ? 1 : 0, show ? r['lo_' + code] : null, show ? r['hi_' + code] : null,
+      r['na_' + code] ? 1 : 0, show ? r['raw_' + code] : null];
   }
-  const munShare = Object.fromEntries(Object.entries(mun).map(([k, [a, b]]) => [k, +(a / b).toFixed(4)]));
-  return { p, mun: munShare, pt: facts[ind.fact] };
+  const munValue = {};
+  for (const [k, row] of mun[ind.file]) if (row[code] !== '' && row[code] != null) munValue[k] = +(+row[code]).toFixed(4);
+  return { p, mun: munValue, pt: factOf(facts, ind.fact) };
 }
 
+/** Parishes hidden for too few observations (not those where the indicator doesn't apply). */
 export function thinCount(code) {
-  const ind = indicators.find((i) => i.code === code);
-  return data().parishes.filter((r) => !r[ind.show]).length;
+  return data().parishes.filter((r) => !r['show_' + code] && !r['na_' + code]).length;
 }

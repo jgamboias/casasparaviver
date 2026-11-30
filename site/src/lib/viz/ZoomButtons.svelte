@@ -2,8 +2,8 @@
   import { t } from '#lib/i18n/index.js';
   let { lang, link } = $props();
   const btn = [
-    ['map.zoomin', () => link.lead()?.zoomBy(1.6), 'M5 10h10M10 5v10'],
-    ['map.zoomout', () => link.lead()?.zoomBy(1 / 1.6), 'M5 10h10'],
+    ['map.zoomin', () => link.lead()?.zoomBy(1.3), 'M5 10h10M10 5v10'],
+    ['map.zoomout', () => link.lead()?.zoomBy(1 / 1.3), 'M5 10h10'],
     ['map.reset', () => link.lead()?.flyTo('portugal'), 'M4 10l6-5 6 5M6 9v6h8V9']
   ];
 </script>

@@ -1,7 +1,10 @@
 <script>
   import { t, pct, int } from '#lib/i18n/index.js';
   import { href } from '#lib/routes.js';
-  import { indicators } from '#lib/indicators.js';
+  import { inGroup } from '#lib/indicators.js';
+  import { pages } from '#lib/routes.js';
+  const indicators = inGroup('homes');
+  const chapters = pages.filter((p) => p.kind === 'chapter' && p.num);
   let { data, lang, vars } = $props();
   const f = $derived(data.facts);
   const tiles = $derived([
@@ -27,6 +30,9 @@
 <section class="wide toc">
   <h2>{t(lang, 'home.atlas')}</h2>
   <ol>
+    {#each chapters as c (c.id)}
+      <li><a class="chapter" href={href(c.id, lang)}><span class="num">{c.num}</span>{t(lang, `${c.chapter}.kicker`)}</a></li>
+    {/each}
     <li>
       <a class="chapter" href={href('indicadores', lang)}><span class="num">5</span>{t(lang, 'indicators.kicker')}</a>
       <ul class="ind-grid">
@@ -52,7 +58,7 @@
   .l { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.4; }
   .toc { margin-top: var(--space-8); }
   .toc h2 { margin-bottom: var(--space-4); }
-  ol { list-style: none; margin: 0; padding: 0; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
   .chapter { font: 600 1.125rem var(--serif); text-decoration: none; display: inline-flex; gap: var(--space-3); }
   .chapter:hover { text-decoration: underline; }
   .num { color: var(--ink-2); font-variant-numeric: tabular-nums; }

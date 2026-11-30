@@ -7,6 +7,8 @@ export const LANGS = ['pt', 'en'];
 
 export const pages = [
   { id: 'home', kind: 'home', pt: '', en: '' },
+  { id: 'o-clima', kind: 'chapter', chapter: 'climate', num: 3, pt: 'o-clima', en: 'the-climate' },
+  { id: 'as-pessoas', kind: 'chapter', chapter: 'people', num: 4, pt: 'as-pessoas', en: 'the-people' },
   { id: 'indicadores', kind: 'indicators', pt: 'indicadores', en: 'indicators' },
   {
     id: 'vidro-simples',
@@ -14,7 +16,8 @@ export const pages = [
     indicator: 'glass_single',
     pt: 'indicadores/vidro-simples',
     en: 'indicators/single-glazing'
-  }
+  },
+  { id: 'dados', kind: 'chapter', chapter: 'data', pt: 'dados', en: 'data' }
 ];
 
 const byId = Object.fromEntries(pages.map((p) => [p.id, p]));

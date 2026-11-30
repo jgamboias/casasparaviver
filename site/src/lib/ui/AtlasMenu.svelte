@@ -2,11 +2,20 @@
   import { href } from '#lib/routes.js';
   import { t } from '#lib/i18n/index.js';
   import { indicators } from '#lib/indicators.js';
+  import { pages } from '#lib/routes.js';
   let { lang, current } = $props();
   const indPages = indicators.filter((i) => i.page);
+  const chapters = pages.filter((p) => p.kind === 'chapter' && p.num);
 </script>
 
 <ol class="atlas">
+  {#each chapters as c (c.id)}
+    <li>
+      <a href={href(c.id, lang)} aria-current={current === c.id ? 'page' : undefined}>
+        <span class="num">{c.num}</span>{t(lang, `${c.chapter}.kicker`)}
+      </a>
+    </li>
+  {/each}
   <li>
     <a href={href('indicadores', lang)} aria-current={current === 'indicadores' ? 'page' : undefined}>
       <span class="num">5</span>{t(lang, 'indicators.kicker')}
@@ -20,6 +29,11 @@
         </li>
       {/each}
     </ol>
+  </li>
+  <li>
+    <a href={href('dados', lang)} aria-current={current === 'dados' ? 'page' : undefined}>
+      <span class="num"></span>{t(lang, 'data.kicker')}
+    </a>
   </li>
 </ol>
 

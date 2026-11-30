@@ -2,7 +2,8 @@ import pt from './pt.json';
 import en from './en.json';
 
 const messages = { pt, en };
-export const LOCALE = { pt: 'pt-PT', en: 'en-GB' };
+import { LOCALE, fmt, pct, int, num } from './format.js';
+export { LOCALE, pct, int, num, factVars, FACT_FORMATS } from './format.js';
 
 /** t('pt', 'fig.q1a.title', { n: 3 }) — missing keys fail loudly (check:i18n catches them first). */
 export function t(lang, key, vars = {}) {
@@ -10,18 +11,6 @@ export function t(lang, key, vars = {}) {
   if (s == null) throw new Error(`Missing message "${key}" (${lang})`);
   return s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 }
-
-const cache = new Map();
-function fmt(lang, opts) {
-  const k = lang + JSON.stringify(opts);
-  if (!cache.has(k)) cache.set(k, new Intl.NumberFormat(LOCALE[lang], opts));
-  return cache.get(k);
-}
-export const pct = (lang, v, digits = 0) =>
-  v == null ? '–' : fmt(lang, { style: 'percent', maximumFractionDigits: digits }).format(v);
-export const int = (lang, v) => fmt(lang, { maximumFractionDigits: 0 }).format(v);
-export const num = (lang, v, digits = 2) =>
-  fmt(lang, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(v);
 
 // pt-PT's CLDR short date patterns are numeric ("02/2026"), so dates are assembled from parts:
 // "fev. 2026" / "Feb 2026" and "28 nov. 2026" / "28 Nov 2026".
@@ -32,12 +21,15 @@ export function date(lang, iso, { day = true } = {}) {
   return day ? `${part({ day: 'numeric' })} ${my}` : my;
 }
 
-/** Formats every share/count in facts.json for use as message variables. */
-export function factVars(lang, facts) {
-  const out = {};
-  for (const [k, v] of Object.entries(facts)) {
-    if (typeof v !== 'number') continue;
-    out[k] = v <= 1 && !Number.isInteger(v) ? pct(lang, v) : int(lang, v);
+/** A value in an indicator's own format: 44 %, +12 p.p., 10 580 €. `short` drops units (legend ticks). */
+export function value(lang, ind, v, { short = false } = {}) {
+  if (v == null) return '–';
+  if (ind.fmt === 'pct') return pct(lang, v);
+  if (ind.fmt === 'pp') {
+    const n = int(lang, Math.round(v * 100));
+    return short ? n : `${v > 0 ? '+' : ''}${n} ${t(lang, 'unit.pp')}`;
   }
-  return out;
+  if (ind.fmt === 'eur') return short ? int(lang, v) : fmt(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+  return num(lang, v);
 }
+

@@ -7,6 +7,7 @@ Strategy, in order (first hit wins):
   4. multi      SCE name lists several old parishes ("A, B, S.C"); every component that resolves
                 points to the same 2013 parish (at least one must resolve)
   5. fuzzy      difflib ratio >= 0.88 to exactly one best INE parish in the concelho
+Before all of these, `manual`: pairs listed in pipeline/crosswalk_manual.csv (pre-2013 names the rules miss).
 Anything else stays unmatched (code = None).
 """
 import json, re, unicodedata, difflib
@@ -42,8 +43,17 @@ def ine_parishes(ine_0011500: Path) -> pd.DataFrame:
     p["c"] = p.mun_name.map(norm_conc); p["f"] = p.name.map(norm)
     return p.reset_index(drop=True)
 
+MANUAL = Path(__file__).resolve().parent / "crosswalk_manual.csv"
+
+def manual_crosswalk() -> dict:
+    m = pd.read_csv(MANUAL, dtype=str, comment=None).query("Concelho != '#'")
+    return {(r.Concelho, r.Freguesia_Fiscal): r.code for r in m.itertuples()}
+
 def build_crosswalk(sce_pairs: pd.DataFrame, ine: pd.DataFrame) -> pd.DataFrame:
     """sce_pairs: unique rows of Distrito, Concelho, Freguesia_Fiscal (+ n). Returns one row per pair."""
+    manual = manual_crosswalk()
+    bad = set(manual.values()) - set(ine.code)
+    assert not bad, f"crosswalk_manual.csv: codes not in the INE 2013 list: {bad}"
     exact = {(r.c, r.f): r.code for r in ine.itertuples()}
     comp, by_conc = {}, {}
     for r in ine.itertuples():
@@ -55,7 +65,8 @@ def build_crosswalk(sce_pairs: pd.DataFrame, ine: pd.DataFrame) -> pd.DataFrame:
         c = norm_conc(r.Concelho)
         f = norm(r.Freguesia_Fiscal) if isinstance(r.Freguesia_Fiscal, str) else ""
         code, how = None, "unmatched"
-        if not f: how = "no_name"
+        if (r.Concelho, r.Freguesia_Fiscal) in manual: code, how = manual[(r.Concelho, r.Freguesia_Fiscal)], "manual"
+        elif not f: how = "no_name"
         elif (c, f) in exact: code, how = exact[(c, f)], "exact"
         elif len(comp.get((c, f), ())) == 1: code, how = next(iter(comp[(c, f)])), "component"
         else:
@@ -72,3 +83,14 @@ def build_crosswalk(sce_pairs: pd.DataFrame, ine: pd.DataFrame) -> pd.DataFrame:
                     code, how = sc[0][1], "fuzzy"
         out.append((r.Distrito, r.Concelho, r.Freguesia_Fiscal, code, how))
     return pd.DataFrame(out, columns=["Distrito", "Concelho", "Freguesia_Fiscal", "code", "match"])
+
+def ine_values(path: Path, year: str | None = None) -> pd.DataFrame:
+    """INE json_indicador file -> long table: code (6-digit parish code, or 4-digit município), dim_3, value.
+    Parish geocodes come plain (6 digits) or with a NUTS prefix (9 characters); both reduce to the last 6."""
+    j = json.load(open(path))[0]["Dados"]
+    d = pd.DataFrame(j[year or next(iter(j))])
+    d["value"] = pd.to_numeric(d["valor"], errors="coerce")
+    n = d.geocod.str.len()
+    d["level"] = n.map({6: "parish", 9: "parish", 4: "mun", 7: "mun"}).fillna("other")
+    d["code"] = d.geocod.where(~n.isin([9, 7]), d.geocod.str[3:])
+    return d

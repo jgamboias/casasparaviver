@@ -1,6 +1,6 @@
 <script>
   // Table view of a parish map: every parish, sortable, thin parishes shown without a value.
-  import { t, pct, int } from '#lib/i18n/index.js';
+  import { t, int, value } from '#lib/i18n/index.js';
   import { loadGeo, loadValues } from './mapdata.js';
   let { lang, indicators, version } = $props();
   let rows = $state(null);
@@ -48,10 +48,10 @@
           <th aria-sort={aria('name')}><button onclick={() => sortBy('name')}>{t(lang, 'fig.table.parish')}</button></th>
           <th aria-sort={aria('mun')}><button onclick={() => sortBy('mun')}>{t(lang, 'fig.table.mun')}</button></th>
           {#each indicators as i (i.code)}
-            <th class="num" aria-sort={aria(i.code)}><button onclick={() => sortBy(i.code)}>{t(lang, `ind.${i.code}.name`)}</button></th>
+            <th class="num" aria-sort={aria(i.code)}><button onclick={() => sortBy(i.code)}>{i.col?.endsWith('_eb') ? t(lang, 'fig.table.estimated', { name: t(lang, `ind.${i.code}.name`) }) : t(lang, `ind.${i.code}.name`)}</button></th>
           {/each}
           {#if indicators.length === 1}
-            <th class="num" aria-sort={aria('n_' + indicators[0].code)}><button onclick={() => sortBy('n_' + indicators[0].code)}>{t(lang, 'fig.table.n')}</button></th>
+            <th class="num" aria-sort={aria('n_' + indicators[0].code)}><button onclick={() => sortBy('n_' + indicators[0].code)}>{t(lang, `ind.${indicators[0].code}.ncol`)}</button></th>
           {/if}
         </tr>
       </thead>
@@ -60,7 +60,7 @@
           <tr>
             <td>{r.name}</td>
             <td>{r.mun}</td>
-            {#each indicators as i (i.code)}<td class="num">{r[i.code] == null ? '–' : pct(lang, r[i.code])}</td>{/each}
+            {#each indicators as i (i.code)}<td class="num">{value(lang, i, r[i.code])}</td>{/each}
             {#if indicators.length === 1}<td class="num">{int(lang, r['n_' + indicators[0].code])}</td>{/if}
           </tr>
         {/each}
