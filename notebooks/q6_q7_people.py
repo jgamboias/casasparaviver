@@ -114,7 +114,13 @@ _g = es["dimension"]["geo"]["category"]["index"]
 _nt = len(_t)
 cold = {g: {int(_t[int(i) % _nt]): v for i, v in es["value"].items() if int(i) // _nt == gi} for g, gi in _g.items()}
 cold_year = max(set(cold["PT"]) & set(cold["EU27_2020"]))
-print("unable to keep home warm, %:", {g: cold[g][cold_year] for g in cold}, cold_year)
+# Portugal's rank among the 27 member states in that year (1 = highest share unable to keep warm)
+EU27 = ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "EL", "ES", "FI", "FR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT",
+        "NL", "PL", "PT", "RO", "SE", "SI", "SK"]
+cold_members = {g: cold[g][cold_year] for g in EU27 if g in cold and cold_year in cold[g]}
+cold_rank = 1 + sum(v > cold_members["PT"] for v in cold_members.values())
+print("unable to keep home warm, %:", {g: cold[g][cold_year] for g in ["PT", "EU27_2020"]}, cold_year,
+      f"PT rank {cold_rank} of {len(cold_members)} member states")
 print("missing:", ppl[["income_2021", "income_2024", "overcrowded_share", "under1_room_share", "over65_share"]].isna().sum().to_dict())
 nat = {"overcrowded": crowd.overcrowded.sum() / crowd.households.sum(), "over65": age.N_INDIVIDUOS_65_OU_MAIS.sum() / age.N_INDIVIDUOS.sum(),
        "under1_room": (rpw[under1].sum(axis=1).sum() / rpw["T"].sum()), "income_2021": inc["pt_2021"], "income_2024": inc["pt_2024"]}
@@ -550,7 +556,8 @@ facts = {
     "over65_in_worst_heat": round(float(rep.loc["heat_risk", "over 65"]), 4), "residents_in_worst_heat": round(float(rep.loc["heat_risk", "residents"]), 4),
     "over65_share_interior": round(float(over65_interior), 4), "over65_share_rest": round(float(over65_rest), 4),
     "eurostat_cold_pt": round(cold["PT"][cold_year] / 100, 4), "eurostat_cold_eu": round(cold["EU27_2020"][cold_year] / 100, 4),
-    "eurostat_cold_year": int(cold_year),
+    "eurostat_cold_year": int(cold_year), "eurostat_cold_rank": int(cold_rank), "eurostat_cold_countries": int(len(cold_members)),
+    "income_median_parish_2021": int(round(float(ppl.income_2021.median()))),
 }
 json.dump(facts, open(OUT / "facts_q6q7.json", "w"), indent=1, ensure_ascii=False)
 update_manifest(ROOT, OUT, "q6_q7_people",

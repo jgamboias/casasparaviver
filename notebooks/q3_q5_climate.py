@@ -545,6 +545,8 @@ facts = {
     "heat_v1_enter": int(a_["enters"]),
     "heat_ingredients_rho": round(float(rho(ingred.roof_uninsulated, ingred.large_glazing)), 2),
     "heat_income_rho_min": round(float(sens.rho_vs_income.min()), 2), "heat_income_rho_max": round(float(sens.rho_vs_income.max()), 2),
+    # the national share across the tested "large glazing" rules (the readers' sentence on how much the rule matters)
+    "heat_risk_variant_min": round(float(sens["at risk (V2/V3)"].min()), 4), "heat_risk_variant_max": round(float(sens["at risk (V2/V3)"].max()), 4),
 }
 json.dump(facts, open(OUT / "facts_q3q5.json", "w"), indent=1, ensure_ascii=False)
 SCE = sce_dir(ROOT)

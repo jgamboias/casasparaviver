@@ -4,7 +4,7 @@
   import { t } from '#lib/i18n/index.js';
   let { lang, id } = $props();
   const pair = $derived(neighbours(id).map((n) => (n ? pages.find((p) => p.id === n) : null)));
-  const label = (p) => (p.kind === 'indicator' ? t(lang, 'glass.title') : t(lang, `${prefixOf(p)}.kicker`));
+  const label = (p) => (p.kind === 'indicator' ? t(lang, `${prefixOf(p)}.title`) : t(lang, `${prefixOf(p)}.kicker`));
 </script>
 
 {#if pair[0] || pair[1]}

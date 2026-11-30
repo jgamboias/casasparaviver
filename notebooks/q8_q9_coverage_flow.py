@@ -473,6 +473,12 @@ my.columns = [f"{a}_{y}" for a, y in my.columns]
 m9 = pd.DataFrame(index=sorted(st.mun_code.dropna().unique())).join(my)
 m9["name"] = m9.index.map(mun_name)
 m9 = m9.join(sl[["slope", "slope_se", "slope_lo", "slope_hi", "trend_class", "slope_eb", "poor_slope"]])
+# For the site's map: the trend class as a number (−1 improving, 0 no clear trend, +1 worsening), the certificates behind
+# it, and the slope in class steps per decade (negative = better classes), with its 95% interval.
+m9["trend"] = m9.trend_class.map({"improving": -1, "no clear trend": 0, "worsening": 1})
+m9["n_trend"] = sl.certificates.reindex(m9.index)
+for a, b in [("slope", "slope_decade"), ("slope_lo", "slope_decade_lo"), ("slope_hi", "slope_decade_hi")]:
+    m9[b] = m9[a] * 10
 m9.index.name = "mun_code"
 m9.round(4).reset_index().to_csv(OUT / "municipio_q9.csv", index=False)
 
@@ -517,6 +523,7 @@ facts = {
     "q9_slope": round(float(nat_slope_raw[0]), 3), "q9_slope_std": round(float(nat_slope_std[0]), 3),
     "q9_mun_kept": int(len(sl)), "q9_mun_improving": int(counts.get("improving", 0)),
     "q9_mun_worsening": int(counts.get("worsening", 0)), "q9_mun_unclear": int(counts.get("no clear trend", 0)),
+    "q9_mun_chance": int(round(0.05 * len(sl))), "q9_years_per_step": int(round(1 / abs(float(nat_slope_raw[0])))),
 }
 json.dump(facts, open(OUT / "facts_q8q9.json", "w"), indent=1, ensure_ascii=False)
 update_manifest(ROOT, OUT, "q8_q9_coverage_flow",

@@ -15,6 +15,7 @@
       <a class="name" href={href('home', lang)}>{t(lang, 'site.name')}</a>
       <p class="data">{t(lang, 'footer.data', { release, built })}</p>
       <p class="data">
+        <a href={href('dados', lang, '#downloads')}>{t(lang, 'footer.datalink')}</a> ·
         <a href={href('sobre', lang)}>{t(lang, 'about.kicker')}</a> ·
         <a href={href('sobre', lang, '#cite')}>{t(lang, 'about.cite.h')}</a> ·
         <a href={href('sobre', lang, '#licence')}>{t(lang, 'about.licence.h')}</a>

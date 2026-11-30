@@ -43,7 +43,7 @@ export function GET({ params }) {
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
 <style>${svgThemeCss(ind.ramp)}</style>
-<defs><pattern id="h" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" class="nd"/><line x1="0" y1="0" x2="0" y2="4" class="hl"/></pattern><pattern id="d" patternUnits="userSpaceOnUse" width="4" height="4"><rect width="4" height="4" class="na"/><circle cx="2" cy="2" r=".7" class="dot"/></pattern>
+<defs><pattern id="h" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" class="nd"/><line x1="0" y1="0" x2="0" y2="4" class="hl"/></pattern>
 <g id="m"><g class="parishes">${paths}</g><path class="dist" d="${g.districtMesh}"/></g></defs>
 <use href="#m"/>
 <rect class="frame${ind.madeira ? ' dash' : ''}" x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}"/>

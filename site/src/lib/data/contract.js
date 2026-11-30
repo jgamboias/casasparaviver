@@ -38,6 +38,11 @@ export function validate({ facts, manifest, topo, files, munFiles }) {
   const minEb = facts.min_n_eb;
   need(Number.isInteger(minN) && Number.isInteger(minEb), 'facts.json: "min_n" and "min_n_eb" must be integers');
   for (const i of indicators) {
+    if (i.level === 'mun') {
+      const mcols = munFiles?.[i.file]?.columns ?? [];
+      for (const c of [i.code, i.n, ...(i.slope ?? [])]) need(mcols.includes(c), `${MUN_FILES[i.file]}: missing column "${c}"`);
+      continue;
+    }
     const rows = files[i.file];
     const f = FILES[i.file];
     if (!rows) { errors.push(`indicator "${i.code}": unknown file "${i.file}"`); continue; }

@@ -1,5 +1,6 @@
 // A small Markdown renderer for the method page (build time only). It covers what methods.md uses:
-// headings (with ids), paragraphs, nested lists, tables, block quotes, rules, **bold**, *italic*, `code`, [links](url).
+// headings (with ids), paragraphs, nested lists, tables, block quotes, rules, **bold**, *italic*, `code`, [links](url),
+// and `::: details Summary` … `:::` blocks.
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function inline(s) {
@@ -10,9 +11,9 @@ function inline(s) {
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
 }
 
-/** Heading id: "Q3. Poor envelopes…" → "q3"; other headings → a slug of their words. */
+/** Heading id: "Q3. …" or "P3. …" → "q3"; other headings → a slug of their words. */
 export function slug(text) {
-  const q = text.match(/^Q(\d)\b/i);
+  const q = text.match(/^[QP](\d)\b/i);
   if (q) return `q${q[1]}`;
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
@@ -47,6 +48,13 @@ export function markdown(src) {
       const n = m[1].length;
       out.push(`<h${n} id="${slug(m[2])}">${inline(m[2])}</h${n}>`);
       i++;
+    } else if ((m = l.match(/^:::\s*details\s+(.*)$/))) {
+      // ::: details Summary … ::: → a collapsed block (the method's decision tables)
+      const block = [];
+      i++;
+      while (i < lines.length && !/^:::\s*$/.test(lines[i])) block.push(lines[i++]);
+      i++;
+      out.push(`<details class="alt"><summary>${inline(m[1])}</summary>${markdown(block.join('\n'))}</details>`);
     } else if (/^---+\s*$/.test(l)) {
       out.push('<hr />');
       i++;

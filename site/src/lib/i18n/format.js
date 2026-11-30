@@ -19,7 +19,8 @@ export const num = (lang, v, digits = 2) =>
  *  with one decimal (shares near 0% or 100% get one decimal). `tools/check-data.mjs` renders every message and fails if a correlation, slope, ratio or
  *  dissimilarity comes out as a percentage. */
 export const FACT_FORMATS = [
-  [/_year$/, (lang, v) => String(v)],                                       // calendar years, never grouped (2025, not 2,025)
+  [/_year$|_segment_start$/, (lang, v) => String(v)],                      // calendar years, never grouped (2025, not 2,025)
+  [/_rank$|_countries$|_years_per_step$|_decile$/, (lang, v) => String(v)], // small counts and ranks
   [/(^|_)rho(_|$)/, (lang, v) => num(lang, v, 2)],                         // correlations
   [/_D_|_D$/, (lang, v) => num(lang, v, 2)],                                 // dissimilarity index
   [/_slope/, (lang, v) => num(lang, v, 3)],                                  // class points per year
@@ -40,6 +41,12 @@ export function factVars(lang, facts, prefix = '') {
   for (const [k, v] of Object.entries(facts)) {
     const key = prefix + k;
     if (v && typeof v === 'object' && !Array.isArray(v)) Object.assign(out, factVars(lang, v, `${key}_`));
+    if (typeof v === 'string' && /^\d{4}-\d{2}$/.test(v)) {                // a month, e.g. a break in a series: "jan. 2016"
+      const d = new Date(v + '-15');
+      const part = (o) => new Intl.DateTimeFormat(LOCALE[lang], o).format(d);
+      out[key] = `${part({ month: 'short' })} ${part({ year: 'numeric' })}`;
+      continue;
+    }
     if (typeof v !== 'number') continue;
     const rule = FACT_FORMATS.find(([re]) => re.test(key));
     out[key] = rule ? rule[1](lang, v) : Number.isInteger(v) ? int(lang, v) : Math.abs(v) <= 1 ? pct(lang, v, nearEdge(v) ? 1 : 0) : num(lang, v, 1);

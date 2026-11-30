@@ -26,6 +26,6 @@ get 0012748 $R/ine/ind_0012748.json ""                    # mean gross declared 
 get 0012748 $R/ine/ind_0012748_2021.json "&Dim1=S7A2021"  # same, 2021 (census year)
 get 0012757 $R/ine/ind_0012757.json ""                    # median income after IRS, latest (~75% withheld)
 
-# Eurostat ilc_mdes01: inability to keep home adequately warm, Portugal and EU-27, all households (home page context)
+# Eurostat ilc_mdes01: inability to keep home adequately warm, all countries, all households (home page context; EU rank)
 curl -sS --max-time 120 -o $R/eurostat/ilc_mdes01.json \
-  "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_mdes01?format=JSON&lang=EN&geo=PT&geo=EU27_2020&hhcomp=TOTAL&rskpovth=TOTAL&unit=PC&sinceTimePeriod=2015"
+  "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_mdes01?format=JSON&lang=EN&hhcomp=TOTAL&rskpovth=TOTAL&unit=PC&sinceTimePeriod=2015"

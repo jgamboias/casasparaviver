@@ -16,7 +16,7 @@ const used = new Set();
     const p = new URL(e.name + (e.isDirectory() ? '/' : ''), d);
     if (e.isDirectory()) walk(p);
     else if (/\.(svelte|js)$/.test(e.name)) {
-      for (const [, k] of fs.readFileSync(p, 'utf8').matchAll(/\bt\([^,]+,\s*'([\w.-]+)'/g)) used.add(k);
+      for (const [, k] of fs.readFileSync(p, 'utf8').matchAll(/\btr?\([^,]+,\s*'([\w.-]+)'/g)) used.add(k);
     }
   }
 })(new URL('../src/', import.meta.url));

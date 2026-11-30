@@ -8,7 +8,9 @@
 //   na      column marking parishes where the indicator doesn't apply (drawn blank, not hatched)
 //   mun     município value: column `code` of MUN_FILES[file], computed from all the município's certificates
 //   fact    national value in the merged facts ('q3q5.heat_risk' reads facts_q3q5.json)
-//   fmt     'pct' share · 'pp' change in percentage points · 'eur' euros
+//   fmt     'pct' share · 'pp' change in percentage points · 'eur' euros · 'per100' certificates per 100 homes ·
+//           'class' a category from `categories` ({ v, key }: value, message key)
+//   level   'mun' when the value is the município's (each parish drawn with its município's value)
 //   breaks  four fixed class breaks, never computed in the browser
 //   domain  [low, high] valid range (checked by the contract) and, unless `ends`/`bar` say otherwise, the legend ends
 //           and readout bar; null = open-ended
@@ -24,7 +26,8 @@ export const MUN_FILES = {
   q1q2: 'municipio_q1q2.csv',
   q3q5: 'municipio_q3q5.csv',
   q6q7: 'municipio_q6q7.csv',
-  q8: 'municipio_q8.csv'
+  q8: 'municipio_q8.csv',
+  q9: 'municipio_q9.csv'
 };
 
 const share = { fmt: 'pct', breaks: BREAKS, domain: [0, 1] };
@@ -38,22 +41,25 @@ const resid = (base) => ({
 });
 //   page     the indicator's own page (route id)          resid   its "compared with age" view
 //   method   anchor on the method page                    certs   counted in certificates (shows fig.note.certs)
-//   notes    extra foot notes (message keys)               reverse darker = lower value
+//   lede     note shown under the map title (message key)  reverse darker = lower value
 //   madeira  Madeira's walls not comparable: dashed frame and a readout note
+//   interior its title compares the inland districts (shows fig.note.interior)   unit  message after the readout value
 const WALLS = { madeira: true };
 
 export const indicators = [
   // As casas (Q1)
-  { code: 'wall_uninsulated_low', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_low'), ramp: 'winter', fact: 'wall_uninsulated_low',
-    resid: 'wall_uninsulated_low_resid', notes: ['map.note.walls'], method: 'q1', certs: true, ...WALLS, ...share },
-  { code: 'wall_uninsulated_high', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_high'), ramp: 'winter', fact: 'wall_uninsulated_high',
-    notes: ['map.note.walls_high'], method: 'q1', certs: true, ...WALLS, ...share },
   { code: 'glass_single', group: 'homes', file: 'q1q2', n: 'n_glass', ...eb('glass_single'), ramp: 'winter', fact: 'glass_single', page: 'vidro-simples',
     resid: 'glass_single_resid', method: 'q1', certs: true, ...share },
+  { code: 'wall_uninsulated_low', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_low'), ramp: 'winter', fact: 'wall_uninsulated_low',
+    page: 'paredes', resid: 'wall_uninsulated_low_resid', lede: 'map.note.walls', method: 'q1', certs: true, ...WALLS, ...share },
+  { code: 'wall_uninsulated_high', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_high'), ramp: 'winter', fact: 'wall_uninsulated_high',
+    page: 'paredes', lede: 'map.note.walls', method: 'q1', certs: true, ...WALLS, ...share },
   { code: 'roof_uninsulated', group: 'homes', file: 'q1q2', n: 'n_roof', ...eb('roof_uninsulated'), ramp: 'winter', fact: 'roof_uninsulated',
-    resid: 'roof_uninsulated_resid', method: 'q1', certs: true, ...share },
+    page: 'coberturas', resid: 'roof_uninsulated_resid', method: 'q1', certs: true, ...share },
   { code: 'any_weak_low', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_low'), ramp: 'winter', fact: 'any_weak_low',
-    notes: ['map.note.walls'], method: 'q1', certs: true, ...WALLS, ...share },
+    lede: 'map.note.any_weak', method: 'q1', certs: true, ...WALLS, ...share },
+  { code: 'any_weak_high', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_high'), ramp: 'winter', fact: 'any_weak_high',
+    lede: 'map.note.any_weak', method: 'q1', certs: true, ...WALLS, ...share },
   // Face à idade (Q2): views of the three element maps, reached through their "resid" switch
   resid('wall_uninsulated_low'),
   resid('glass_single'),
@@ -62,20 +68,26 @@ export const indicators = [
   { code: 'i23_wall_high', group: 'climate', file: 'q3q5', n: 'n_i23', ...eb('i23_wall_high'), na: 'na_i23', ramp: 'winter',
     fact: 'q3q5.i23_wall_uninsulated_high', method: 'q3', certs: true, ...share },
   { code: 'heat_risk', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_risk'), adjusted: 'map.adjusted.heat', na: 'na_heat_risk',
-    ramp: 'summer', fact: 'q3q5.heat_risk', method: 'q4', certs: true, ...share },
+    ramp: 'summer', fact: 'q3q5.heat_risk', method: 'q4', certs: true,
+    // no parish reaches 60%: breaks of 10 points use all five colours
+    fmt: 'pct', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, 1], ends: [0, null], bar: [0, 0.6] },
   { code: 'heat_v2_exposed', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_v2_exposed'), adjusted: 'map.adjusted.heat',
     show: 'show_heat_risk_eb', na: 'na_heat_v2', ramp: 'summer', method: 'q5', certs: true,
     fact: 'q3q5.heat_v2_exposed_share', fmt: 'pct', breaks: [0.05, 0.1, 0.2, 0.3], domain: [0, null] },
   // As pessoas (Q6–Q7)
   { code: 'income_2021', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', reverse: true, fact: 'q6q7.income_pt_2021',
-    method: 'q6', fmt: 'eur', breaks: [9000, 10500, 12000, 14000], domain: [null, null] },
+    method: 'q6', fmt: 'eur', unit: 'ind.income_2021.unit', breaks: [9000, 10500, 12000, 14000], domain: [null, null] },
   { code: 'over65_share', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', fact: 'q6q7.over65_share',
-    method: 'q7', fmt: 'pct', breaks: [0.2, 0.25, 0.3, 0.4], domain: [0, 1] },
+    interior: true, method: 'q7', fmt: 'pct', breaks: [0.2, 0.25, 0.3, 0.4], domain: [0, 1] },
   { code: 'overcrowded_share', group: 'people', file: 'q6q7', n: 'households', show: null, ramp: 'people', fact: 'q6q7.overcrowded_share',
     method: 'q7', fmt: 'pct', breaks: [0.05, 0.08, 0.11, 0.15], domain: [0, 1] },
+  // A mudança (Q9): the município's trend class, each parish drawn with its município's colour
+  { code: 'trend', group: 'change', level: 'mun', file: 'q9', n: 'n_trend', thinLegend: 'ind.trend.thin_legend', ramp: 'diverging', fact: null,
+    method: 'q9', fmt: 'class', breaks: [-0.5, -0.25, 0.25, 0.5], domain: [-1, 1], slope: ['slope_decade', 'slope_decade_lo', 'slope_decade_hi'],
+    categories: [{ v: -1, key: 'ind.trend.cat.better' }, { v: 0, key: 'ind.trend.cat.flat' }, { v: 1, key: 'ind.trend.cat.worse' }] },
   // O que os dados veem (Q8)
   { code: 'coverage', group: 'data', file: 'q8', n: 'dwellings', show: 'show_coverage', thinLegend: 'ind.coverage.thin_legend', ramp: 'neutral',
-    fact: 'q8q9.coverage', method: 'q8', fmt: 'pct', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, null] }
+    fact: 'q8q9.coverage', interior: true, method: 'q8', fmt: 'per100', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, null] }
 ];
 
 export const byCode = Object.fromEntries(indicators.map((i) => [i.code, i]));

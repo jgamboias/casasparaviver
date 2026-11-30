@@ -3,11 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { error } from '@sveltejs/kit';
 import { matchPath, allEntries } from '#lib/routes.js';
-import { FILES } from '#lib/indicators.js';
-import { data, thinCount } from '#lib/server/data.js';
+import { FILES, MUN_FILES } from '#lib/indicators.js';
+import { csvParse } from 'd3-dsv';
+import { data } from '#lib/server/data.js';
 import { markdown } from '#lib/server/markdown.js';
 
 export const entries = allEntries;
+
+const figure = (f) => csvParse(fs.readFileSync(path.resolve('static/data/figures', f), 'utf8')).map((r) => ({ ...r }));
 
 // The method page is the repo's methods.md (English) and methods.pt.md (Portuguese), rendered at build time.
 const METHOD = { en: '../methods.md', pt: '../methods.pt.md' };
@@ -17,11 +20,18 @@ export function load({ params }) {
   if (!m) error(404);
   const { facts } = data();
   const { page, lang } = m;
-  const out = { lang, route: { id: page.id, kind: page.kind, chapter: page.chapter ?? null }, facts };
-  if (page.kind === 'indicator') out.thin = thinCount(page.indicator);
+  const out = {
+    lang, facts,
+    route: { id: page.id, kind: page.kind, chapter: page.chapter ?? null, prefix: page.prefix ?? null, options: page.options ?? null }
+  };
   if (page.chapter === 'data')
-    out.sizes = Object.fromEntries(Object.entries(FILES).map(([k, f]) => [k, fs.statSync(path.resolve('static/data', f)).size]));
+    out.sizes = Object.fromEntries(
+      Object.entries({ ...FILES, q9: MUN_FILES.q9 }).map(([k, f]) => [k, fs.statSync(path.resolve('static/data', f)).size])
+    );
   if (page.kind === 'method') out.html = markdown(fs.readFileSync(path.resolve(METHOD[lang]), 'utf8'));
-  if (page.kind === 'dictionary') out.readme = 'data/README.md';
+  // Small charts read their published figure tables at build time.
+  if (page.id === 'vidro-simples') out.chart = figure('q2_period.csv');
+  if (page.chapter === 'people') out.chart = figure('q6_income_deciles.csv');
+  if (page.chapter === 'change') out.chart = figure('q9_national.csv');
   return out;
 }

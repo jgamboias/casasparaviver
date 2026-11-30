@@ -1,7 +1,7 @@
 // Map geometry shared by the interactive maps (browser) and the static images (build).
 // Input: the contract's pre-projected EPSG:3763 TopoJSON. The file keeps true coordinates;
 // Madeira is moved into a framed box off the Algarve here, at display time.
-import { feature, mesh } from 'topojson-client';
+import { feature, mesh, merge } from 'topojson-client';
 import { geoIdentity, geoPath } from 'd3-geo';
 
 export const W = 600; // viewBox width; height follows the extent
@@ -124,8 +124,16 @@ export function prepare(topo) {
       madeira: px(...boxM)
     },
     cities: Object.entries(CITIES).map(([c, name]) => ({ name, at: center(munBounds([c])) })),
-    capitals: Object.entries(CAPITALS).map(([c, name]) => ({ name, at: center(munBounds([c])) }))
+    capitals: Object.entries(CAPITALS).map(([c, name]) => ({ name, at: center(munBounds([c])) })),
+    // every município, for labels when zoomed in
+    municipalities: [...new Map(parishes.map((p) => [p.code.slice(0, 4), p.mun]))].map(([c, name]) => ({ name, at: center(munBounds([c])) })),
+    /** A município's outline (drawn when a município-level map selects it). */
+    munOutline(c4) {
+      outlines[c4] ??= path(mapCoords(merge(topo, obj.geometries.filter((g) => g.properties.code.startsWith(c4))), shift));
+      return outlines[c4];
+    }
   };
+  const outlines = {};
   cache.set(topo, result);
   return result;
 }

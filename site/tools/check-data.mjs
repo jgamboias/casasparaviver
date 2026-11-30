@@ -33,10 +33,10 @@ for (const lang of ['pt', 'en']) {
   const msgs = JSON.parse(fs.readFileSync(new URL(`../src/lib/i18n/${lang}.json`, import.meta.url), 'utf8'));
   for (const [key, text] of Object.entries(msgs)) {
     for (const [, name] of text.matchAll(/\{(\w+)\}/g)) {
-      // filled by components: map values, figure titles, file sizes, and the About page (author, year, url, build id;
-      // {email} stays visible until lib/about.js sets a contact address)
+      // filled by components: map values, figure titles, file sizes and dates, chart notes, and the About page
+      // (author, year, url, build id, build date)
       const known = name in vars || ['n', 'name', 'lo', 'hi', 'mun', 'pt', 'min_n', 'count', 'release', 'built', 'raw',
-        'title', 'sub', 'size', 'build_id', 'author', 'email', 'year', 'url'].includes(name);
+        'title', 'sub', 'size', 'build_id', 'author', 'year', 'url', 'built_date', 'date', 'min', 'max', 'v', 'file'].includes(name);
       if (!known) errors.push(`${lang}.json "${key}": placeholder {${name}} has no fact`);
     }
   }

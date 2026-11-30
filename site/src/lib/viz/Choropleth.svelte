@@ -37,7 +37,10 @@
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const byCode = $derived(geo ? new Map(geo.parishes.map((p) => [p.code, p])) : null);
-  const selectedPath = $derived(link.state.selected && byCode?.get(link.state.selected)?.d);
+  const munLevel = $derived(indicator.level === 'mun');
+  const selectedPath = $derived(
+    link.state.selected && geo && (munLevel ? geo.munOutline(link.state.selected.slice(0, 4)) : byCode?.get(link.state.selected)?.d)
+  );
   const hoverPath = $derived(hover && byCode?.get(hover.code)?.d);
   const transform = $derived(`translate(${tr.x},${tr.y}) scale(${tr.k})`);
   const unit = $derived(geo ? widthPx / geo.W : 1); // screen px per viewBox unit
@@ -54,8 +57,8 @@
     return show ? `p b${colour(indicator, v)}` : na ? 'p na' : 'p thin';
   }
 
-  // Labels: five cities at national view, district capitals from k ≥ 2 (proposal §3).
-  const labels = $derived(!geo || small ? [] : settled >= 2 ? geo.capitals : geo.cities);
+  // Labels: five cities at national view, district capitals from k ≥ 2, every município from k ≥ 6 (proposal §3).
+  const labels = $derived(!geo || small ? [] : settled >= 6 ? geo.municipalities : settled >= 2 ? geo.capitals : geo.cities);
   const place = (at) => [tr.x + tr.k * at[0], tr.y + tr.k * at[1]];
 
   // Scale bar from k ≥ 2.
@@ -86,8 +89,25 @@
       settled = t.k;
     },
     zoomBy: (f) => zoomBy(f),
-    flyTo: (name) => flyTo(name)
+    flyTo: (name) => flyTo(name),
+    zoomTo: (code) => zoomTo(code)
   };
+
+  /** Frames a parish (or, on município maps, its município) and keeps it selected. */
+  function zoomTo(code) {
+    if (!sel || !svg) return;
+    const nodes = munLevel ? svg.querySelectorAll(`[data-code^="${code.slice(0, 4)}"]`) : svg.querySelectorAll(`[data-code="${code}"]`);
+    if (!nodes.length) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const n of nodes) {
+      const b = n.getBBox();
+      x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+    }
+    const f = frame([[x0, y0], [x1, y1]], geo.H, 0.35);
+    const k = Math.min(f.k, 12);
+    const tgt = zoomIdentity.translate(geo.W / 2 - k * ((x0 + x1) / 2), geo.H / 2 - k * ((y0 + y1) / 2)).scale(k);
+    sel.transition().duration(reduced() ? 0 : 600).call(zoomer.transform, tgt);
+  }
 
   export function zoomBy(f) {
     sel.transition().duration(reduced() ? 0 : 350).call(zoomer.scaleBy, f);
@@ -195,6 +215,11 @@
   function tip(code) {
     const p = byCode.get(code);
     const [v, n, show, lo, hi, na, raw] = vals.p[code];
+    if (munLevel)
+      return {
+        name: p.mun, where: DISTRICTS[p.dist] ?? '', value: show ? value(lang, indicator, v) : null, ci: null, cmp: null,
+        n: show ? t(lang, `ind.${indicator.code}.n`, { n: int(lang, n) }) : t(lang, `ind.${indicator.code}.thin`)
+      };
     const mun = vals.mun?.[code.slice(0, 4)];
     const fmt = (x) => value(lang, indicator, x);
     return {
@@ -229,15 +254,10 @@
           <rect width={hatchSize} height={hatchSize} class="nd" />
           <line x1="0" y1="0" x2="0" y2={hatchSize} class="hl" stroke-width={hatchSize / 4} />
         </pattern>
-        <!-- not applicable: dots, so it differs from the hatch by texture as well as colour -->
-        <pattern id="{uid}-d" patternUnits="userSpaceOnUse" width={hatchSize} height={hatchSize}>
-          <rect width={hatchSize} height={hatchSize} class="na-bg" />
-          <circle cx={hatchSize / 2} cy={hatchSize / 2} r={hatchSize / 6} class="na-dot" />
-        </pattern>
       </defs>
       <g {transform}>
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <g class="parishes" style:--hatch-fill="url(#{uid}-h)" style:--na-fill="url(#{uid}-d)" {onpointermove} onpointerleave={() => (hover = null)} {onclick}>
+        <g class="parishes" style:--hatch-fill="url(#{uid}-h)" {onpointermove} onpointerleave={() => (hover = null)} {onclick}>
           {#each geo.parishes as p (p.code)}
             <path d={p.d} class={cls(p.code)} data-code={p.code} />
           {/each}
@@ -258,6 +278,8 @@
         </g>
       {/if}
     </svg>
+
+    {#if settled >= 4 && !small}<div class="znote" aria-hidden="true">{t(lang, 'map.zoom.note')}</div>{/if}
 
     {#if scalebar}
       <div class="scalebar" aria-hidden="true">
@@ -297,9 +319,7 @@
     transition: opacity 150ms, fill 300ms;
   }
   .parishes :global(path.thin) { fill: var(--hatch-fill); }
-  .parishes :global(path.na) { fill: var(--na-fill); }
-  .na-bg { fill: var(--paper); }
-  .na-dot { fill: var(--hatch); }
+  .parishes :global(path.na) { fill: var(--paper); }
   .nd { fill: var(--nodata); }
   .hl { stroke: var(--hatch); }
   @media (max-width: 640px) { .parishes :global(path) { stroke-width: 0.25px; } }
@@ -329,6 +349,7 @@
   }
   .labels .box-label { fill: var(--ink-2); stroke: none; }
 
+  .znote { position: absolute; right: 8px; bottom: 8px; max-width: 50%; text-align: right; font: 400 0.6875rem/1.3 var(--sans); color: var(--ink-2); pointer-events: none; }
   .scalebar { position: absolute; left: 8px; bottom: 8px; font: 400 0.75rem var(--sans); color: var(--ink-2); display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
   .scalebar span { height: 5px; border: 1px solid var(--ink-2); border-top: 0; }
 

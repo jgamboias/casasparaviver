@@ -1,12 +1,18 @@
 <script>
-  // The atlas in reading order: numbered sections (with the indicator pages under "As casas"), then method and about.
+  // The atlas in reading order: numbered sections (with the element pages under "As casas"), then downloads,
+  // method, dictionary, glossary and about.
   import { href, pages, prefixOf } from '#lib/routes.js';
   import { t } from '#lib/i18n/index.js';
-  import { indicators } from '#lib/indicators.js';
   let { lang, current } = $props();
-  const indPages = indicators.filter((i) => i.page);
+  const indPages = pages.filter((p) => p.kind === 'indicator');
   const numbered = pages.filter((p) => p.num).sort((a, b) => a.num - b.num);
-  const extra = ['metodo', 'sobre'].map((id) => pages.find((p) => p.id === id));
+  const extra = [
+    ['dados', 'nav.downloads', '#downloads'],
+    ['metodo', 'method.kicker', ''],
+    ['dicionario', 'nav.dictionary', ''],
+    ['glossario', 'nav.glossary', ''],
+    ['sobre', 'about.kicker', '']
+  ];
   const cur = (id) => (current === id ? 'page' : undefined);
 </script>
 
@@ -16,12 +22,8 @@
       <a href={href(p.id, lang)} aria-current={cur(p.id)}><span class="num">{p.num}</span>{t(lang, `${prefixOf(p)}.kicker`)}</a>
       {#if p.id === 'indicadores'}
         <ol>
-          {#each indPages as i (i.code)}
-            <li>
-              <a href={href(i.page, lang)} aria-current={cur(i.page)}>
-                <span class="sw ramp-{i.ramp}" aria-hidden="true"></span>{t(lang, `ind.${i.code}.long`)}
-              </a>
-            </li>
+          {#each indPages as i (i.id)}
+            <li><a href={href(i.id, lang)} aria-current={cur(i.id)}>{t(lang, `${prefixOf(i)}.kicker`).split(' · ').pop()}</a></li>
           {/each}
         </ol>
       {/if}
@@ -29,8 +31,8 @@
   {/each}
 </ol>
 <ul class="extra">
-  {#each extra as p (p.id)}
-    <li><a href={href(p.id, lang)} aria-current={cur(p.id)}>{t(lang, `${prefixOf(p)}.kicker`)}</a></li>
+  {#each extra as [id, key, hash] (key)}
+    <li><a href={href(id, lang, hash)} aria-current={hash ? undefined : cur(id)}>{t(lang, key)}</a></li>
   {/each}
 </ul>
 
@@ -42,5 +44,4 @@
   a:hover { text-decoration: underline; }
   a[aria-current] { font-weight: 600; box-shadow: inset 3px 0 0 var(--section-accent); padding-left: var(--space-2); }
   .num { font-variant-numeric: tabular-nums; color: var(--ink-2); width: 20px; }
-  .sw { width: 12px; height: 12px; border-radius: 2px; background: var(--r4); }
 </style>

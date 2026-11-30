@@ -1,42 +1,99 @@
 <script>
-  // A framing chapter: heading, the chapter's map (one indicator at a time), the computed findings.
+  // A framing chapter: heading, (climate: what the zones are), the chapter's map (one indicator at a time), a small
+  // chart where the finding is a relationship or a trend, the computed findings, and (data) the downloads.
   // Every number in the text comes from the facts files (no hand-typed numbers).
-  import { t } from '#lib/i18n/index.js';
-  import { inGroup, FILES } from '#lib/indicators.js';
-  import { csvUrl, downloadName } from '#lib/viz/mapdata.js';
+  import { t, tr, date } from '#lib/i18n/index.js';
+  import { inGroup } from '#lib/indicators.js';
+  import { csvUrl, downloadName, DOWNLOADS } from '#lib/viz/mapdata.js';
   import { href } from '#lib/routes.js';
+  import { page } from '$app/state';
   import MapSwitch from '#lib/figures/MapSwitch.svelte';
+  import Figure from '#lib/viz/Figure.svelte';
+  import Lines from '#lib/charts/Lines.svelte';
+  import Rich from '#lib/ui/Rich.svelte';
   import PrevNext from '#lib/ui/PrevNext.svelte';
   let { data, lang, vars } = $props();
   const c = $derived(data.route.chapter);
-  const points = $derived(Array.from({ length: +t(lang, `${c}.points`) }, (_, i) => t(lang, `${c}.point.${i + 1}`, vars)));
-  const ACCENT = { climate: 'var(--ramp-summer-4)', people: 'var(--ramp-people-4)', data: 'var(--ink)' };
+  const points = $derived(Array.from({ length: +t(lang, `${c}.points`) }, (_, i) => tr(lang, `${c}.point.${i + 1}`, vars)));
+  const ACCENT = { climate: 'var(--ramp-summer-4)', people: 'var(--ramp-people-4)', change: 'var(--ramp-diverging-1)', data: 'var(--ink)' };
+  const RAMP = { people: 'people', change: 'diverging' };
   const INITIAL = { climate: 'heat_risk' };
   const azores = $derived(t(lang, c === 'people' ? 'fig.note.azores.people' : 'fig.note.azores'));
-  const kb = (bytes) => `${Math.round(bytes / 1024).toLocaleString(lang === 'en' ? 'en-GB' : 'pt-PT')} KB`;
+  const size = (bytes) =>
+    bytes >= 1e6
+      ? `${(bytes / 1e6).toLocaleString(lang === 'en' ? 'en-GB' : 'pt-PT', { maximumFractionDigits: 1 })} MB`
+      : `${Math.round(bytes / 1024).toLocaleString(lang === 'en' ? 'en-GB' : 'pt-PT')} KB`;
+
+  // Small charts from the published figure tables
+  const chart = $derived.by(() => {
+    const rows = data.chart ?? [];
+    if (c === 'people')
+      return {
+        x: rows.map((r) => r.decile),
+        series: [
+          { name: t(lang, 'people.chart.glass'), values: rows.map((r) => +r.glass_single), cls: 'a' },
+          { name: t(lang, 'people.chart.upgraded'), values: rows.map((r) => +r.old_upgraded_glass), cls: 'b' }
+        ],
+        axis: t(lang, 'people.chart.axis'), dashBefore: 0
+      };
+    if (c === 'change') {
+      const last = data.facts.q8q9.q9_last_full_year, start = data.facts.q8q9.q9_segment_start;
+      const r = rows.filter((x) => +x.year <= last);
+      return {
+        x: r.map((x) => x.year),
+        series: [
+          { name: t(lang, 'change.chart.good'), values: r.map((x) => +x['good A+–B-']), cls: 'good' },
+          { name: t(lang, 'change.chart.poor'), values: r.map((x) => +x['poor E–F']), cls: 'poor' }
+        ],
+        axis: '', dashBefore: r.findIndex((x) => +x.year >= start)
+      };
+    }
+    return null;
+  });
 </script>
 
 <header class="col page-head" style="--section-accent: {ACCENT[c]}">
   <p class="kicker">{t(lang, `${c}.kicker`)}</p>
   <h1>{t(lang, `${c}.title`)}</h1>
-  <p class="standfirst">{t(lang, `${c}.standfirst`, vars)}</p>
+  <p class="standfirst"><Rich {lang} text={tr(lang, `${c}.standfirst`, vars)} /></p>
 </header>
 
+{#if c === 'climate'}
+  <aside class="col zones">
+    <h2>{t(lang, 'climate.zones.h')}</h2>
+    <p>{t(lang, 'climate.zones', vars)}</p>
+  </aside>
+{/if}
+
+{#if chart && c === 'change'}
+  <Figure {lang} title={t(lang, 'change.chart.title')} subtitle={t(lang, 'change.chart.sub')} ramp={RAMP[c]} wide={false}
+          source={t(lang, 'fig.source.change', vars)} notes={[t(lang, 'change.chart.note', vars), t(lang, 'change.fig.note')]}>
+    <Lines {lang} {...chart} />
+  </Figure>
+{/if}
+
 <MapSwitch {lang} version={data.version ?? ''} facts={data.facts} {vars} options={inGroup(c)} initial={INITIAL[c] ?? null}
-           source={t(lang, `fig.source.${c}`)} notes={[t(lang, `${c}.fig.note`), azores]} />
+           source={t(lang, `fig.source.${c}`, vars)} notes={[t(lang, `${c}.fig.note`), azores]} />
+
+{#if chart && c === 'people'}
+  <Figure {lang} title={t(lang, 'people.chart.title')} subtitle={t(lang, 'people.chart.sub')} ramp={RAMP[c]} wide={false}
+          source={t(lang, 'fig.source.peoplechart', vars)} notes={[t(lang, 'people.chart.note', vars), t(lang, 'people.fig.note')]}>
+    <Lines {lang} {...chart} />
+  </Figure>
+{/if}
 
 <section class="col">
   <ul class="points">
-    {#each points as p (p)}<li>{p}</li>{/each}
+    {#each points as p (p)}<li><Rich {lang} text={p} /></li>{/each}
   </ul>
   {#if c === 'data'}
-    <h2>{t(lang, 'data.downloads')}</h2>
+    <h2 id="downloads">{t(lang, 'data.downloads')}</h2>
     <ul class="files">
       <li><a href={href('dicionario', lang)}>{t(lang, 'data.files')}</a></li>
-      {#each Object.keys(FILES) as k (k)}
+      {#each Object.keys(DOWNLOADS) as k (k)}
         <li>
           <a href={csvUrl(data.version ?? '', k)} download={downloadName(k, lang)}>{downloadName(k, lang)}</a> · {t(lang, `data.file.${k}`)}
-          <span class="meta">{t(lang, 'data.file.meta', { size: kb(data.sizes?.[k] ?? 0), build_id: data.facts.build_id })}</span>
+          <span class="meta">{t(lang, 'data.file.meta', { size: size(data.sizes?.[k] ?? 0), date: date(lang, page.data.manifest.built) })}</span>
         </li>
       {/each}
     </ul>
@@ -47,8 +104,12 @@
 <PrevNext {lang} id={data.route.id} />
 
 <style>
+  .zones { margin-top: var(--space-5); background: var(--surface-tint); border-radius: var(--radius); padding: var(--space-4) var(--space-5); font-size: 0.9375rem; line-height: 1.55; }
+  .zones h2 { margin: 0 0 var(--space-2); font-size: 1.0625rem; border: 0; padding: 0; }
+  .zones p { margin: 0; }
   .points { margin: 0; padding-left: 1.1em; display: grid; gap: var(--space-3); line-height: 1.5; }
   h2 { margin-top: var(--space-7); }
+  #downloads { scroll-margin-top: var(--space-6); }
   .files { padding-left: 1.1em; display: grid; gap: var(--space-3); font-size: 0.9375rem; }
   .files a { overflow-wrap: anywhere; }
   .meta { display: block; font-size: 0.8125rem; color: var(--ink-2); }

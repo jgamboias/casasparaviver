@@ -1,8 +1,8 @@
 // The public data dictionary: what each column of the downloadable parish files means, in plain words.
 // One row per column or column family (`<x>` stands for an indicator name). Shares are 0–1.
 // The technical notes for re-users stay in static/data/README.md.
-const share = { pt: 'percentagem (0–1)', en: 'share (0–1)' };
-const pp = { pt: 'diferença de percentagens (0–1 = 0–100 pontos)', en: 'difference of shares (0–1 = 0–100 points)' };
+const share = { pt: 'proporção (0–1; 0,25 = 25%)', en: 'share (0–1; 0.25 = 25%)' };
+const pp = { pt: 'diferença de proporções (0,05 = 5 pontos percentuais)', en: 'difference of shares (0.05 = 5 percentage points)' };
 const count = { pt: 'número', en: 'count' };
 const flag = { pt: 'verdadeiro/falso', en: 'true/false' };
 const text = { pt: 'texto', en: 'text' };
@@ -26,9 +26,9 @@ const ADJUSTED = [
 
 export const DICTIONARY = [
   {
-    file: 'parish_q1q2.csv',
-    pt: 'Isolamento por freguesia (perguntas 1 e 2)',
-    en: 'Insulation by parish (questions 1 and 2)',
+    file: 'parish_q1q2.csv', key: 'q1q2',
+    pt: 'Isolamento por freguesia (As casas)',
+    en: 'Insulation by parish (The homes)',
     rows: [
       ...COMMON,
       ['wall_uninsulated_low', 'percentagem de certificados cuja parede principal não tem isolamento, leitura mínima (o tipo de parede ambíguo conta como isolado)',
@@ -37,15 +37,15 @@ export const DICTIONARY = [
         'the same, upper reading (the ambiguous wall type counts as uninsulated)', share],
       ['wall_uninsulated_known', 'a mesma, só entre as paredes de tipo conhecido', 'the same, among walls of a known type only', share],
       ['wall_ambiguous', 'percentagem de certificados com o tipo de parede ambíguo', 'share of certificates with the ambiguous wall type', share],
-      ['glass_single', 'percentagem de certificados com vidro simples na janela principal, entre os que registam janelas',
-        'share of certificates with single glazing in the main window, among those that record windows', share],
-      ['roof_uninsulated', 'percentagem de certificados com a cobertura principal sem isolamento, entre os que registam a cobertura',
-        'share of certificates with an uninsulated main roof, among those that record a roof', share],
+      ['glass_single', 'percentagem de certificados com vidro simples na janela principal, entre os que descrevem janelas',
+        'share of certificates with single glazing in the main window, among those that describe windows', share],
+      ['roof_uninsulated', 'percentagem de certificados com a cobertura principal sem isolamento, entre os que descrevem a cobertura',
+        'share of certificates with an uninsulated main roof, among those that describe a roof', share],
       ['any_weak_low, any_weak_high', 'percentagem de certificados com pelo menos um elemento fraco (paredes na leitura mínima ou máxima)',
         'share of certificates with at least one weak element (walls on the lower or upper reading)', share],
-      ['glass_coverage, roof_coverage', 'percentagem de certificados que registam janelas / cobertura', 'share of certificates that record windows / a roof', share],
+      ['glass_coverage, roof_coverage', 'percentagem de certificados que descrevem janelas / cobertura', 'share of certificates that describe windows / a roof', share],
       ['n', 'certificados da freguesia', 'certificates in the parish', count],
-      ['n_wall, n_glass, n_roof, n_any', 'certificados que registam paredes, janelas, cobertura, algum destes', 'certificates that record walls, windows, a roof, any of these', count],
+      ['n_wall, n_glass, n_roof, n_any', 'certificados que descrevem paredes, janelas, cobertura, algum destes', 'certificates that describe walls, windows, a roof, any of these', count],
       ...ADJUSTED,
       ['glass_single_imputed', 'vidro simples com as janelas em falta preenchidas pela freguesia e período (verificação)',
         'single glazing with missing windows filled in by parish and period (a check)', share],
@@ -68,9 +68,9 @@ export const DICTIONARY = [
     ]
   },
   {
-    file: 'parish_q3q5.csv',
-    pt: 'Clima: frio e sobreaquecimento (perguntas 3 a 5)',
-    en: 'Climate: cold and overheating (questions 3 to 5)',
+    file: 'parish_q3q5.csv', key: 'q3q5',
+    pt: 'Clima: frio e sobreaquecimento (O clima)',
+    en: 'Climate: cold and overheating (The climate)',
     rows: [
       ...COMMON,
       ['zone_winter, zone_summer', 'zona climática de inverno (I1–I3) e de verão (V1–V3) mais comum na freguesia', 'most common winter (I1–I3) and summer (V1–V3) zone in the parish', text],
@@ -79,8 +79,8 @@ export const DICTIONARY = [
       ['i3_*, i23_*', 'paredes sem isolamento (leitura mínima e máxima) e vidro simples, só nos certificados das zonas I3 / I2 e I3',
         'uninsulated walls (lower and upper reading) and single glazing, only among certificates in zone I3 / zones I2 and I3', share],
       ['na_i3, na_i23', 'verdadeiro se a freguesia não tem certificados nessas zonas (não se aplica)', 'true if the parish has no certificates in those zones (not applicable)', flag],
-      ['heat_risk', 'percentagem de certificados em risco de sobreaquecimento (cobertura sem isolamento, muito vidro a sul e poente, zona V2 ou V3), entre os que registam cobertura e janelas orientadas',
-        'share of certificates at risk of overheating (uninsulated roof, a lot of south- and west-facing glass, zone V2 or V3), among those that record a roof and oriented windows', share],
+      ['heat_risk', 'percentagem de certificados em risco de sobreaquecimento (cobertura sem isolamento, muito vidro a sul e poente, zona V2 ou V3), entre os que descrevem cobertura e janelas orientadas',
+        'share of certificates at risk of overheating (uninsulated roof, a lot of south- and west-facing glass, zone V2 or V3), among those that describe a roof and oriented windows', share],
       ['heat_risk_strict', 'o mesmo, só na zona V3', 'the same, zone V3 only', share],
       ['heat_v2_exposed', 'certificados da zona V2 que passariam ao risco mais alto se os verões da V2 aquecessem', 'zone V2 certificates that would move to the highest risk if V2 summers warmed', share],
       ['*_count, n_heat_risk', 'contagens de certificados em risco e certificados avaliáveis', 'counts of certificates at risk and of assessable certificates', count],
@@ -90,35 +90,62 @@ export const DICTIONARY = [
     ]
   },
   {
-    file: 'parish_q6q7.csv',
-    pt: 'Pessoas: rendimento, idade e sobrelotação (perguntas 6 e 7)',
-    en: 'People: income, age and overcrowding (questions 6 and 7)',
+    file: 'parish_q6q7.csv', key: 'q6q7',
+    pt: 'Pessoas: rendimento, idade e sobrelotação (As pessoas)',
+    en: 'People: income, age and overcrowding (The people)',
     rows: [
       ...COMMON,
       ['income_2021, income_2024', 'rendimento bruto declarado por contribuinte, média da freguesia', 'gross declared income per taxpayer, parish mean', eur],
-      ['households, overcrowded, overcrowded_share', 'alojamentos de residência habitual, os sobrelotados e a sua percentagem (Censos 2021)', 'main homes, those overcrowded, and their share (2021 census)', count],
+      ['households, overcrowded', 'alojamentos de residência habitual e os sobrelotados (Censos 2021)', 'main homes and overcrowded ones (2021 census)', count],
+      ['overcrowded_share', 'parte dos alojamentos de residência habitual sobrelotados', 'share of main homes that are overcrowded', share],
       ['under1_room_share', 'residentes em casas com menos de uma divisão por pessoa', 'residents in homes with less than one room per person', share],
-      ['residents, residents_65, over65_share', 'residentes, residentes com 65 ou mais anos e a sua percentagem (Censos 2021)', 'residents, residents aged 65 or over, and their share (2021 census)', count],
+      ['residents, residents_65', 'residentes e residentes com 65 ou mais anos (Censos 2021)', 'residents and residents aged 65 or over (2021 census)', count],
+      ['over65_share', 'parte dos residentes com 65 ou mais anos', 'share of residents aged 65 or over', share],
       ['bivar_income_glass', 'classe 0–8: terço de rendimento × 3 + terço de vidro simples', 'class 0–8: income third × 3 + single-glazing third', count],
       ['bivar_income_glass_sure', 'a mesma, só quando o terço de vidro simples é certo a 95%', 'the same, only when the glazing third is certain at 95%', count],
       ['bivar_65_heat', 'classe 0–8: terço de residentes com 65+ × 3 + terço de risco de sobreaquecimento', 'class 0–8: aged-65+ third × 3 + overheating-risk third', count]
     ]
   },
   {
-    file: 'parish_q8.csv',
-    pt: 'Cobertura dos certificados (pergunta 8)',
-    en: 'Certificate coverage (question 8)',
+    file: 'parish_q8.csv', key: 'q8',
+    pt: 'Certificados por casa (O que os dados veem)',
+    en: 'Certificates per home (What the data see)',
     rows: [
       ...COMMON,
       ['certificates, certificates_all', 'certificados válidos sem e com as casas construídas depois dos Censos', 'valid certificates without and with homes built after the census', count],
       ['dwellings, dwellings_usual', 'alojamentos familiares e de residência habitual (Censos 2021)', 'family dwellings and main homes (2021 census)', count],
-      ['coverage', 'certificados por alojamento familiar (pode passar de 1)', 'certificates per family dwelling (can exceed 1)', { pt: 'rácio', en: 'ratio' }],
+      ['coverage', 'certificados por alojamento familiar (pode passar de 1; 0,28 = 28 por cada 100 casas)', 'certificates per family dwelling (can exceed 1; 0.28 = 28 per 100 homes)', { pt: 'rácio', en: 'ratio' }],
       ['coverage_all, coverage_usual', 'a mesma, com as casas posteriores aos Censos / só por residência habitual', 'the same, with post-census homes / per main home only', { pt: 'rácio', en: 'ratio' }],
       ['show_coverage', 'verdadeiro se pelo menos um certificado foi associado à freguesia', 'true if at least one certificate was matched to the parish', flag],
-      ['income_2021, rented, new_buildings, flats, vacant_second, density_log', 'características da freguesia usadas para explicar a cobertura', 'parish characteristics used to explain coverage', share],
+      ['income_2021', 'rendimento bruto declarado por contribuinte, média da freguesia', 'gross declared income per taxpayer, parish mean', eur],
+      ['rented', 'parte das casas de residência habitual que são arrendadas', 'share of main homes that are rented', share],
+      ['new_buildings', 'parte dos edifícios construídos de 2001 a 2021', 'share of buildings built 2001–2021', share],
+      ['flats', 'parte dos edifícios com 3 ou mais alojamentos (prédios)', 'share of buildings with 3 or more dwellings (blocks of flats)', share],
+      ['vacant_second', 'parte dos alojamentos vagos ou de residência secundária', 'share of dwellings that are vacant or second homes', share],
+      ['density_log', 'log₁₀ dos residentes por km²', 'log₁₀ of residents per km²', { pt: 'logaritmo', en: 'logarithm' }],
       ['D, D_houses', 'diferença entre a idade das casas certificadas e a dos Censos (0 = igual, 1 = totalmente diferente)',
         'difference between the age of certified homes and the census (0 = same, 1 = completely different)', { pt: 'índice 0–1', en: 'index 0–1' }],
       ['newer_than_stock, newer_than_stock_houses', 'quanto mais pesam os dois períodos mais recentes nos certificados do que nos Censos', 'how much more the two newest periods weigh among certificates than in the census', pp]
+    ]
+  },
+  {
+    file: 'municipio_q9.csv', key: 'q9',
+    pt: 'Tendência das classes por município (A mudança)',
+    en: 'Class trend by municipality (The change)',
+    rows: [
+      ['mun_code', 'código do município (4 caracteres)', 'municipality code (4 characters)', text],
+      ['name', 'nome do município', 'municipality name', text],
+      ['n_<ano>', 'certificados de casas existentes emitidos nesse ano', 'certificates for existing homes issued that year', count],
+      ['score_<ano>', 'classe energética média dos certificados do ano (A+ = 1 … F = 8; mais baixo é melhor)', 'average energy class of the year\u2019s certificates (A+ = 1 … F = 8; lower is better)', { pt: 'classe (1–8)', en: 'class (1–8)' }],
+      ['poor_<ano>', 'parte dos certificados do ano nas classes E e F', 'share of the year\u2019s certificates in classes E and F', share],
+      ['slope, slope_se, slope_lo, slope_hi', 'variação anual da classe média desde 2017, o seu erro e a margem de incerteza de 95% (negativo = classes melhores)',
+        'yearly change in the average class since 2017, its error and 95% uncertainty range (negative = better classes)', { pt: 'classes por ano', en: 'classes per year' }],
+      ['trend_class, trend', 'a melhorar, sem tendência clara ou a piorar (−1, 0, +1): «claramente» quando a margem de 95% não inclui zero',
+        'improving, no clear trend or getting worse (−1, 0, +1): \u201cclearly\u201d when the 95% range excludes zero', text],
+      ['slope_eb', 'a mesma variação, estimativa ajustada (puxada para a tendência nacional)', 'the same change, adjusted estimate (pulled toward the national trend)', { pt: 'classes por ano', en: 'classes per year' }],
+      ['n_trend', 'certificados por trás da tendência', 'certificates behind the trend', count],
+      ['slope_decade, slope_decade_lo, slope_decade_hi', 'a variação e a sua margem, por década', 'the change and its range, per decade', { pt: 'classes por década', en: 'classes per decade' }],
+      ['poor_slope', 'variação anual da parte de certificados nas classes E e F', 'yearly change in the share of certificates in classes E and F', pp]
     ]
   }
 ];

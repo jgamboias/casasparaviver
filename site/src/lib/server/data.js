@@ -32,6 +32,7 @@ export function data() {
   const parishes = files.q1q2.map((r) => {
     const p = { code: r.code, name: r.name, mun: r.mun_code };
     for (const i of indicators) {
+      if (i.level === 'mun') continue; // read from the município file in mapValues
       const row = byFile[i.file].get(r.code);
       p[i.code] = num(row[i.col ?? i.code]);
       p['n_' + i.code] = num(row[i.n]) ?? 0;
@@ -54,10 +55,22 @@ export function mapValues(code) {
   const { parishes, facts, mun } = data();
   const ind = byCode[code];
   const p = {};
+  if (ind.level === 'mun') {
+    // Each parish carries its município's value; `s` holds the município's slope and interval (class steps per decade).
+    const s = {};
+    const num = (x) => (x === '' || x == null ? null : +(+x).toFixed(4));
+    for (const r of parishes) {
+      const row = mun[ind.file].get(r.code.slice(0, 4));
+      const v = num(row?.[ind.code]);
+      p[r.code] = [v, num(row?.[ind.n]) ?? 0, v == null ? 0 : 1, null, null, 0, null];
+      if (v != null) s[r.code.slice(0, 4)] = ind.slope.map((c) => num(row[c]));
+    }
+    return { p, mun: {}, pt: null, slope: s };
+  }
   for (const r of parishes) {
     const show = r['show_' + code] && !r['na_' + code];
     p[r.code] = [show ? r[code] : null, r['n_' + code], show ? 1 : 0, show ? r['lo_' + code] : null, show ? r['hi_' + code] : null,
-      r['na_' + code] ? 1 : 0, show ? r['raw_' + code] : null];
+      r['na_' + code] ? 1 : 0, r['na_' + code] ? null : r['raw_' + code]]; // observed share kept for thin parishes (table)
   }
   const munValue = {};
   for (const [k, row] of mun[ind.file]) if (row[code] !== '' && row[code] != null) munValue[k] = +(+row[code]).toFixed(4);
@@ -66,5 +79,6 @@ export function mapValues(code) {
 
 /** Parishes hidden for too few observations (not those where the indicator doesn't apply). */
 export function thinCount(code) {
-  return data().parishes.filter((r) => !r['show_' + code] && !r['na_' + code]).length;
+  const { p } = mapValues(code);
+  return Object.values(p).filter(([, , show, , , na]) => !show && !na).length;
 }

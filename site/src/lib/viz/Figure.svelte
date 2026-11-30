@@ -1,8 +1,9 @@
 <script>
-  // The figure frame shared by every figure (site-proposal.md §4).
+  // The figure frame shared by every figure (site-proposal.md §4). `subtitle` is text or a snippet; `lede` is a note
+  // that belongs right under the title (e.g. why walls have two readings).
   import { t } from '#lib/i18n/index.js';
   let {
-    lang, title, subtitle, source, notes = [], download, downloadName, method, controls, legend, howto, table, children,
+    lang, title, subtitle, lede = null, source, notes = [], download, downloadName, method, controls, legend, howto, table, children,
     wide = true, ramp, open = $bindable(false)
   } = $props();
 </script>
@@ -10,7 +11,8 @@
 <figure class="figure {wide ? 'wide' : 'col'} {ramp ? `ramp-${ramp}` : ''}">
   <figcaption class="head">
     <h2 class="title">{title}</h2>
-    {#if subtitle}<p class="subtitle">{subtitle}</p>{/if}
+    {#if subtitle}<p class="subtitle">{#if typeof subtitle === 'function'}{@render subtitle()}{:else}{subtitle}{/if}</p>{/if}
+    {#if lede}<p class="lede">{lede}</p>{/if}
   </figcaption>
   {#if controls}<div class="controls">{@render controls()}</div>{/if}
   {#if legend}<div class="legend">{@render legend()}</div>{/if}
@@ -42,6 +44,7 @@
   .title { font-size: 1.125rem; line-height: 1.25; max-width: var(--col); }
   @media (min-width: 640px) { .title { font-size: 1.25rem; } }
   .subtitle { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; margin: var(--space-2) 0 0; max-width: var(--col); }
+  .lede { margin: var(--space-3) 0 0; max-width: var(--col); font-size: 0.875rem; line-height: 1.5; padding: var(--space-2) var(--space-3); background: var(--surface-tint); border-radius: var(--radius); }
   .controls, .legend { margin-top: var(--space-4); }
   .howto { margin-top: var(--space-3); font-size: 0.875rem; color: var(--ink-2); max-width: var(--col); }
   .howto summary { cursor: pointer; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; width: max-content; }

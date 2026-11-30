@@ -1,8 +1,8 @@
 {
  "notebooks": {
   "q1_q2_insulation": {
-   "built": "2026-11-30T12:03:12",
-   "build_id": "20261130T120011",
+   "built": "2026-11-30T15:00:28",
+   "build_id": "20261130T145725",
    "inputs": {
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Paredes.csv": "2d3f5f63c0009cea9e01f782ed5957b9",
@@ -13,7 +13,8 @@
     "data/raw/bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg": "c4ede89df47a65cee018ec5c17ea6b84"
    },
    "outputs": {
-    "site/static/data/facts.json": "6db259b787e1a2e5e57e5977cc7b3035",
+    "site/static/data/README.md": "a7ff47f39ee7c2caed7cd82c4d7c1cec",
+    "site/static/data/facts.json": "56e111d8d1c0474557345cad4ee8e4fd",
     "site/static/data/figures/q1_distrito.csv": "5611a28985d496f393bf5b46aad3c04e",
     "site/static/data/figures/q2_archetype.csv": "8b87215a753e081805a87b1e75d84f13",
     "site/static/data/figures/q2_cohort_coverage.csv": "d065b8d50737adbeeb6f13082fc13a92",
@@ -21,9 +22,9 @@
     "site/static/data/figures/q2_period.csv": "9ed68e1a073642c46b60c566c4c82a02",
     "site/static/data/figures/q2_wall_explicit.csv": "bce1d7fa40e5a1bc92259b5eb3b07065",
     "site/static/data/figures/q2_within_period.csv": "a7f016cd3e21d5d2019f45a4b6ffd4ff",
-    "site/static/data/figures/sensitivity.csv": "78a10de6dafcaee5901648c43a0a8afb",
-    "site/static/data/municipio_q1q2.csv": "2430cddfce6f9cce993e1284412a7ae5",
-    "site/static/data/parish_q1q2.csv": "a76d6b8aef27b7ce38698ca34d2cbeb7",
+    "site/static/data/figures/sensitivity.csv": "b921b9fad5d903440f0eda4442a07fb4",
+    "site/static/data/municipio_q1q2.csv": "639368446cbb88b1f065a11b7f784ab6",
+    "site/static/data/parish_q1q2.csv": "dc37f8e6e22acf9c2e4dde9734e4bdf2",
     "site/static/data/parishes.topo.json": "484a9659e8fd547bb13c56de3c5b13db",
     "data/interim/parishes.geojson": "e50fef99c0035e0bcae5a03892b84b43"
    },
@@ -41,22 +42,22 @@
    }
   },
   "q3_q5_climate": {
-   "built": "2026-11-30T12:05:02",
-   "build_id": "20261130T120011",
+   "built": "2026-11-30T15:02:19",
+   "build_id": "20261130T145725",
    "inputs": {
     "data/interim/parishes.geojson": "e50fef99c0035e0bcae5a03892b84b43",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
-    "site/static/data/parish_q1q2.csv": "a76d6b8aef27b7ce38698ca34d2cbeb7",
+    "site/static/data/parish_q1q2.csv": "dc37f8e6e22acf9c2e4dde9734e4bdf2",
     "data/raw/ine/ind_0012748_2021.json": "59a116294ea3243c639b57c1c01276fc"
    },
    "outputs": {
-    "site/static/data/facts_q3q5.json": "cdef6be76be3572271a1c29349db20ef",
+    "site/static/data/facts_q3q5.json": "8d9b85edd7354ff3291067408d3e8018",
     "site/static/data/figures/q3_winter_zone.csv": "1686a2e6d7e9b353ba7b381f06d7a93f",
     "site/static/data/figures/q4_roof_zone_period.csv": "f6610f2b465cfff3307767d9f17c1710",
     "site/static/data/figures/q4_sensitivity.csv": "515ae6b75b38855ee21698685f46905e",
     "site/static/data/figures/q5_transition.csv": "39480b0e48439f10eecfdcacbce08bd8",
-    "site/static/data/figures/sensitivity.csv": "c9b20eeda5a6dd31c0acc00fb1c4fc2e",
+    "site/static/data/figures/sensitivity.csv": "b8ec32200f5338a6be4cdb496b36bf51",
     "site/static/data/municipio_q3q5.csv": "6cda985801cd1eef6e72fdb983b2e9ef",
     "site/static/data/parish_q3q5.csv": "2ed9527f84f37aca82d601aacab6989c"
    },
@@ -74,23 +75,22 @@
    }
   },
   "q6_q7_people": {
-   "built": "2026-11-30T12:14:48",
-   "build_id": "20261130T120011",
+   "built": "2026-11-30T15:12:28",
+   "build_id": "20261130T145725",
    "inputs": {
     "data/interim/parishes.geojson": "e50fef99c0035e0bcae5a03892b84b43",
     "data/raw/ine/ind_0012748_2021.json": "59a116294ea3243c639b57c1c01276fc",
     "data/raw/ine/ind_0012748.json": "449c268d78d7abfac9bb1a9b95131e60",
     "data/raw/ine/ind_0011500.json": "dc8296d4af1016bb912f90b576d60460",
     "data/raw/ine/ind_0011624.json": "3f593ec72f14419d2c0e0ec92ad812f1",
-    "data/raw/eurostat/ilc_mdes01.json": "2af2f79c3af4f9204daad6edf31819c4",
-    "site/static/data/parish_q1q2.csv": "a76d6b8aef27b7ce38698ca34d2cbeb7",
+    "data/raw/eurostat/ilc_mdes01.json": "699b935a993bb745e30856f116f615e0",
+    "site/static/data/parish_q1q2.csv": "dc37f8e6e22acf9c2e4dde9734e4bdf2",
     "site/static/data/parish_q3q5.csv": "2ed9527f84f37aca82d601aacab6989c",
     "data/raw/bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg": "66e014038e644574ef2145bd3849fb83",
     "data/raw/bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg": "c4ede89df47a65cee018ec5c17ea6b84"
    },
    "outputs": {
-    "site/static/data/README.md": "eeee36117cebcc8ef1bcdd022c9c2582",
-    "site/static/data/facts_q6q7.json": "e841f658488ce581773ba0d030f1a7ac",
+    "site/static/data/facts_q6q7.json": "457b5042aab1fd94a0f1b943d551cb61",
     "site/static/data/figures/q67_spatial.csv": "9263dd5755247a7226bae9850b57eeee",
     "site/static/data/figures/q6_income_deciles.csv": "c6718ebd60188c577faf284266049e49",
     "site/static/data/figures/q6_income_quartiles.csv": "564d5f85088a997a52752986238787e0",
@@ -98,7 +98,7 @@
     "site/static/data/figures/q6_upgrades_income.csv": "3b5110b668ac4d3eab275c978b5ef39b",
     "site/static/data/figures/q7_correlations.csv": "58105e3c5f76b8ad1375d0f01f3e0d67",
     "site/static/data/figures/q7_representation.csv": "47e14770a9143d12da2298f768c493f1",
-    "site/static/data/figures/sensitivity.csv": "ec916d17755eb993b66a4ef78a15f09d",
+    "site/static/data/figures/sensitivity.csv": "4b7f0821ee1160f8f8d8e7a0ade8ff7f",
     "site/static/data/municipio_q6q7.csv": "269b26acbde53731d5d25ac13f8d7f75",
     "site/static/data/parish_q6q7.csv": "cbebd637da5fb53f66bf1048002ad535"
    },
@@ -116,8 +116,8 @@
    }
   },
   "q8_q9_coverage_flow": {
-   "built": "2026-11-30T12:15:37",
-   "build_id": "20261130T120011",
+   "built": "2026-11-30T15:13:18",
+   "build_id": "20261130T145725",
    "inputs": {
     "data/interim/parishes.geojson": "e50fef99c0035e0bcae5a03892b84b43",
     "data/raw/sce/estatisticas/EstatisticasSCE_2014.csv": "b1206747ceff7c8e9b1d6702719652b5",
@@ -142,21 +142,21 @@
     "data/raw/sce/estatisticas/EstatisticasSCE_2026Q2.csv": "52ac8e25bdc564a85e03aa53ca9148fd",
     "data/raw/sce/estatisticas/EstatisticasSCE_2026Q3.csv": "298a71d1ec6dc5289c2141a5460d1f1c",
     "data/raw/ine/ind_0012748_2021.json": "59a116294ea3243c639b57c1c01276fc",
-    "site/static/data/parish_q1q2.csv": "a76d6b8aef27b7ce38698ca34d2cbeb7",
+    "site/static/data/parish_q1q2.csv": "dc37f8e6e22acf9c2e4dde9734e4bdf2",
     "data/raw/bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg": "66e014038e644574ef2145bd3849fb83",
     "data/raw/bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg": "c4ede89df47a65cee018ec5c17ea6b84"
    },
    "outputs": {
-    "site/static/data/facts_q8q9.json": "8c0c36331380fa2945fc22aed9f72c3c",
+    "site/static/data/facts_q8q9.json": "c7bcd2ca50e7b84840d7b0bdb92622f9",
     "site/static/data/figures/q8_distrito.csv": "f6a499096b7bcd4cc5eef0b2f32d68ae",
     "site/static/data/figures/q8_drivers.csv": "aa42902336f55f82a1b5433d2ae402a4",
     "site/static/data/figures/q8_selection.csv": "a289b098aa7e9d47db1d404f2259168a",
     "site/static/data/figures/q9_breaks.csv": "657e4800905c9c2d2415f2723e744c1d",
     "site/static/data/figures/q9_monthly.csv": "32c36c3abf1c67a4225ce18e753b6c1b",
     "site/static/data/figures/q9_national.csv": "a56640c97ca45b604b983abf7a98a4ac",
-    "site/static/data/figures/sensitivity.csv": "ef0643205fdfd65d8a73a54ea17da56a",
+    "site/static/data/figures/sensitivity.csv": "1f5e0c18eec29396f83721a9663f8f31",
     "site/static/data/municipio_q8.csv": "41ada0e22c13049d2ed7d97cfb6aef03",
-    "site/static/data/municipio_q9.csv": "4b1c6375fc7fe6ed8417cacef897ce47",
+    "site/static/data/municipio_q9.csv": "b76c1bb4f9cd715302e06038cd1c3157",
     "site/static/data/parish_q8.csv": "27fffc05f9d1b2ca679653fa8301eb2e"
    },
    "certificates_cache": {
@@ -173,7 +173,7 @@
    }
   }
  },
- "built": "2026-11-30T12:15:37",
- "build_id": "20261130T120011",
+ "built": "2026-11-30T15:13:18",
+ "build_id": "20261130T145725",
  "sce_release": "2026-02-10"
 }

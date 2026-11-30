@@ -3,9 +3,11 @@
   import { t } from '#lib/i18n/index.js';
   import { href } from '#lib/routes.js';
   import { AUTHOR, EMAIL, URL, SOURCES } from '#lib/about.js';
-  let { data, lang } = $props();
+  let { data, lang, vars } = $props();
   const year = $derived(data.facts.built.slice(0, 4));
-  const cite = $derived(t(lang, 'about.cite', { author: AUTHOR, year, build_id: data.facts.build_id, url: URL }));
+  const cite = $derived(
+    t(lang, 'about.cite', { author: AUTHOR, year, build_id: data.facts.build_id, url: URL, release: vars.release, built_date: vars.built_date })
+  );
   let copied = $state(false);
   async function copy() {
     try { await navigator.clipboard.writeText(cite); copied = true; setTimeout(() => (copied = false), 2000); } catch {}
@@ -22,10 +24,10 @@
   <h2>{t(lang, 'about.who.h')}</h2>
   <p>{t(lang, 'about.who', { author: AUTHOR })}</p>
 
-  <h2>{t(lang, 'about.contact.h')}</h2>
-  <p>
-    {#if EMAIL}{t(lang, 'about.contact', { email: '' })}<a href="mailto:{EMAIL}">{EMAIL}</a>.{:else}{t(lang, 'about.contact')}{/if}
-  </p>
+  {#if EMAIL}
+    <h2>{t(lang, 'about.contact.h')}</h2>
+    <p>{t(lang, 'about.contact')} <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+  {/if}
 
   <h2 id="licence">{t(lang, 'about.licence.h')}</h2>
   <p>{t(lang, 'about.licence')}</p>

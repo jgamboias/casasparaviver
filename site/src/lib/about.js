@@ -1,6 +1,6 @@
 // Who made the atlas and where it lives: used on the About page and in the citation.
 export const AUTHOR = 'João Gamboias';
-export const EMAIL = null; // contact for corrections: still to be set (the page shows {email} until then)
+export const EMAIL = null; // contact for corrections: the About page's "Correções" section appears once this is set
 export const URL = 'https://jgamboias.github.io/casasparaviver/';
 export const SOURCES = [
   ['about.source.sce', 'https://www.sce.pt/estatisticas/download-de-informacao-estatistica/'],

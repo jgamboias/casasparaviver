@@ -225,7 +225,7 @@ par[[c for c in par if c.startswith("show_")]].fillna(False).mean().map("{:.0%}"
 
 # %%
 EB_IND = {"wall_uninsulated_low": "n_wall", "wall_uninsulated_high": "n_wall", "glass_single": "n_glass",
-          "roof_uninsulated": "n_roof", "any_weak_low": "n_any"}
+          "roof_uninsulated": "n_roof", "any_weak_low": "n_any", "any_weak_high": "n_any"}
 crossing = {}
 for ind, n in EB_IND.items():
     k = (par[ind] * par[n]).round()
@@ -935,6 +935,9 @@ facts = {
     "glass_single_pre1981_max": round(float(per.loc[PRE1981, "glass_single"].max()), 4),
     "glass_single_post2006": round(float(post2006), 4),
     "roof_uninsulated_alentejo": round(float(roof_alentejo), 4),
+    # "compared with age" maps: share of mapped parishes whose 95% interval is wholly above / below zero
+    **{f"resid_{d}_{k}": round(float(((out[f"{k}_resid_lo"] > 0) if d == "above" else (out[f"{k}_resid_hi"] < 0))[out[f"show_{k}_resid_eb"]].mean()), 4)
+       for k in ["glass_single", "roof_uninsulated", "wall_uninsulated_low"] for d in ["above", "below"]},
     "built": NOW(), "build_id": BUILD_ID, "notebook": "notebooks/q1_q2_insulation.ipynb",
 }
 json.dump(facts, open(OUT / "facts.json", "w"), indent=1, ensure_ascii=False)
