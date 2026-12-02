@@ -92,7 +92,7 @@
   }
   @media (max-width: 420px) {
     .bar { gap: var(--space-2); }
-    .home :global(.mark) { width: 24px; height: 22px; }
+    .home :global(.mark) { width: 24px; height: 31px; }
     .home :global(.name) { font-size: 0.875rem; height: 30px; padding: 0 22px 0 8px; }
     summary { padding: 6px 10px; }
   }
