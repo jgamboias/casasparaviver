@@ -4,8 +4,8 @@ This page explains how each of the atlas's questions is answered. The nine quest
 
 | Question | Where it is in the atlas |
 |---|---|
-| Q1. Where are the poorly insulated homes? · Q2. Is it just building age? | 1 The homes (and the walls, windows and roofs pages) |
-| Q3. Are homes in the coldest zones better insulated? · Q4. Where will homes overheat? · Q5. What if summers get one class hotter? | 2 The climate |
+| Q1. Where are the poorly insulated homes? · Q2. How much does building age explain? | 1 The homes (and the walls, windows and roofs pages) |
+| Q3. Are homes in the coldest zones better insulated? · Q4. Where are homes at risk of overheating? · Q5. What if summers get one class hotter? | 2 The climate |
 | Q6. Does income show in home renovation? · Q7. Who is exposed? | 3 The people |
 | Q9. Are newly certified homes getting better? | 4 The change |
 | Q8. How far can the certificates be trusted? | 5 What the data see |
@@ -152,16 +152,16 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 
 - These are certificates, not homes.
 - Roofs are recorded for only a third of certificates.
-- Certificates without windows also have worse walls than others of the same age (1961–2005: 16–34% uninsulated against 12–19%). If their windows are worse too, single glazing is understated. Filling them in barely moves it, but that assumes they are like the recorded ones.
+- Certificates without windows also have worse walls than others of the same age (1961–2005: 16–34% uninsulated against 12–19%). If their windows are worse too, single glazing is understated. Filling them in moves it by less than 0.1 point, but that assumes they are like the recorded ones.
 - "At least one weak element" can only count elements that were described, so it is a lower bound where roofs or windows are missing.
 
 ---
 
-## Q2. Is it just building age?
+## Q2. How much does building age explain?
 
-**In short.** Older homes were built without insulation, so part of every map is simply building age. We worked out what each parish would have if its homes, period by period, were like the national average, and mapped the difference ("allowing for age"). Age explains most of the differences between parishes, but not all: renovation varies from place to place.
+**In short.** Older homes were built without insulation, so part of every map is simply building age. We worked out what each parish would have if its homes, period by period, were like the national average, and mapped the difference ("allowing for age"). Age explains most of the differences between parishes, but not all: within the same construction period, parishes differ more than chance alone would give.
 
-**What is measured.** Old homes were built without insulation, so a map of weak elements is partly a map of building age. Q2 asks how much is left once age is taken out, and where old homes have been upgraded or new ones are still poor.
+**What is measured.** Old homes were built without insulation, so a map of weak elements is partly a map of building age. Q2 asks how much is left once age is taken out, and where old homes have been upgraded or recent ones have weak elements.
 
 **How, and why.**
 
@@ -169,14 +169,14 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 2. **Spread between parishes within one period**, compared with what chance alone would give. Within a period, the differences between parishes are 1.5 to 3 times as large as chance alone would produce.
 3. **Expected vs observed.** A parish's expected share is what it would have if every home had the national rate for its construction period.
    - The period mix explains 63% of the differences between parishes for glazing and 78% for roofs.
-   - The rest, observed minus expected, is the "not just age" part. It is also adjusted, here toward the expected value. The site shows it as the **"allowing for age"** view of the walls, windows and roofs maps.
+   - The rest, observed minus expected, is the part that age does not explain. It is also adjusted, here toward the expected value. The site shows it as the **"allowing for age"** view of the walls, windows and roofs maps.
 4. **A model that separates municipality from parish differences.** This is a simplified version of the standard model for this (a "mixed" logistic model), checked by simulation. It also accounts for building type (house or flat).
    - Take two parishes with the same mix of building ages and types. Typically, the odds of single glazing in the worse one are 1.6 times those in the better one (1.4 times if both are in the same municipality).
    - For a share near 45%, 1.6 times the odds is roughly 45% against 57%.
    - Its 95% intervals contained the true value about 93% of the time in simulation.
-5. **Old stock upgraded, new stock still poor.** Three separate shares each.
+5. **Old homes upgraded, recent homes with weak elements.** Three separate shares each.
    - Among pre-1961 certificates: double or triple glazing 36%, explicitly insulated walls 9%, insulated roof 21%. These homes were built without insulation, so these are retrofits.
-   - Among post-1990 certificates ("still poor"): single glazing 23%, explicitly uninsulated walls 19%, uninsulated roof 46%.
+   - Among post-1990 certificates: single glazing 23%, explicitly uninsulated walls 19%, uninsulated roof 46%.
    - The ambiguous wall type is left out of both.
 6. **Do the four building age groups hold?** The groups are: masonry before 1960, concrete frame 1961–80, cavity wall 1981–2005, and after 2005.
    - The four groups explain 60% of the differences between periods for glazing and 90% for roofs.
@@ -185,7 +185,7 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 7. **Re-weighting to the census stock.** Certificates over-represent recent homes. So each parish's rate per age band is re-weighted to the census's count of buildings in each of its five age bands, using the municipality's or district's rate where the parish has too few certificates in a band.
    - Single glazing among certificates that describe both windows and construction period, for homes built before the census, is 47% (44% among all certificates that record windows).
    - Re-weighted to the census age mix it is 57%: 56.6% by buildings, 56.3% by dwellings.
-   - Of the gap from the 44% headline, 2.6 points come from leaving out post-census homes, 9.3 from which periods get certified, and 0.3 from counting buildings rather than dwellings.
+   - Of the gap from the 44% national figure, 2.6 points come from leaving out post-census homes, 9.3 from which periods get certified, and 0.3 from counting buildings rather than dwellings.
 
 ::: details Alternatives considered
 
@@ -198,14 +198,14 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 
 **Limits.**
 
-- The wall types partly encode age, so walls are a weak test of "just age".
+- The wall types partly encode age, so walls are a weak test of how much age explains.
 - Retrofit shares are upper bounds, because the old homes that describe windows or roofs may be the renovated ones.
 
 ---
 
 ## Q3. Are homes in the coldest zones better insulated?
 
-**In short.** We compared walls in the coldest winter zones with walls in the mild zone, for homes of the same age. They are about as often uninsulated, so homes in the cold zones are not better prepared for the cold.
+**In short.** We compared walls in the coldest winter zones with walls in the mild zone, for homes of the same age. Walls are uninsulated about as often in the cold zones as in the mild zone: certified homes in the cold zones are not better insulated.
 
 **What is measured.** Uninsulated walls among certificates in winter zone I3, the coldest. I2 + I3 are also taken together, because I3 holds only 2.7% of certificates (45,969).
 
@@ -224,7 +224,7 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 
 ---
 
-## Q4. Where will homes overheat?
+## Q4. Where are homes at risk of overheating?
 
 **In short.** A home is counted as at risk of overheating when it combines an uninsulated roof, more sun-facing glass than half of similar homes, and a hot summer zone. This can only be judged for certificates that describe the roof and which way the windows face, mostly houses and top-floor flats. The result depends a lot on what counts as "a lot of glass".
 
@@ -253,7 +253,7 @@ The risk can only be judged when both a roof and oriented windows are described:
 | | Method followed | Alternatives |
 |---|---|---|
 | Threshold for "large glazing" | Median for the building type, on scaled area | National median (raw or scaled), top third, "half of all glass faces south or west". *Kept as checks.* |
-| Parishes with very few in-zone certificates. *Under review.* | When a parish has only one certificate in the zone and its municipality's rate is close to 0% or to 100%, the estimate's distribution is so lopsided that its average (the published value) falls outside its own 95% interval. The interval is **widened to contain the estimate**. Affected parishes: 3 shown on "If V2 warms", and 6 on the strict version (which has no map); all values are under 0.25%. Four strict-version parishes, all in Vila Nova de Gaia, have an interval of zero width. | (1) Publish the **median** instead of the average as the estimate, for every parish. The median always lies inside the interval, but all values would move slightly, and the estimates would no longer add up exactly to the certificate counts. (2) Hide parishes with few in-zone certificates: with a threshold of 5, 120 of the 1,563 parishes now shown on "If V2 warms" would disappear. (3) Relax the site's "estimate inside its interval" rule: the site would then show an estimate outside its own interval for these parishes. |
+| Parishes with very few in-zone certificates. *Under review.* | When a parish has only one certificate in the zone and its municipality's rate is close to 0% or to 100%, the estimate's distribution is so lopsided that its average (the published value) falls outside its own 95% interval. The interval is **widened to contain the estimate**. Affected parishes: 3 shown on "If V2 gets hotter", and 6 on the strict version (which has no map); all values are under 0.25%. Four strict-version parishes, all in Vila Nova de Gaia, have an interval of zero width. | (1) Publish the **median** instead of the average as the estimate, for every parish. The median always lies inside the interval, but all values would move slightly, and the estimates would no longer add up exactly to the certificate counts. (2) Hide parishes with few in-zone certificates: with a threshold of 5, 120 of the 1,563 parishes now shown on "If V2 gets hotter" would disappear. (3) Relax the site's "estimate inside its interval" rule: the site would then show an estimate outside its own interval for these parishes. |
 
 :::
 
@@ -287,7 +287,7 @@ The risk can only be judged when both a roof and oriented windows are described:
 
 ## Q6. Does income show in home renovation?
 
-**In short.** We compared parish income with how many weak elements homes have, and with how many old homes have been improved. Richer parishes have about as many weak elements as poorer ones, but more of their old homes have been renovated.
+**In short.** We compared parish income with how many weak elements homes have, and with how many old homes have been improved. Richer parishes have about as many weak elements as poorer ones, but more of their old homes have an upgraded element (an upper bound).
 
 **What is measured.** Parish mean income per taxpayer (2021) against two things:
 
@@ -297,7 +297,7 @@ The risk can only be judged when both a roof and oriented windows are described:
 **How, and why.**
 
 1. **Rank correlations**, nationally and within each district. The within-district version removes the north/south and coast/interior contrasts. Intervals come from resampling whole municipalities, because neighbouring parishes resemble each other.
-   - Levels barely follow income: single glazing −0.08.
+   - Levels show almost no relation with income: single glazing −0.08.
    - Upgrades do: windows +0.22, walls +0.25, roofs +0.47.
 2. **A regression** of window upgrades on income.
    - It compares parishes in the same district and of similar density.
@@ -337,7 +337,7 @@ The risk can only be judged when both a roof and oriented windows are described:
 **How, and why.**
 
 1. **Rank correlations** of each population layer with each indicator, nationally and within district. Older residents live in older buildings: the over-65 share correlates at ρ 0.60 with the glazing *expected from building age*, against 0.46 with the observed glazing.
-2. **Over- or under-represented in the worst fifth.** Parishes are ranked on the estimate, so small parishes don't fill the top.
+2. **Over- or under-represented in the top fifth.** Parishes are ranked on the estimate, so small parishes don't fill the top.
    - The fifth of parishes with the highest estimated single glazing is home to 18.5% of all residents and 19.9% of people over 65. The ratio is 1.08 (95% interval 1.00–1.17): about the same, or slightly more.
    - Overcrowded households: ratio 1.14.
    - For heat risk, people over 65 are spread like everyone else: ratio 0.99.
@@ -347,13 +347,13 @@ The risk can only be judged when both a roof and oriented windows are described:
 
 | Method followed | Alternatives |
 |---|---|
-| Worst fifth of shown parishes, ranked on estimates | Other cut-offs (worst tenth, worst third). *Under review.* Ranking on raw shares. *Set aside:* it was the earlier method, and small parishes filled the top. |
+| Top fifth of shown parishes, ranked on estimates | Other cut-offs (top tenth, top third). *Under review.* Ranking on raw shares. *Set aside:* it was the earlier method, and small parishes filled the top. |
 
 :::
 
 **Limits.**
 
-- These are co-locations, not proof that the same people live in the poor homes.
+- These are co-locations, not proof that the same people live in the least insulated homes.
 - Neighbouring parishes are similar (a spatial check confirms it strongly), so the intervals come from resampling whole municipalities.
 
 ---
@@ -397,7 +397,7 @@ The risk can only be judged when both a roof and oriented windows are described:
 
 ## Q9. Are newly certified homes getting better?
 
-**In short.** We followed the energy class of the certificates issued each year for existing homes. The classes improve slowly: at this pace, the average class improves by one step in about 37 years. Most municipalities show no clear trend.
+**In short.** We followed the energy class of the certificates issued each year for existing homes. The average class improves by about 0.027 class steps a year: at this pace, one step in about 37 years. Most municipalities show no clear trend.
 
 **What is measured.** The energy class mix of certificates issued each year for **existing homes**, 2014–2026, nationally and per municipality. Classes are scored A+ = 1 … F = 8. This is the **flow** of new certificates, not the stock.
 

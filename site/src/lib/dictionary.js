@@ -63,7 +63,7 @@ export const DICTIONARY = [
       ['<x>_age_effect_pp, _lo, _hi', 'diferença da freguesia face ao que o período e o tipo de edifício preveem, modelo com município e freguesia (pontos percentuais)',
         'the parish’s difference from what period and building type predict, model with municipality and parish (percentage points)', { pt: 'pontos percentuais', en: 'percentage points' }],
       ['old_upgraded_<e>', 'casas anteriores a 1961 com o elemento melhorado (vidro duplo, parede ou cobertura isolada); máximos', 'pre-1961 homes with an upgraded element; upper bounds', share],
-      ['new_poor_<e>', 'casas posteriores a 1990 com o elemento ainda fraco', 'post-1990 homes with the element still weak', share],
+      ['new_poor_<e>', 'casas posteriores a 1990 em que esse elemento é fraco', 'post-1990 homes where that element is weak', share],
       ['k_*, n_* (coortes)', 'contagens por coorte, sem máscara, para agregar', 'cohort counts, unmasked, for pooling', count]
     ]
   },

@@ -4,8 +4,8 @@ Esta página explica como se responde a cada pergunta do atlas. As nove pergunta
 
 | Pergunta | Onde está no atlas |
 |---|---|
-| P1. Onde estão as casas mal isoladas? · P2. É só a idade das casas? | 1 As casas (e as páginas das paredes, janelas e coberturas) |
-| P3. As casas das zonas mais frias estão mais isoladas? · P4. Onde vão as casas sobreaquecer? · P5. E se os verões subirem uma classe? | 2 O clima |
+| P1. Onde estão as casas mal isoladas? · P2. Quanto explica a idade das casas? | 1 As casas (e as páginas das paredes, janelas e coberturas) |
+| P3. As casas das zonas mais frias estão mais isoladas? · P4. Onde estão as casas em risco de sobreaquecimento? · P5. E se os verões subirem uma classe? | 2 O clima |
 | P6. O rendimento conta na renovação das casas? · P7. Quem está exposto? | 3 As pessoas |
 | P9. As casas certificadas de novo estão a melhorar? | 4 A mudança |
 | P8. Até onde se pode confiar nos certificados? | 5 O que os dados veem |
@@ -152,16 +152,16 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 
 - São certificados, não casas.
 - A cobertura só está descrita em um terço dos certificados.
-- Os certificados sem janelas também têm paredes piores do que os outros da mesma idade (1961–2005: 16–34% sem isolamento contra 12–19%). Se as janelas também forem piores, o vidro simples está subestimado. Preenchê-las quase não muda o valor, mas isso pressupõe que são como as descritas.
+- Os certificados sem janelas também têm paredes piores do que os outros da mesma idade (1961–2005: 16–34% sem isolamento contra 12–19%). Se as janelas também forem piores, o vidro simples está subestimado. Preenchê-las muda o valor em menos de 0,1 pontos, mas isso pressupõe que são como as descritas.
 - «Pelo menos um elemento fraco» só pode contar os elementos descritos, por isso é um mínimo onde faltam coberturas ou janelas.
 
 ---
 
-## P2. É só a idade das casas?
+## P2. Quanto explica a idade das casas?
 
-**Em resumo.** As casas antigas foram construídas sem isolamento, por isso parte de cada mapa é só a idade das casas. Calculámos o que cada freguesia teria se as suas casas, época a época, fossem como a média do país, e mapeámos a diferença («face à idade»). A idade explica a maior parte das diferenças entre freguesias, mas não todas: a renovação varia de sítio para sítio.
+**Em resumo.** As casas antigas foram construídas sem isolamento, por isso parte de cada mapa é só a idade das casas. Calculámos o que cada freguesia teria se as suas casas, época a época, fossem como a média do país, e mapeámos a diferença («face à idade»). A idade explica a maior parte das diferenças entre freguesias, mas não todas: dentro do mesmo período de construção, as freguesias diferem mais do que o acaso daria.
 
-**O que se mede.** As casas antigas foram construídas sem isolamento, por isso um mapa de elementos fracos é em parte um mapa da idade das casas. A pergunta P2 vê quanto sobra quando se desconta a idade, e onde as casas antigas foram melhoradas ou as novas continuam fracas.
+**O que se mede.** As casas antigas foram construídas sem isolamento, por isso um mapa de elementos fracos é em parte um mapa da idade das casas. A pergunta P2 vê quanto sobra quando se desconta a idade, e onde as casas antigas foram melhoradas ou as recentes têm elementos fracos.
 
 **Como, e porquê.**
 
@@ -169,14 +169,14 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 2. **Diferenças entre freguesias dentro de um período**, comparadas com as que o acaso daria. Dentro de um período, as diferenças entre freguesias são 1,5 a 3 vezes maiores do que o acaso produziria.
 3. **Esperado e observado.** A percentagem esperada de uma freguesia é a que ela teria se cada casa tivesse a taxa nacional do seu período de construção.
    - A mistura de idades explica 63% das diferenças entre freguesias no vidro e 78% nas coberturas.
-   - O resto, observado menos esperado, é a parte «que não é só idade». Também é ajustado, aqui para o valor esperado. O atlas mostra-o na vista **«face à idade»** dos mapas de paredes, janelas e coberturas.
+   - O resto, observado menos esperado, é a parte que a idade não explica. Também é ajustado, aqui para o valor esperado. O atlas mostra-o na vista **«face à idade»** dos mapas de paredes, janelas e coberturas.
 4. **Um modelo que separa as diferenças entre municípios das diferenças entre freguesias.** É uma versão simplificada do modelo habitual para isto (um modelo logístico «misto»), verificada por simulação. Também tem em conta o tipo de edifício (moradia ou apartamento).
    - Duas freguesias com a mesma mistura de idades e tipos de edifício: tipicamente, as chances de vidro simples na pior são 1,6 vezes as da melhor (1,4 vezes se estiverem no mesmo município).
    - Para uma percentagem perto de 45%, chances 1,6 vezes maiores são mais ou menos 45% contra 57%.
    - Na simulação, os intervalos de 95% continham o valor verdadeiro cerca de 93% das vezes.
-5. **Casas antigas melhoradas, casas novas ainda fracas.** Três percentagens à parte em cada caso.
+5. **Casas antigas melhoradas, casas recentes com elementos fracos.** Três percentagens à parte em cada caso.
    - Nos certificados anteriores a 1961: vidro duplo ou triplo 36%, paredes com isolamento declarado 9%, cobertura isolada 21%. Estas casas foram construídas sem isolamento, por isso são renovações.
-   - Nos certificados posteriores a 1990 («ainda fracas»): vidro simples 23%, paredes declaradamente sem isolamento 19%, cobertura sem isolamento 46%.
+   - Nos certificados posteriores a 1990: vidro simples 23%, paredes declaradamente sem isolamento 19%, cobertura sem isolamento 46%.
    - O tipo de parede ambíguo fica de fora em ambos.
 6. **Os quatro grupos de idade dos edifícios aguentam-se?** Os grupos são: alvenaria antes de 1960, estrutura de betão 1961–80, parede dupla 1981–2005, e depois de 2005.
    - Os quatro grupos explicam 60% das diferenças entre períodos no vidro e 90% nas coberturas.
@@ -185,7 +185,7 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 7. **Reponderar pelo parque dos Censos.** Os certificados representam mais as casas recentes. Por isso a taxa de cada freguesia por período é reponderada pelo número de edifícios dos Censos em cada um dos seus cinco períodos, usando a taxa do município ou do distrito quando a freguesia tem poucos certificados num período.
    - O vidro simples nos certificados que descrevem as janelas e o período de construção, de casas construídas antes dos Censos, é 47% (44% em todos os certificados que descrevem as janelas).
    - Reponderado pela idade do parque dos Censos é 57%: 56,6% por edifícios, 56,3% por alojamentos.
-   - Da diferença face aos 44% do título, 2,6 pontos vêm de deixar de fora as casas posteriores aos Censos, 9,3 de que períodos são certificados, e 0,3 de contar edifícios em vez de alojamentos.
+   - Da diferença face aos 44% do valor nacional, 2,6 pontos vêm de deixar de fora as casas posteriores aos Censos, 9,3 de que períodos são certificados, e 0,3 de contar edifícios em vez de alojamentos.
 
 ::: details Alternativas consideradas
 
@@ -198,14 +198,14 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 
 **Limites.**
 
-- Os tipos de parede dependem em parte da idade, por isso as paredes testam mal o «é só a idade».
+- Os tipos de parede dependem em parte da idade, por isso as paredes testam mal quanto explica a idade.
 - As percentagens de renovação são máximos, porque as casas antigas que descrevem janelas ou coberturas podem ser justamente as renovadas.
 
 ---
 
 ## P3. As casas das zonas mais frias estão mais isoladas?
 
-**Em resumo.** Comparámos as paredes nas zonas de inverno mais frio com as da zona amena, em casas da mesma idade. Estão quase tantas vezes sem isolamento, por isso as casas das zonas frias não estão mais preparadas para o frio.
+**Em resumo.** Comparámos as paredes nas zonas de inverno mais frio com as da zona amena, em casas da mesma idade. As paredes estão sem isolamento quase tantas vezes nas zonas frias como na zona amena: as casas certificadas das zonas frias não estão mais isoladas.
 
 **O que se mede.** Paredes sem isolamento nos certificados da zona de inverno I3, a mais fria. Junta-se também I2 + I3, porque a I3 tem só 2,7% dos certificados (45 969).
 
@@ -224,7 +224,7 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 
 ---
 
-## P4. Onde vão as casas sobreaquecer?
+## P4. Onde estão as casas em risco de sobreaquecimento?
 
 **Em resumo.** Uma casa conta como em risco de sobreaquecimento quando junta cobertura sem isolamento, mais vidro virado ao sol do que metade das casas do mesmo tipo e uma zona de verão quente. Só se pode avaliar nos certificados que descrevem a cobertura e para onde estão viradas as janelas, sobretudo moradias e últimos andares. O resultado depende muito do que conta como «muito vidro».
 
@@ -287,7 +287,7 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 
 ## P6. O rendimento conta na renovação das casas?
 
-**Em resumo.** Comparámos o rendimento das freguesias com o número de elementos fracos das casas e com o número de casas antigas melhoradas. As freguesias mais ricas têm quase tantos elementos fracos como as mais pobres, mas mais casas antigas renovadas.
+**Em resumo.** Comparámos o rendimento das freguesias com o número de elementos fracos das casas e com o número de casas antigas melhoradas. As freguesias mais ricas têm quase tantos elementos fracos como as mais pobres, mas mais casas antigas com um elemento melhorado (um máximo).
 
 **O que se mede.** O rendimento médio por contribuinte da freguesia (2021) face a duas coisas:
 
@@ -337,7 +337,7 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 **Como, e porquê.**
 
 1. **Correlações de ordens** de cada camada da população com cada indicador, no país e dentro do distrito. Os residentes mais velhos vivem em edifícios mais velhos: a percentagem de pessoas com 65 ou mais anos tem ρ 0,60 com o vidro simples *esperado pela idade dos edifícios*, contra 0,46 com o observado.
-2. **Mais ou menos representados no pior quinto.** As freguesias são ordenadas pela estimativa ajustada, para que as pequenas não encham o topo.
+2. **Mais ou menos representados no quinto mais alto.** As freguesias são ordenadas pela estimativa ajustada, para que as pequenas não encham o topo.
    - O quinto de freguesias com mais vidro simples estimado tem 18,5% de todos os residentes e 19,9% das pessoas com mais de 65 anos. A razão é 1,08 (intervalo de 95% de 1,00 a 1,17): quase o mesmo, ou um pouco mais.
    - Agregados sobrelotados: razão 1,14.
    - No risco de calor, as pessoas com mais de 65 anos distribuem-se como as outras: razão 0,99.
@@ -347,13 +347,13 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 
 | Método seguido | Alternativas |
 |---|---|
-| Pior quinto das freguesias visíveis, ordenadas pelas estimativas | Outros cortes (pior décimo, pior terço). *Em aberto.* Ordenar pelas percentagens observadas. *Posto de parte:* era o método anterior, e as freguesias pequenas enchiam o topo. |
+| Quinto mais alto das freguesias visíveis, ordenadas pelas estimativas | Outros cortes (décimo mais alto, terço mais alto). *Em aberto.* Ordenar pelas percentagens observadas. *Posto de parte:* era o método anterior, e as freguesias pequenas enchiam o topo. |
 
 :::
 
 **Limites.**
 
-- São coincidências no território, não prova de que sejam as mesmas pessoas a viver nas casas fracas.
+- São coincidências no território, não prova de que sejam as mesmas pessoas a viver nas casas menos isoladas.
 - As freguesias vizinhas são parecidas (uma verificação espacial confirma-o com força), por isso os intervalos vêm de sortear municípios inteiros.
 
 ---
@@ -397,7 +397,7 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 
 ## P9. As casas certificadas de novo estão a melhorar?
 
-**Em resumo.** Seguimos a classe energética dos certificados emitidos em cada ano para casas já existentes. As classes melhoram devagar: a este ritmo, a classe média melhora um degrau em cerca de 37 anos. A maior parte dos municípios não mostra uma tendência clara.
+**Em resumo.** Seguimos a classe energética dos certificados emitidos em cada ano para casas já existentes. A classe média melhora cerca de 0,027 classes por ano: a este ritmo, uma classe em cerca de 37 anos. A maior parte dos municípios não mostra uma tendência clara.
 
 **O que se mede.** A mistura de classes energéticas dos certificados emitidos em cada ano para **casas existentes**, 2014–2026, no país e por município. As classes valem A+ = 1 … F = 8. É o **fluxo** de novos certificados, não o parque.
 
