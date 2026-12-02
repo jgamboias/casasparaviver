@@ -82,15 +82,12 @@
 
 <style>
   .hero { padding-top: var(--space-7); }
-  .home-title { font-size: 2.75rem; }
-  @media (min-width: 640px) { .home-title { font-size: 4rem; } }
-  @media (min-width: 960px) { .home-title { font-size: 5.375rem; } }
   .intro { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
   @media (min-width: 960px) { .intro { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-8); align-items: start; } }
   .intro .standfirst { margin: 0; }
   .context { border-top: var(--rule); padding-top: var(--space-4); display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); font: 400 1rem/1.5 var(--serif); }
   .context p { margin: 0; }
-  .big { font: 900 4.5rem/0.85 var(--sans); letter-spacing: -0.05em; }
+  .big { font: 900 var(--fs-figure)/0.9 var(--sans); letter-spacing: -0.04em; }
   @media (max-width: 480px) { .context { grid-template-columns: 1fr; } }
   .src { margin-top: var(--space-2) !important; font: 400 0.75rem/1.45 var(--sans); color: var(--ink-2); }
 
@@ -99,7 +96,7 @@
   .tiles li { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
   .tiles li + li { border-top: var(--rule); }
   @media (min-width: 760px) { .tiles li + li { border-top: 0; border-left: var(--rule); } }
-  .n { font: 900 3.5rem/0.9 var(--sans); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+  .n { font: 900 var(--fs-figure)/0.9 var(--sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
   .l { color: var(--ink-2); font: 400 0.9375rem/1.45 var(--sans); }
 
   .whatis { display: grid; gap: var(--space-6); margin-top: var(--space-8); }
@@ -115,7 +112,7 @@
   @media (min-width: 1100px) { ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   li { border-left: 1px solid var(--band-rule); padding: var(--space-4) var(--space-5) var(--space-5); }
   .chapter { display: flex; flex-direction: column; gap: var(--space-3); text-decoration: none; color: var(--band-ink); }
-  .chapter .num { font: 900 4rem/1 var(--sans); letter-spacing: -0.04em; }
+  .chapter .num { font: 900 var(--fs-figure)/1 var(--sans); letter-spacing: -0.04em; }
   .chapter .name { font: 800 1.5rem/1.1 var(--sans); letter-spacing: -0.01em; }
   .chapter:hover .name { text-decoration: underline; text-decoration-thickness: 2px; }
   .q { margin: var(--space-2) 0 0; color: var(--band-ink-2); font: 400 1rem/1.45 var(--serif); }

@@ -34,10 +34,12 @@
   --radius: 0;
   --rule: 3px solid var(--ink);
   --arrow: 12px; /* the point of a label arrow */
+  /* one size for every page title and one for every big figure, on every page */
+  --fs-h1: 2.25rem; --fs-figure: 2.5rem;
   color-scheme: light;
 }
-@media (min-width: 640px) { :root { --gutter: 24px; } }
-@media (min-width: 960px) { :root { --gutter: 32px; } }
+@media (min-width: 640px) { :root { --gutter: 24px; --fs-h1: 3rem; } }
+@media (min-width: 960px) { :root { --gutter: 32px; --fs-h1: 3.75rem; --fs-figure: 3rem; } }
 
 /* Dark only when the reader picks it (ThemeToggle); light is the default whatever the system says.
    The class colours and the deficit scale stay as on the label. */

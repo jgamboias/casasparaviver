@@ -98,7 +98,7 @@
   {#snippet subtitle()}<Rich {lang} text={sub} />{/snippet}
   {#snippet controls()}
     <div class="ctl">
-      <MapSearch {lang} {version} onpick={pick} mun={ind.level === 'mun'} />
+      <div class="search-top"><MapSearch {lang} {version} onpick={pick} mun={ind.level === 'mun'} /></div>
       <div class="pick">
         {#if options.length > 1}<IndicatorSelect {lang} {options} bind:value={code} />{/if}
         {#if base.resid}
@@ -126,6 +126,7 @@
     </div>
     <aside class="side" class:sheet={link.state.selected}><Readout {lang} indicator={ind} {version} {link} /></aside>
     <div class="legendcell"><Legend {lang} {version} indicator={ind} {link} minN={ind.col?.endsWith('_eb') ? facts.min_n_eb : facts.min_n} /></div>
+    <div class="search-side"><MapSearch {lang} {version} onpick={pick} mun={ind.level === 'mun'} /></div>
   </div>
 </Figure>
 </div>
@@ -144,10 +145,14 @@
   .views button + button { border-left: 2px solid var(--ink); }
   @media (pointer: coarse) { .views button { min-height: 44px; } }
   .views .on { background: var(--ink); color: var(--paper); }
-  /* map on the left; readout and legend in the right column (phones: legend above the map, readout as a sheet) */
+  /* Desktop: map on the left; readout, legend and the parish search in the right column.
+     Narrower: the search sits with the controls above, the legend above the map, the readout as a sheet on phones. */
   .layout { display: grid; gap: var(--space-5); grid-template-areas: 'side' 'legend' 'map'; }
-  @container (min-width: 760px) {
-    .layout { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; grid-template-areas: 'map side' 'map legend'; column-gap: var(--space-6); }
+  .search-side { display: none; grid-area: search; align-self: start; }
+  @media (min-width: 824px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto 1fr; grid-template-areas: 'map side' 'map legend' 'map search'; column-gap: var(--space-6); }
+    .search-top { display: none; }
+    .search-side { display: block; }
   }
   .mapcell { grid-area: map; }
   .side { grid-area: side; }

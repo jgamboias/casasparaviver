@@ -132,7 +132,7 @@
   .name { font: 850 1.5rem/1.05 var(--sans); letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
   .where { margin-top: 4px; }
   button { background: none; border: 0; cursor: pointer; width: 44px; height: 40px; font: 800 1rem var(--sans); color: var(--paper); }
-  .value { font: 850 2.25rem/1 var(--sans); letter-spacing: -0.03em; color: var(--ink); margin-top: var(--space-3); font-variant-numeric: tabular-nums; }
+  .value { font: 900 var(--fs-figure)/1 var(--sans); letter-spacing: -0.04em; color: var(--ink); margin-top: var(--space-3); font-variant-numeric: tabular-nums; }
   .unit { font: 500 0.875rem var(--sans); letter-spacing: 0; color: var(--ink-2); }
   .pp { color: var(--ink); margin-top: 4px; }
   /* the bar: the map's classes, a black needle and flag for the value, a grey flag below for Portugal */

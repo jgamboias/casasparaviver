@@ -6,11 +6,10 @@ body {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
 h1, h2, h3 { font-family: var(--sans); font-weight: 800; margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
-h1 { font-size: 2.5rem; font-weight: 850; line-height: 0.98; letter-spacing: -0.035em; }
+h1 { font-size: var(--fs-h1); font-weight: 850; line-height: 1; letter-spacing: -0.03em; }
 h2 { font-size: 1.5rem; line-height: 1.1; }
 h3 { font-size: 1.0625rem; line-height: 1.2; }
-@media (min-width: 640px) { h1 { font-size: 3.5rem; } h2 { font-size: 1.875rem; } }
-@media (min-width: 960px) { h1 { font-size: 4.5rem; } }
+@media (min-width: 640px) { h2 { font-size: 1.875rem; } }
 p { margin: 0 0 1.5em; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
