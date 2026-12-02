@@ -171,9 +171,56 @@
     "pipeline/census.py": "4999a9326dd8ec768417e6bdfccc64f1",
     "pipeline/certificates.py": "82185d572e19f85d6ce13212d0dc63be"
    }
+  },
+  "class_mix": {
+   "built": "2026-12-02T15:52:54",
+   "build_id": "20261130T145725",
+   "inputs": {
+    "data/raw/sce/estatisticas/EstatisticasSCE_2014.csv": "b1206747ceff7c8e9b1d6702719652b5",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2015.csv": "349d1450db75bca96e349caee52f9bf1",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2016.csv": "e479aab42190a8875d397ecaaea732d0",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2017.csv": "49ca38d9b2ecd9ca23ef685d0e4736ce",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2018.csv": "ccb729c2d0c776bea31ad83a6dd98971",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2019.csv": "9c334aed15a274d1dd8e0ffee5237db4",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2020.csv": "1ceadb8a4801b6db4828840e7125c7e4",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2021.csv": "2ee4aace5e1599afd75634f6df0dd723",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2022.csv": "7b209a269e2bb4261efe34ee1d421e9f",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2023.csv": "aab996c4f598cf7c3a9f85f170b78d86",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2024Q1.csv": "377d3a8769e33e5edc82e6e4e131d130",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2024Q2.csv": "d33125524b4b06d1a85da53664c26a8a",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2024Q3.csv": "42c3d68c1e3c50cf4bd9179d47f7d46b",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2024Q4.csv": "5c8385cf2a242177546bdeadd9e59586",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2025Q1.csv": "dbfc657df7c2766adc446e0028fd51eb",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2025Q2.csv": "3946d562f28d5ddfd1a25e448b9dfe8b",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2025Q3.csv": "c6c2b32eb060a81f67eaa3781d81a6af",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2025Q4.csv": "a57bfa01f0a8af1bc2ade1442f8ddac9",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2026Q1.csv": "dced239f9e06e61d1c9cb4241d4c19ff",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2026Q2.csv": "52ac8e25bdc564a85e03aa53ca9148fd",
+    "data/raw/sce/estatisticas/EstatisticasSCE_2026Q3.csv": "298a71d1ec6dc5289c2141a5460d1f1c"
+   },
+   "outputs": {
+    "site/static/data/municipio_classes.csv": "8d566a1d18aae80a9814c10ea0fdb81b",
+    "site/static/data/facts_classes.json": "f10dd0edf5d50c79f0ba52fbeb99245c"
+   },
+   "period": {
+    "from": "2017-01",
+    "to": "2026-09"
+   },
+   "certificates_cache": {
+    "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
+    "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Paredes.csv": "2d3f5f63c0009cea9e01f782ed5957b9",
+    "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Coberturas.csv": "eee37858ff47b29f42e095a5ba4f5256",
+    "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
+    "data/raw/ine/ind_0011500.json": "b6ac35164ac08bf1b2c52898c767636f",
+    "pipeline/crosswalk_manual.csv": "df6b82668b359ea700c1aeceb0bc7409",
+    "pipeline/parishes.py": "5c33a52d211929a7f8f9eb3363f95fbb",
+    "pipeline/envelope.py": "ba66186c02d6dd448e11f6adc7c1f3da",
+    "pipeline/census.py": "4999a9326dd8ec768417e6bdfccc64f1",
+    "pipeline/certificates.py": "82185d572e19f85d6ce13212d0dc63be"
+   }
   }
  },
- "built": "2026-11-30T15:13:18",
+ "built": "2026-12-02T15:52:54",
  "build_id": "20261130T145725",
  "sce_release": "2026-02-10"
 }

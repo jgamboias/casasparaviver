@@ -5,7 +5,7 @@ Technical notes for re-users. The plain-language data dictionary, in Portuguese 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); cite *Casas para viver* and the build id in `manifest.json`.
 The source data (ADENE SCE, INE, Eurostat) keep their own terms of use.
 
-Built by the notebooks in `notebooks/` (run in order by `scripts/build_data.sh`) from ADENE SCE energy certificates
+Built by the notebooks in `notebooks/` and `scripts/class_mix.py` (run in order by `scripts/build_data.sh`) from ADENE SCE energy certificates
 (valid residential certificates, February 2026 release), INE Censos 2021 (BGRI) and INE income statistics.
 `manifest.json` lists, per notebook, the build, the md5 of every input and output, and the build time.
 
@@ -38,6 +38,7 @@ The site's download links save the files under readable names (pt / en); the nam
 | `municipio_q1q2.csv`, `municipio_q3q5.csv` | not offered for download (used by the site's readout) | município values from **all** the município's certificates (matched to a parish or not) | as the parish files; `municipio_q1q2.csv` also has `*_resid` (observed minus age-expected, for glazing, roofs and walls lower reading) |
 | `municipio_q6q7.csv`, `municipio_q8.csv` | not offered for download (used by the site's readout) | município income (INE series), age, crowding, coverage | |
 | `municipio_q9.csv` | `casas-para-viver_municipios_tendencia-das-classes_2014-2025.csv` / `casas-para-viver_municipalities_class-trend_2014-2025.csv` | Q9: class of newly issued certificates for existing homes, by município and year (the site's "The change" map) | `n_<year>`, `score_<year>` (A+ = 1 … F = 8), `poor_<year>` (E–F share), `slope`, `slope_se`, `slope_lo`, `slope_hi`, `trend_class`, `slope_eb` (2017 to last full year; before 2017 the calculation rules changed twice); for the map: `trend` (−1 improving, 0 no clear trend, +1 worsening: the 95% interval excludes zero), `n_trend` (certificates behind the trend), `slope_decade`, `slope_decade_lo`, `slope_decade_hi` (class steps per decade; negative = better) |
+| `municipio_classes.csv` | `casas-para-viver_municipios_classes-energeticas_2017-2026.csv` / `casas-para-viver_municipalities_energy-classes_2017-2026.csv` | Energy classes of the certificates issued for existing homes from January 2017 to the last month published, by município (the site's "Energy classes" page). Built by `scripts/class_mix.py` from the SCE monthly statistics, which give the class but not the parish | `certificates`, `cls_Ap`, `cls_A`, `cls_B`, `cls_Bm`, `cls_C`, `cls_D`, `cls_E`, `cls_F` (counts per class: Ap = A+, Bm = B-), `good` (A+ to B- share), `poor` (E–F share, the map), `mean_class` (A+ = 1 … F = 8); national figures in `facts_classes.json` |
 | `figures/sensitivity.csv` | | every method choice and its effect | `metric` says what `result` is: `share`, `count`, `spearman`, `r2`, `slope`, `ratio` or `pp`; `build_id` of the run that wrote the row |
 | `facts*.json` | | every number quoted in the site texts, with the build id | |
 | `figures/*.csv` | | slices behind individual figures; `figures/sensitivity.csv` logs each method choice and what it changes | |
