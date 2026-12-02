@@ -21,8 +21,8 @@ export function loadValues(code, version) {
 }
 
 export const staticMap = (code, version) => resolve(`/map/${code}.svg`) + '?v=' + version;
-// The downloadable files: the parish files, and the município file of the trend map (q9).
-export const DOWNLOADS = { ...FILES, q9: MUN_FILES.q9 };
+// The downloadable files: the parish files, and the município files of the trend map (q9) and the energy classes.
+export const DOWNLOADS = { ...FILES, q9: MUN_FILES.q9, classes: MUN_FILES.classes };
 export const csvUrl = (version, file = 'q1q2') => asset(`data/${DOWNLOADS[file]}`) + '?v=' + version;
 
 // Readable names for downloads (the files keep their contract names on the server).
@@ -31,6 +31,7 @@ const DOWNLOAD = {
   q3q5: { pt: 'freguesias_clima_2026-02', en: 'parishes_climate_2026-02' },
   q6q7: { pt: 'freguesias_pessoas_2021', en: 'parishes_people_2021' },
   q8: { pt: 'freguesias_certificados-por-casa_2026-02', en: 'parishes_certificates-per-home_2026-02' },
-  q9: { pt: 'municipios_tendencia-das-classes_2014-2025', en: 'municipalities_class-trend_2014-2025' }
+  q9: { pt: 'municipios_tendencia-das-classes_2014-2025', en: 'municipalities_class-trend_2014-2025' },
+  classes: { pt: 'municipios_classes-energeticas_2017-2026', en: 'municipalities_energy-classes_2017-2026' }
 };
 export const downloadName = (file, lang) => `casas-para-viver_${DOWNLOAD[file][lang]}.csv`;

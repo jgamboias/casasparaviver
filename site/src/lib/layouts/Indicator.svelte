@@ -6,6 +6,7 @@
   import MapSwitch from '#lib/figures/MapSwitch.svelte';
   import Figure from '#lib/viz/Figure.svelte';
   import Bars from '#lib/charts/Bars.svelte';
+  import ClassChart from '#lib/charts/ClassChart.svelte';
   import Rich from '#lib/ui/Rich.svelte';
   import PrevNext from '#lib/ui/PrevNext.svelte';
   let { data, lang, vars } = $props();
@@ -13,10 +14,18 @@
   const P = $derived(data.route.prefix);
   const options = $derived(data.route.options.map((c) => byCode[c]));
   // label of a definition row: shared, except the coverage row which names the element
-  const rowLabel = (r) => (r === 'coverage' ? t(lang, `${P}.def.coverage`) : t(lang, `def.${r}`));
+  // (the classes page is by município, so its 'few data' row has its own label)
+  const own = (r) => r === 'coverage' || (r === 'min' && P === 'classes');
+  const rowLabel = (r) => (own(r) ? t(lang, `${P}.def.${r}`) : t(lang, `def.${r}`));
   // the age chart (glass page): single glazing by construction period
   const period = (p) => (lang === 'en' ? p.replace('após', 'after') : p);
   const bars = $derived((data.chart ?? []).map((r) => ({ label: period(r.period), value: +r.glass_single, cov: +r.glass_coverage })));
+  // the energy-classes page: Portugal's certificates by class (facts_classes.json)
+  const CLASSES = [['A+', 'Ap'], ['A', 'A'], ['B', 'B'], ['B-', 'Bm'], ['C', 'C'], ['D', 'D'], ['E', 'E'], ['F', 'F']];
+  const classRows = $derived(P === 'classes'
+    ? CLASSES.map(([c, k]) => ({ c, n: data.facts.classes[`n_${k}`], v: data.facts.classes[`n_${k}`] / data.facts.classes.certificates }))
+    : null);
+  const source = $derived(t(lang, P === 'classes' ? 'fig.source.classes' : 'fig.source', vars));
   const cov = $derived(bars.length ? { min: pct(lang, Math.min(...bars.map((b) => b.cov))), max: pct(lang, Math.max(...bars.map((b) => b.cov))) } : null);
 </script>
 
@@ -31,7 +40,13 @@
   <p>{t(lang, `${P}.why`)}</p>
 </section>
 
-<MapSwitch {lang} version={data.version ?? ''} facts={data.facts} {vars} {options} source={t(lang, 'fig.source', vars)}
+{#if classRows}
+  <Figure {lang} title={t(lang, 'classes.chart.title')} subtitle={t(lang, 'classes.chart.sub', vars)} wide={false} {source}>
+    <ClassChart {lang} rows={classRows} caption={t(lang, 'classes.chart.title')} />
+  </Figure>
+{/if}
+
+<MapSwitch {lang} version={data.version ?? ''} facts={data.facts} {vars} {options} {source}
            notes={[t(lang, 'fig.note.azores')]} />
 
 {#if bars.length}

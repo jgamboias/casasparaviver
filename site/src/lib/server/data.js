@@ -57,15 +57,18 @@ export function mapValues(code) {
   const p = {};
   if (ind.level === 'mun') {
     // Each parish carries its município's value; `s` holds the município's slope and interval (class steps per decade).
-    const s = {};
+    // `slope`: the município's slope and interval (class steps per decade); `dist`: its counts per class.
+    const s = {}, dist = {};
     const num = (x) => (x === '' || x == null ? null : +(+x).toFixed(4));
     for (const r of parishes) {
-      const row = mun[ind.file].get(r.code.slice(0, 4));
-      const v = num(row?.[ind.code]);
+      const m = r.code.slice(0, 4);
+      const row = mun[ind.file].get(m);
+      const v = num(row?.[ind.col ?? ind.code]);
       p[r.code] = [v, num(row?.[ind.n]) ?? 0, v == null ? 0 : 1, null, null, 0, null];
-      if (v != null) s[r.code.slice(0, 4)] = ind.slope.map((c) => num(row[c]));
+      if (v != null && ind.slope) s[m] = ind.slope.map((c) => num(row[c]));
+      if (v != null && ind.dist) dist[m] = ind.dist.map((c) => +row[c]);
     }
-    return { p, mun: {}, pt: null, slope: s };
+    return { p, mun: {}, pt: factOf(facts, ind.fact), ...(ind.slope ? { slope: s } : {}), ...(ind.dist ? { dist } : {}) };
   }
   for (const r of parishes) {
     const show = r['show_' + code] && !r['na_' + code];

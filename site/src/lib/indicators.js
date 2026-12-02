@@ -10,7 +10,8 @@
 //   fact    national value in the merged facts ('q3q5.heat_risk' reads facts_q3q5.json)
 //   fmt     'pct' share · 'pp' change in percentage points · 'eur' euros · 'per100' certificates per 100 homes ·
 //           'class' a category from `categories` ({ v, key }: value, message key)
-//   level   'mun' when the value is the município's (each parish drawn with its município's value)
+//   level   'mun' when the value is the município's (each parish drawn with its município's value); `col` its column
+//   dist    município maps: count columns of a distribution shown in the readout (energy classes A+ to F)
 //   breaks  four fixed class breaks, never computed in the browser
 //   domain  [low, high] valid range (checked by the contract) and, unless `ends`/`bar` say otherwise, the legend ends
 //           and readout bar; null = open-ended
@@ -27,7 +28,8 @@ export const MUN_FILES = {
   q3q5: 'municipio_q3q5.csv',
   q6q7: 'municipio_q6q7.csv',
   q8: 'municipio_q8.csv',
-  q9: 'municipio_q9.csv'
+  q9: 'municipio_q9.csv',
+  classes: 'municipio_classes.csv'
 };
 
 const share = { fmt: 'pct', breaks: BREAKS, domain: [0, 1] };
@@ -85,6 +87,11 @@ export const indicators = [
   { code: 'trend', group: 'change', level: 'mun', file: 'q9', n: 'n_trend', thinLegend: 'ind.trend.thin_legend', ramp: 'diverging', fact: null,
     method: 'q9', fmt: 'class', breaks: [-0.5, -0.25, 0.25, 0.5], domain: [-1, 1], slope: ['slope_decade', 'slope_decade_lo', 'slope_decade_hi'],
     categories: [{ v: -1, key: 'ind.trend.cat.better' }, { v: 0, key: 'ind.trend.cat.flat' }, { v: 1, key: 'ind.trend.cat.worse' }] },
+  // As casas · Classes energéticas: the class of the certificates for existing homes since 2017, by município
+  // (the monthly statistics give the class but not the parish). `dist`: the count columns per class, A+ to F.
+  { code: 'classes_poor', group: 'classes', level: 'mun', file: 'classes', col: 'poor', n: 'certificates', show: null, ramp: 'deficit',
+    fact: 'classes.poor', fmt: 'pct', breaks: BREAKS, domain: [0, 1], method: null,
+    dist: ['cls_Ap', 'cls_A', 'cls_B', 'cls_Bm', 'cls_C', 'cls_D', 'cls_E', 'cls_F'] },
   // O que os dados veem (Q8)
   { code: 'coverage', group: 'data', file: 'q8', n: 'dwellings', show: 'show_coverage', thinLegend: 'ind.coverage.thin_legend', ramp: 'coverage',
     fact: 'q8q9.coverage', interior: true, method: 'q8', fmt: 'per100', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, null] }

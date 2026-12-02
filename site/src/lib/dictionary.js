@@ -147,5 +147,19 @@ export const DICTIONARY = [
       ['slope_decade, slope_decade_lo, slope_decade_hi', 'a variação e a sua margem, por década', 'the change and its range, per decade', { pt: 'classes por década', en: 'classes per decade' }],
       ['poor_slope', 'variação anual da parte de certificados nas classes E e F', 'yearly change in the share of certificates in classes E and F', pp]
     ]
+  },
+  {
+    file: 'municipio_classes.csv', key: 'classes',
+    pt: 'Classes energéticas por município (As casas · Classes energéticas)',
+    en: 'Energy ratings by municipality (The homes · Energy ratings)',
+    rows: [
+      ['mun_code', 'código do município (4 caracteres)', 'municipality code (4 characters)', text],
+      ['name', 'nome do município', 'municipality name', text],
+      ['certificates', 'certificados de casas existentes emitidos de janeiro de 2017 ao último mês publicado', 'certificates for existing homes issued from January 2017 to the last month published', count],
+      ['cls_Ap, cls_A, cls_B, cls_Bm, cls_C, cls_D, cls_E, cls_F', 'certificados em cada classe (Ap = A+, Bm = B-)', 'certificates in each class (Ap = A+, Bm = B-)', count],
+      ['good', 'parte dos certificados nas classes A+ a B-', 'share of certificates in classes A+ to B-', share],
+      ['poor', 'parte dos certificados nas classes E e F (o mapa)', 'share of certificates in classes E and F (the map)', share],
+      ['mean_class', 'classe média (A+ = 1 … F = 8; mais baixo é melhor)', 'average class (A+ = 1 … F = 8; lower is better)', { pt: 'classe (1–8)', en: 'class (1–8)' }]
+    ]
   }
 ];

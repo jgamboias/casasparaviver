@@ -53,7 +53,8 @@
   </div>
   {#if data.classes}
     <div class="chart">
-      <ClassChart {lang} rows={data.classes} caption="{t(lang, 'home.classes', vars)}. {t(lang, 'home.classes.source')}" />
+      <ClassChart {lang} rows={data.classes} caption={t(lang, 'home.classes', vars)}
+                  note="{t(lang, 'home.classes', vars)}. {t(lang, 'home.classes.source')}" />
     </div>
   {/if}
 </section>

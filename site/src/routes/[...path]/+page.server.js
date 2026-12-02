@@ -26,7 +26,7 @@ export function load({ params }) {
   };
   if (page.chapter === 'data')
     out.sizes = Object.fromEntries(
-      Object.entries({ ...FILES, q9: MUN_FILES.q9 }).map(([k, f]) => [k, fs.statSync(path.resolve('static/data', f)).size])
+      Object.entries({ ...FILES, q9: MUN_FILES.q9, classes: MUN_FILES.classes }).map(([k, f]) => [k, fs.statSync(path.resolve('static/data', f)).size])
     );
   if (page.kind === 'method') out.html = markdown(fs.readFileSync(path.resolve(METHOD[lang]), 'utf8'));
   // Small charts read their published figure tables at build time.

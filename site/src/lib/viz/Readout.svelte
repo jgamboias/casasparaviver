@@ -5,6 +5,8 @@
   import { t, int, value, num } from '#lib/i18n/index.js';
   import { DISTRICTS } from '#lib/indicators.js';
   import { loadGeo, loadValues } from './mapdata.js';
+  import ClassChart from '#lib/charts/ClassChart.svelte';
+  const CLASSES = ['A+', 'A', 'B', 'B-', 'C', 'D', 'E', 'F'];
   let { lang, indicator, version, link } = $props();
   let geo = $state(null), vals = $state(null);
   $effect(() => {
@@ -19,7 +21,7 @@
     if (!code || !geo || !vals || !vals.p[code]) return null;
     const p = geo.parishes.find((x) => x.code === code);
     const [v, n, show, ciLo, ciHi, na, raw] = vals.p[code];
-    return { ...p, v, n, show, ciLo, ciHi, na, raw, munShare: vals.mun?.[code.slice(0, 4)], pt: vals.pt, slope: vals.slope?.[code.slice(0, 4)] };
+    return { ...p, v, n, show, ciLo, ciHi, na, raw, munShare: vals.mun?.[code.slice(0, 4)], pt: vals.pt, slope: vals.slope?.[code.slice(0, 4)], dist: vals.dist?.[code.slice(0, 4)] };
   });
   const fmt = (x) => value(lang, indicator, x);
   const nTxt = (n) => int(lang, n);
@@ -58,7 +60,16 @@
     {#if info.show && munLevel}
       <div class="value" aria-live="polite">{fmt(info.v)}</div>
       {#if info.slope}<div class="n">{t(lang, 'map.trend.slope', { v: signed(info.slope[0]), lo: signed(info.slope[1]), hi: signed(info.slope[2]) })}</div>{/if}
+      {#if info.pt != null}<div class="n">{t(lang, 'map.pt', { pt: fmt(info.pt) })}</div>{/if}
       <div class="n">{t(lang, `ind.${indicator.code}.n`, { n: nTxt(info.n) })}</div>
+      {#if info.dist}
+        {@const total = info.dist.reduce((a, b) => a + b, 0)}
+        <div class="dist">
+          <div class="label">{t(lang, `ind.${indicator.code}.dist`)}</div>
+          <ClassChart {lang} compact rows={CLASSES.map((c, i) => ({ c, v: info.dist[i] / total, n: info.dist[i] }))}
+                      caption={t(lang, `ind.${indicator.code}.dist`)} />
+        </div>
+      {/if}
     {:else if info.show}
       <div aria-live="polite">
         {#if info.raw != null}<div class="label est">{t(lang, 'map.estimated')}</div>{/if}
@@ -168,6 +179,8 @@
   .k { display: inline-block; width: 0; height: 12px; border-left: 2px solid var(--ink-2); }
   .k.needle { border-left: 3px solid var(--ink); }
   .k.pt { border-left: 2px solid var(--ink-2); height: 8px; }
+  .dist { margin-top: var(--space-4); border-top: 1px solid var(--grid); padding-top: var(--space-3); }
+  .dist .label { margin-bottom: var(--space-2); color: var(--ink); }
   .cmp { font-variant-numeric: tabular-nums; color: var(--ink); border-top: 1px solid var(--grid); padding-top: var(--space-2); }
   .n { margin-top: var(--space-1); }
   .note { margin-top: var(--space-2); }

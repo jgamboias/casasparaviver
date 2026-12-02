@@ -1,7 +1,7 @@
 // Rules the site relies on. Used by the build (server/data.js) and by tools/check-data.mjs.
 import { indicators, FILES, MUN_FILES, factOf } from '../indicators.js';
 
-export const FACT_FILES = { q3q5: 'facts_q3q5.json', q6q7: 'facts_q6q7.json', q8q9: 'facts_q8q9.json' };
+export const FACT_FILES = { q3q5: 'facts_q3q5.json', q6q7: 'facts_q6q7.json', q8q9: 'facts_q8q9.json', classes: 'facts_classes.json' };
 
 export function validate({ facts, manifest, topo, files, munFiles }) {
   const errors = [];
@@ -40,7 +40,8 @@ export function validate({ facts, manifest, topo, files, munFiles }) {
   for (const i of indicators) {
     if (i.level === 'mun') {
       const mcols = munFiles?.[i.file]?.columns ?? [];
-      for (const c of [i.code, i.n, ...(i.slope ?? [])]) need(mcols.includes(c), `${MUN_FILES[i.file]}: missing column "${c}"`);
+      for (const c of [i.col ?? i.code, i.n, ...(i.slope ?? []), ...(i.dist ?? [])]) need(mcols.includes(c), `${MUN_FILES[i.file]}: missing column "${c}"`);
+      need(i.fact == null || typeof factOf(facts, i.fact) === 'number', `facts: missing "${i.fact}"`);
       continue;
     }
     const rows = files[i.file];

@@ -12,6 +12,7 @@ export const pages = [
   { id: 'paredes', kind: 'indicator', prefix: 'walls', options: ['wall_uninsulated_low', 'wall_uninsulated_high'], pt: 'indicadores/paredes', en: 'indicators/walls' },
   { id: 'vidro-simples', kind: 'indicator', prefix: 'glass', options: ['glass_single'], pt: 'indicadores/vidro-simples', en: 'indicators/single-glazing' },
   { id: 'coberturas', kind: 'indicator', prefix: 'roof', options: ['roof_uninsulated'], pt: 'indicadores/coberturas', en: 'indicators/roofs' },
+  { id: 'classes', kind: 'indicator', prefix: 'classes', options: ['classes_poor'], pt: 'indicadores/classes-energeticas', en: 'indicators/energy-classes' },
   { id: 'o-clima', kind: 'chapter', chapter: 'climate', num: 2, pt: 'o-clima', en: 'the-climate' },
   { id: 'as-pessoas', kind: 'chapter', chapter: 'people', num: 3, pt: 'as-pessoas', en: 'the-people' },
   { id: 'a-mudanca', kind: 'chapter', chapter: 'change', num: 4, pt: 'a-mudanca', en: 'the-change' },
@@ -29,7 +30,7 @@ export const prefixOf = (page) =>
   page.chapter;
 
 /** Reading order for the previous/next links at the foot of each page. */
-export const ORDER = ['indicadores', 'paredes', 'vidro-simples', 'coberturas', 'o-clima', 'as-pessoas', 'a-mudanca', 'dados', 'metodo'];
+export const ORDER = ['indicadores', 'paredes', 'vidro-simples', 'coberturas', 'classes', 'o-clima', 'as-pessoas', 'a-mudanca', 'dados', 'metodo'];
 export function neighbours(id) {
   const i = ORDER.indexOf(id);
   return i < 0 ? [null, null] : [ORDER[i - 1] ?? null, ORDER[i + 1] ?? null];
