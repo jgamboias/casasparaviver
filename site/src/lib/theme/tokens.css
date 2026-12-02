@@ -20,6 +20,8 @@
   --ramp-people-1: #f1e9f1; --ramp-people-2: #cab7cd; --ramp-people-3: #a288a9; --ramp-people-4: #765e87; --ramp-people-5: #4a3a5c;
   /* diverging (better ← 0 → worse, Q2 'compared with age' and Q9 trend) and neutral (data coverage, not a finding) */
   --ramp-diverging-1: #1f6b62; --ramp-diverging-2: #8fbdb4; --ramp-diverging-3: #e6e5df; --ramp-diverging-4: #bf9fcd; --ramp-diverging-5: #6f3f86;
+  /* coverage: red (fewest certificates per home) → green (most), in the label's colours */
+  --ramp-coverage-1: #d2232a; --ramp-coverage-2: #e76a23; --ramp-coverage-3: #f4d02e; --ramp-coverage-4: #7db843; --ramp-coverage-5: #2e9a47;
   --ramp-neutral-1: #ebebe4; --ramp-neutral-2: #c8c8bf; --ramp-neutral-3: #9a9a91; --ramp-neutral-4: #6a6a62; --ramp-neutral-5: #383834;
   --section-accent: var(--ink);
   --shadow: 0 2px 10px rgb(0 0 0 / 0.14);
@@ -68,6 +70,10 @@
 .ramp-neutral {
   --r1: var(--ramp-neutral-1); --r2: var(--ramp-neutral-2); --r3: var(--ramp-neutral-3); --r4: var(--ramp-neutral-4); --r5: var(--ramp-neutral-5);
   --t1: #111111; --t2: #111111; --t3: #111111; --t4: #ffffff; --t5: #ffffff;
+}
+.ramp-coverage {
+  --r1: var(--ramp-coverage-1); --r2: var(--ramp-coverage-2); --r3: var(--ramp-coverage-3); --r4: var(--ramp-coverage-4); --r5: var(--ramp-coverage-5);
+  --t1: #ffffff; --t2: #111111; --t3: #111111; --t4: #111111; --t5: #111111;
 }
 .ramp-people {
   --r1: var(--ramp-people-1); --r2: var(--ramp-people-2); --r3: var(--ramp-people-3); --r4: var(--ramp-people-4); --r5: var(--ramp-people-5);

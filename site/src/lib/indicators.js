@@ -86,7 +86,7 @@ export const indicators = [
     method: 'q9', fmt: 'class', breaks: [-0.5, -0.25, 0.25, 0.5], domain: [-1, 1], slope: ['slope_decade', 'slope_decade_lo', 'slope_decade_hi'],
     categories: [{ v: -1, key: 'ind.trend.cat.better' }, { v: 0, key: 'ind.trend.cat.flat' }, { v: 1, key: 'ind.trend.cat.worse' }] },
   // O que os dados veem (Q8)
-  { code: 'coverage', group: 'data', file: 'q8', n: 'dwellings', show: 'show_coverage', thinLegend: 'ind.coverage.thin_legend', ramp: 'neutral',
+  { code: 'coverage', group: 'data', file: 'q8', n: 'dwellings', show: 'show_coverage', thinLegend: 'ind.coverage.thin_legend', ramp: 'coverage',
     fact: 'q8q9.coverage', interior: true, method: 'q8', fmt: 'per100', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, null] }
 ];
 

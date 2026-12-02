@@ -103,7 +103,8 @@
   .arrow[aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .arrows:has([aria-pressed='true']) .arrow:not([aria-pressed='true']) { opacity: 0.35; }
   .arrow:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; clip-path: none; }
-  .pt { font: 800 0.8125rem var(--sans); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pt { font: 800 0.8125rem/1.2 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .arrow { flex: none; }
   .help { margin: var(--space-2) 0 0; font-size: 0.75rem; font-weight: 400; display: none; }
   :global(.js) .help { display: block; }
   .key { display: inline-flex; align-items: center; gap: var(--space-2); }
