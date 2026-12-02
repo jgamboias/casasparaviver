@@ -34,7 +34,7 @@
 </div>
 
 <style>
-  .lines { width: 100%; font: 400 0.75rem var(--sans); color: var(--ink-2); }
+  .lines { width: 100%; font: 500 0.75rem var(--sans); color: var(--ink-2); }
   svg { display: block; overflow: visible; }
   .grid { stroke: var(--grid); }
   .yt { text-anchor: end; fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
@@ -44,12 +44,13 @@
   .ln.dash { stroke-dasharray: 4 4; stroke-width: 2; }
   .a { stroke: var(--r5); } .pt.a { fill: var(--r5); }
   .b { stroke: var(--r3); } .pt.b { fill: var(--r3); }
-  .good { stroke: var(--r1); } .pt.good { fill: var(--r1); }
-  .poor { stroke: var(--r5); } .pt.poor { fill: var(--r5); }
+  /* energy classes: the label's own colours */
+  .good { stroke: var(--class-a); } .pt.good { fill: var(--class-a); }
+  .poor { stroke: var(--class-f); } .pt.poor { fill: var(--class-f); }
   .pt { stroke: none; }
-  .key { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: flex; flex-wrap: wrap; gap: 4px var(--space-4); font-size: 0.8125rem; color: var(--ink); }
+  .key { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: flex; flex-wrap: wrap; gap: 4px var(--space-4); font-size: 0.8125rem; font-weight: 700; color: var(--ink); }
   .key li { display: inline-flex; align-items: center; gap: 6px; }
-  .sw { display: inline-block; width: 16px; height: 3px; }
+  .sw { display: inline-block; width: 18px; height: 4px; }
   .sw.a { background: var(--r5); } .sw.b { background: var(--r3); }
-  .sw.good { background: var(--r1); } .sw.poor { background: var(--r5); }
+  .sw.good { background: var(--class-a); } .sw.poor { background: var(--class-f); }
 </style>

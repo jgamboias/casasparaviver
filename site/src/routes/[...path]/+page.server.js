@@ -33,5 +33,10 @@ export function load({ params }) {
   if (page.id === 'vidro-simples') out.chart = figure('q2_period.csv');
   if (page.chapter === 'people') out.chart = figure('q6_income_deciles.csv');
   if (page.chapter === 'change') out.chart = figure('q9_national.csv');
+  // Home: the energy-class mix of the last full year's certificates (existing homes), as label arrows.
+  if (page.kind === 'home') {
+    const row = figure('q9_national.csv').find((r) => +r.year === facts.q8q9.q9_last_full_year);
+    out.classes = ['A+', 'A', 'B', 'B-', 'C', 'D', 'E', 'F'].map((c) => ({ c, v: +row[c] }));
+  }
   return out;
 }

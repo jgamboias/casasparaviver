@@ -48,31 +48,31 @@ const WALLS = { madeira: true };
 
 export const indicators = [
   // As casas (Q1)
-  { code: 'glass_single', group: 'homes', file: 'q1q2', n: 'n_glass', ...eb('glass_single'), ramp: 'winter', fact: 'glass_single', page: 'vidro-simples',
+  { code: 'glass_single', group: 'homes', file: 'q1q2', n: 'n_glass', ...eb('glass_single'), ramp: 'deficit', fact: 'glass_single', page: 'vidro-simples',
     resid: 'glass_single_resid', method: 'q1', certs: true, ...share },
-  { code: 'wall_uninsulated_low', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_low'), ramp: 'winter', fact: 'wall_uninsulated_low',
+  { code: 'wall_uninsulated_low', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_low'), ramp: 'deficit', fact: 'wall_uninsulated_low',
     page: 'paredes', resid: 'wall_uninsulated_low_resid', lede: 'map.note.walls', method: 'q1', certs: true, ...WALLS, ...share },
-  { code: 'wall_uninsulated_high', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_high'), ramp: 'winter', fact: 'wall_uninsulated_high',
+  { code: 'wall_uninsulated_high', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_high'), ramp: 'deficit', fact: 'wall_uninsulated_high',
     page: 'paredes', lede: 'map.note.walls', method: 'q1', certs: true, ...WALLS, ...share },
-  { code: 'roof_uninsulated', group: 'homes', file: 'q1q2', n: 'n_roof', ...eb('roof_uninsulated'), ramp: 'winter', fact: 'roof_uninsulated',
+  { code: 'roof_uninsulated', group: 'homes', file: 'q1q2', n: 'n_roof', ...eb('roof_uninsulated'), ramp: 'deficit', fact: 'roof_uninsulated',
     page: 'coberturas', resid: 'roof_uninsulated_resid', method: 'q1', certs: true, ...share },
-  { code: 'any_weak_low', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_low'), ramp: 'winter', fact: 'any_weak_low',
+  { code: 'any_weak_low', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_low'), ramp: 'deficit', fact: 'any_weak_low',
     lede: 'map.note.any_weak', method: 'q1', certs: true, ...WALLS, ...share },
-  { code: 'any_weak_high', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_high'), ramp: 'winter', fact: 'any_weak_high',
+  { code: 'any_weak_high', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_high'), ramp: 'deficit', fact: 'any_weak_high',
     lede: 'map.note.any_weak', method: 'q1', certs: true, ...WALLS, ...share },
   // Face à idade (Q2): views of the three element maps, reached through their "resid" switch
   resid('wall_uninsulated_low'),
   resid('glass_single'),
   resid('roof_uninsulated'),
   // O clima (Q3–Q5)
-  { code: 'i23_wall_high', group: 'climate', file: 'q3q5', n: 'n_i23', ...eb('i23_wall_high'), na: 'na_i23', ramp: 'winter',
+  { code: 'i23_wall_high', group: 'climate', file: 'q3q5', n: 'n_i23', ...eb('i23_wall_high'), na: 'na_i23', ramp: 'deficit',
     fact: 'q3q5.i23_wall_uninsulated_high', method: 'q3', certs: true, ...share },
   { code: 'heat_risk', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_risk'), adjusted: 'map.adjusted.heat', na: 'na_heat_risk',
-    ramp: 'summer', fact: 'q3q5.heat_risk', method: 'q4', certs: true,
+    ramp: 'deficit', fact: 'q3q5.heat_risk', method: 'q4', certs: true,
     // no parish reaches 60%: breaks of 10 points use all five colours
     fmt: 'pct', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, 1], ends: [0, null], bar: [0, 0.6] },
   { code: 'heat_v2_exposed', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_v2_exposed'), adjusted: 'map.adjusted.heat',
-    show: 'show_heat_risk_eb', na: 'na_heat_v2', ramp: 'summer', method: 'q5', certs: true,
+    show: 'show_heat_risk_eb', na: 'na_heat_v2', ramp: 'deficit', method: 'q5', certs: true,
     fact: 'q3q5.heat_v2_exposed_share', fmt: 'pct', breaks: [0.05, 0.1, 0.2, 0.3], domain: [0, null] },
   // As pessoas (Q6–Q7)
   { code: 'income_2021', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', reverse: true, fact: 'q6q7.income_pt_2021',

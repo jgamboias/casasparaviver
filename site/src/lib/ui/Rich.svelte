@@ -31,10 +31,10 @@
     color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em;
     cursor: help;
   }
-  .term[aria-expanded='true'] { background: var(--surface-tint); border-radius: 2px; }
+  .term[aria-expanded='true'] { background: var(--surface-tint); }
   .def {
     display: block; position: relative; margin: var(--space-2) 0; padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);
-    background: var(--surface-tint); border-left: 3px solid var(--section-accent, var(--ink)); border-radius: var(--radius);
+    background: var(--surface-tint); border-left: 4px solid var(--ink);
     font: 400 0.875rem/1.5 var(--sans); color: var(--ink); text-align: left;
   }
   .def a { white-space: nowrap; }

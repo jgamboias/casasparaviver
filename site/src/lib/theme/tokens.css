@@ -1,49 +1,76 @@
-/* The only place identity lives. Components use these names, never raw values. */
+/* The only place identity lives. Components use these names, never raw values.
+   Identity «Etiqueta»: the grammar of the energy-certificate label (stacked arrows, class letters, heavy black type). */
 :root {
-  --paper: #f5f5f0; --ink: #1c1c1a; --ink-2: #5f5f58; --grid: #e3e3dc; --axis: #c4c4bc;
-  --parish-border: #ffffff; --district-border: #8f8f88; --mun-border: #b4b4ad;
-  --nodata: #e2e2dc; --hatch: #b9b9b2;
-  --surface-tint: color-mix(in oklab, var(--paper) 96%, var(--ink));
-  --ramp-winter-1: #d8ebfb; --ramp-winter-2: #a2bfda; --ramp-winter-3: #7094ba; --ramp-winter-4: #406b9b; --ramp-winter-5: #10427b;
-  --ramp-summer-1: #ffe7cc; --ramp-summer-2: #eebc92; --ramp-summer-3: #db9061; --ramp-summer-4: #c66335; --ramp-summer-5: #af2f09;
-  /* people: single-hue plum ramp toward the bivariate's dark corner (#4a3a5c); even OKLab lightness steps (ΔE ≈ 14 light,
-     13 dark; colour-blind adjacent ΔE ≥ 12), like winter and summer */
-  --ramp-people-1: #f1e9f1; --ramp-people-2: #cab7cd; --ramp-people-3: #a288a9; --ramp-people-4: #765e87; --ramp-people-5: #4a3a5c;
-  /* diverging (better ← 0 → worse, Q2 'compared with age') and neutral (data coverage, not a finding) */
-  --ramp-diverging-1: #1f6b62; --ramp-diverging-2: #8fbdb4; --ramp-diverging-3: #e6e5df; --ramp-diverging-4: #bf9fcd; --ramp-diverging-5: #6f3f86; --ramp-neutral-1: #ebebe4; --ramp-neutral-2: #c8c8bf; --ramp-neutral-3: #9a9a91; --ramp-neutral-4: #6a6a62; --ramp-neutral-5: #383834;
-  --section-accent: var(--ink);
-  --shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+  --paper: #ffffff; --ink: #111111; --ink-2: #5c5c5c; --grid: #dcdad4; --axis: #b8b6b0;
+  --parish-border: #ffffff; --district-border: #111111; --mun-border: #8f8d88;
+  --nodata: #ededea; --hatch: #a9a7a2;
+  --surface-tint: #f3f1ec;           /* note paper */
+  --band: #111111; --band-ink: #ffffff; --band-ink-2: #c9c9c9; --band-rule: #444444; /* black bands: footer, atlas index */
 
-  --serif: 'Source Serif 4', Georgia, serif;
-  --sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Energy classes: used only for energy classes, always with the letter written. --on-class-* is the text on each. */
+  --class-ap: #0b7a3e; --class-a: #2e9a47; --class-b: #7db843; --class-bm: #c6d63a;
+  --class-c: #f4d02e; --class-d: #f2a229; --class-e: #e76a23; --class-f: #d2232a;
+  --on-class-ap: #ffffff; --on-class-a: #111111; --on-class-b: #111111; --on-class-bm: #111111;
+  --on-class-c: #111111; --on-class-d: #111111; --on-class-e: #111111; --on-class-f: #ffffff;
+
+  /* deficit: the weak end of the label (yellow → dark red), for every weak-element map; luminance always falls,
+     and the label's green never enters a map */
+  --ramp-deficit-1: #fff4cc; --ramp-deficit-2: #fbd46a; --ramp-deficit-3: #f29b37; --ramp-deficit-4: #db5a26; --ramp-deficit-5: #9f1d20;
+  /* people: single-hue plum ramp toward the bivariate's dark corner (#4a3a5c); even OKLab lightness steps */
+  --ramp-people-1: #f1e9f1; --ramp-people-2: #cab7cd; --ramp-people-3: #a288a9; --ramp-people-4: #765e87; --ramp-people-5: #4a3a5c;
+  /* diverging (better ← 0 → worse, Q2 'compared with age' and Q9 trend) and neutral (data coverage, not a finding) */
+  --ramp-diverging-1: #1f6b62; --ramp-diverging-2: #8fbdb4; --ramp-diverging-3: #e6e5df; --ramp-diverging-4: #bf9fcd; --ramp-diverging-5: #6f3f86;
+  --ramp-neutral-1: #ebebe4; --ramp-neutral-2: #c8c8bf; --ramp-neutral-3: #9a9a91; --ramp-neutral-4: #6a6a62; --ramp-neutral-5: #383834;
+  --section-accent: var(--ink);
+  --shadow: 0 2px 10px rgb(0 0 0 / 0.14);
+
+  --serif: 'Source Serif 4', Georgia, serif;                                        /* reading text */
+  --sans: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;   /* headlines, interface, numbers */
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
   --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
   --gutter: 16px;
-  --col: 680px; --wide: 1040px;
-  --radius: 6px;
+  --col: 720px; --wide: 1216px;
+  --radius: 0;
+  --rule: 3px solid var(--ink);
+  --arrow: 12px; /* the point of a label arrow */
   color-scheme: light;
 }
 @media (min-width: 640px) { :root { --gutter: 24px; } }
 @media (min-width: 960px) { :root { --gutter: 32px; } }
 
-/* Dark only when the reader picks it (ThemeToggle); light is the default whatever the system says. */
+/* Dark only when the reader picks it (ThemeToggle); light is the default whatever the system says.
+   The class colours and the deficit scale stay as on the label. */
 :root[data-theme='dark'] {
-  --paper: #171816; --ink: #ecece6; --ink-2: #a3a39b; --grid: #2c2d2a; --axis: #4a4b47;
-  --parish-border: #171816; --district-border: #6c6d67; --mun-border: #4f504b;
-  --nodata: #2a2b28; --hatch: #4d4e4a;
-  --ramp-winter-1: #163045; --ramp-winter-2: #2d5471; --ramp-winter-3: #457b9f; --ramp-winter-4: #5ea4cf; --ramp-winter-5: #7bcfff;
-  --ramp-summer-1: #53230a; --ramp-summer-2: #7f431b; --ramp-summer-3: #ac672c; --ramp-summer-4: #da8e3d; --ramp-summer-5: #ffbb69;
+  --paper: #121212; --ink: #f2f2ef; --ink-2: #a8a8a3; --grid: #34342f; --axis: #55554f;
+  --parish-border: #121212; --district-border: #f2f2ef; --mun-border: #6c6c66;
+  --nodata: #262624; --hatch: #5a5a55;
+  --surface-tint: #1e1e1c;
+  --band: #000000; --band-ink: #f2f2ef; --band-ink-2: #b5b5b0; --band-rule: #3a3a38;
   --ramp-people-1: #2b2230; --ramp-people-2: #4e4056; --ramp-people-3: #736180; --ramp-people-4: #9e83aa; --ramp-people-5: #c4abcf;
-    --ramp-diverging-1: #6fc2b4; --ramp-diverging-2: #2f6a61; --ramp-diverging-3: #3a3b37; --ramp-diverging-4: #6a4f7c; --ramp-diverging-5: #c39ad6; --ramp-neutral-1: #262724; --ramp-neutral-2: #3e3f3b; --ramp-neutral-3: #62635d; --ramp-neutral-4: #93948d; --ramp-neutral-5: #d0d1c9;
+  --ramp-diverging-1: #6fc2b4; --ramp-diverging-2: #2f6a61; --ramp-diverging-3: #3a3b37; --ramp-diverging-4: #6a4f7c; --ramp-diverging-5: #c39ad6;
+  --ramp-neutral-1: #262724; --ramp-neutral-2: #3e3f3b; --ramp-neutral-3: #62635d; --ramp-neutral-4: #93948d; --ramp-neutral-5: #d0d1c9;
   --shadow: 0 2px 12px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
-/* Map fills: a map sets class "ramp-<name>", each parish path a bin class. */
-.ramp-winter { --r1: var(--ramp-winter-1); --r2: var(--ramp-winter-2); --r3: var(--ramp-winter-3); --r4: var(--ramp-winter-4); --r5: var(--ramp-winter-5); }
-.ramp-summer { --r1: var(--ramp-summer-1); --r2: var(--ramp-summer-2); --r3: var(--ramp-summer-3); --r4: var(--ramp-summer-4); --r5: var(--ramp-summer-5); }
-.ramp-diverging { --r1: var(--ramp-diverging-1); --r2: var(--ramp-diverging-2); --r3: var(--ramp-diverging-3); --r4: var(--ramp-diverging-4); --r5: var(--ramp-diverging-5); }
-.ramp-neutral { --r1: var(--ramp-neutral-1); --r2: var(--ramp-neutral-2); --r3: var(--ramp-neutral-3); --r4: var(--ramp-neutral-4); --r5: var(--ramp-neutral-5); }
-.ramp-people { --r1: var(--ramp-people-1); --r2: var(--ramp-people-2); --r3: var(--ramp-people-3); --r4: var(--ramp-people-4); --r5: var(--ramp-people-5); }
+/* Map fills: a map sets class "ramp-<name>", each parish path a bin class. --t1…--t5: legible text on each colour. */
+.ramp-deficit {
+  --r1: var(--ramp-deficit-1); --r2: var(--ramp-deficit-2); --r3: var(--ramp-deficit-3); --r4: var(--ramp-deficit-4); --r5: var(--ramp-deficit-5);
+  --t1: #111111; --t2: #111111; --t3: #111111; --t4: #111111; --t5: #ffffff;
+}
+.ramp-diverging {
+  --r1: var(--ramp-diverging-1); --r2: var(--ramp-diverging-2); --r3: var(--ramp-diverging-3); --r4: var(--ramp-diverging-4); --r5: var(--ramp-diverging-5);
+  --t1: #ffffff; --t2: #111111; --t3: #111111; --t4: #111111; --t5: #ffffff;
+}
+.ramp-neutral {
+  --r1: var(--ramp-neutral-1); --r2: var(--ramp-neutral-2); --r3: var(--ramp-neutral-3); --r4: var(--ramp-neutral-4); --r5: var(--ramp-neutral-5);
+  --t1: #111111; --t2: #111111; --t3: #111111; --t4: #ffffff; --t5: #ffffff;
+}
+.ramp-people {
+  --r1: var(--ramp-people-1); --r2: var(--ramp-people-2); --r3: var(--ramp-people-3); --r4: var(--ramp-people-4); --r5: var(--ramp-people-5);
+  --t1: #111111; --t2: #111111; --t3: #111111; --t4: #ffffff; --t5: #ffffff;
+}
+:root[data-theme='dark'] .ramp-diverging { --t1: #111111; --t2: #ffffff; --t3: #ffffff; --t4: #ffffff; --t5: #111111; }
+:root[data-theme='dark'] .ramp-neutral, :root[data-theme='dark'] .ramp-people { --t1: #ffffff; --t2: #ffffff; --t3: #ffffff; --t4: #111111; --t5: #111111; }
 .b0 { fill: var(--r1); } .b1 { fill: var(--r2); } .b2 { fill: var(--r3); } .b3 { fill: var(--r4); } .b4 { fill: var(--r5); }

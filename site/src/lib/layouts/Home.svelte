@@ -3,86 +3,122 @@
   import { href, pages, prefixOf } from '#lib/routes.js';
   import { inGroup } from '#lib/indicators.js';
   import MapSwitch from '#lib/figures/MapSwitch.svelte';
+  import ClassChart from '#lib/charts/ClassChart.svelte';
+  import Pointer from '#lib/charts/Pointer.svelte';
   import Rich from '#lib/ui/Rich.svelte';
   const homes = inGroup('homes');
   const numbered = pages.filter((p) => p.num).sort((a, b) => a.num - b.num);
   const elements = pages.filter((p) => p.kind === 'indicator');
   let { data, lang, vars } = $props();
   const f = $derived(data.facts);
+  // the key numbers: shares get the label's pointer on the 0–100 strip
   const tiles = $derived([
-    [pct(lang, f.glass_single), t(lang, 'home.tile.glass', vars)],
-    [pct(lang, f.roof_uninsulated), t(lang, 'home.tile.roof', vars)],
-    [int(lang, f.certificates), t(lang, 'home.tile.certs', vars)]
+    { n: pct(lang, f.glass_single), share: f.glass_single, label: t(lang, 'home.tile.glass', vars) },
+    { n: pct(lang, f.roof_uninsulated), share: f.roof_uninsulated, label: t(lang, 'home.tile.roof', vars) },
+    { n: int(lang, f.certificates), share: null, label: t(lang, 'home.tile.certs', vars) }
   ]);
 </script>
 
-<section class="col page-head">
+<section class="wide page-head hero">
+  <p class="kicker">{t(lang, 'site.tagline')}</p>
   <h1 class="home-title">{t(lang, 'home.title')}</h1>
-  <p class="standfirst"><Rich {lang} text={tr(lang, 'home.standfirst', vars)} /></p>
+  <div class="intro">
+    <p class="standfirst"><Rich {lang} text={tr(lang, 'home.standfirst', vars)} /></p>
+    <aside class="context">
+      <span class="big">{vars.q6q7_eurostat_cold_pt}</span>
+      <div>
+        <p>{t(lang, 'home.context', vars)}</p>
+        <p class="src">{t(lang, 'home.context.source')}</p>
+      </div>
+    </aside>
+  </div>
 </section>
 
 <section class="wide">
   <ul class="tiles">
-    {#each tiles as [n, label] (label)}
-      <li><span class="n">{n}</span><span class="l">{label}</span></li>
+    {#each tiles as tile (tile.label)}
+      <li>
+        <span class="n">{tile.n}</span>
+        {#if tile.share != null}<Pointer value={tile.share} />{/if}
+        <span class="l">{tile.label}</span>
+      </li>
     {/each}
   </ul>
 </section>
 
-<section class="col whatis">
-  <h2>{t(lang, 'home.whatis.h')}</h2>
-  <p><Rich {lang} text={tr(lang, 'home.whatis', vars)} /></p>
-</section>
-
-<section class="col context">
-  <p>{t(lang, 'home.context', vars)}</p>
-  <p class="src">{t(lang, 'home.context.source')}</p>
+<section class="wide whatis">
+  <div class="text">
+    <h2 class="label-h">{t(lang, 'home.whatis.h')}</h2>
+    <p><Rich {lang} text={tr(lang, 'home.whatis', vars)} /></p>
+  </div>
+  {#if data.classes}
+    <div class="chart">
+      <ClassChart {lang} rows={data.classes} caption="{t(lang, 'home.classes', vars)}. {t(lang, 'home.classes.source')}" />
+    </div>
+  {/if}
 </section>
 
 <MapSwitch {lang} version={data.version ?? ''} facts={data.facts} {vars} options={homes} initial="any_weak_low"
            source={t(lang, 'fig.source', vars)} notes={[t(lang, 'fig.note.azores')]} />
 
-<section class="wide toc">
-  <h2>{t(lang, 'home.atlas')}</h2>
-  <ol>
-    {#each numbered as p (p.id)}
-      <li class="card">
-        <a class="chapter" href={href(p.id, lang)}><span class="num">{p.num}</span>{t(lang, `${prefixOf(p)}.kicker`)}</a>
-        <p class="q">{t(lang, `${prefixOf(p)}.card`)}</p>
-        {#if p.id === 'indicadores'}
-          <p class="sub">
-            {#each elements as e, i (e.id)}{#if i} · {/if}<a href={href(e.id, lang)}>{t(lang, `${prefixOf(e)}.kicker`).split(' · ').pop()}</a>{/each}
-          </p>
-        {/if}
-      </li>
-    {/each}
-  </ol>
+<section class="toc">
+  <div class="wide">
+    <h2 class="label-h">{t(lang, 'home.atlas')}</h2>
+    <ol>
+      {#each numbered as p (p.id)}
+        <li>
+          <a class="chapter" href={href(p.id, lang)}><span class="num">{p.num}</span><span class="name">{t(lang, `${prefixOf(p)}.kicker`)}</span></a>
+          <p class="q">{t(lang, `${prefixOf(p)}.card`)}</p>
+          {#if p.id === 'indicadores'}
+            <p class="sub">
+              {#each elements as e, i (e.id)}{#if i}{' · '}{/if}<a href={href(e.id, lang)}>{t(lang, `${prefixOf(e)}.kicker`).split(' · ').pop()}</a>{/each}
+            </p>
+          {/if}
+        </li>
+      {/each}
+    </ol>
+  </div>
 </section>
 
 <style>
-  .page-head h1 { border-top: 0; padding-top: 0; }
-  .home-title { font-size: 1.875rem; line-height: 1.1; }
-  @media (min-width: 640px) { .home-title { font-size: 2.5rem; } }
-  .tiles { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; gap: var(--space-4); }
-  @media (min-width: 640px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
-  .tiles li { border-top: 1px solid var(--grid); padding-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-1); }
-  .n { font: 600 2.5rem/1 var(--serif); font-variant-numeric: tabular-nums; }
-  .l { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.4; }
-  .whatis { margin-top: var(--space-6); background: var(--surface-tint); border-radius: var(--radius); padding: var(--space-4) var(--space-5); line-height: 1.55; }
-  .whatis h2 { margin: 0 0 var(--space-2); font-size: 1.125rem; border: 0; padding: 0; }
-  .whatis p { margin: 0; }
-  .context { margin-top: var(--space-6); line-height: 1.5; }
+  .hero { padding-top: var(--space-7); }
+  .home-title { font-size: 2.75rem; }
+  @media (min-width: 640px) { .home-title { font-size: 4rem; } }
+  @media (min-width: 960px) { .home-title { font-size: 5.375rem; } }
+  .intro { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
+  @media (min-width: 960px) { .intro { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-8); align-items: start; } }
+  .intro .standfirst { margin: 0; }
+  .context { border-top: var(--rule); padding-top: var(--space-4); display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); font: 400 1rem/1.5 var(--serif); }
   .context p { margin: 0; }
-  .context .src { margin-top: var(--space-1); font-size: 0.75rem; color: var(--ink-2); }
-  .toc { margin-top: var(--space-8); }
-  .toc h2 { margin-bottom: var(--space-4); }
-  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .big { font: 900 4.5rem/0.85 var(--sans); letter-spacing: -0.05em; }
+  @media (max-width: 480px) { .context { grid-template-columns: 1fr; } }
+  .src { margin-top: var(--space-2) !important; font: 400 0.75rem/1.45 var(--sans); color: var(--ink-2); }
+
+  .tiles { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; border: var(--rule); }
+  @media (min-width: 760px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+  .tiles li { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+  .tiles li + li { border-top: var(--rule); }
+  @media (min-width: 760px) { .tiles li + li { border-top: 0; border-left: var(--rule); } }
+  .n { font: 900 3.5rem/0.9 var(--sans); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+  .l { color: var(--ink-2); font: 400 0.9375rem/1.45 var(--sans); }
+
+  .whatis { display: grid; gap: var(--space-6); margin-top: var(--space-8); }
+  @media (min-width: 960px) { .whatis { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-8); } }
+  .whatis .text { border-top: var(--rule); padding-top: var(--space-4); }
+  .whatis .text p { margin: 0; font-size: 1.0625rem; line-height: 1.6; }
+  .chart { border-top: var(--rule); padding-top: var(--space-4); }
+
+  .toc { background: var(--band); color: var(--band-ink); margin-top: var(--space-9); padding-block: var(--space-7); }
+  .toc .label-h { margin-bottom: var(--space-5); }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; }
   @media (min-width: 640px) { ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .card { border: 1px solid var(--grid); border-radius: var(--radius); padding: var(--space-4); }
-  .chapter { font: 600 1.125rem var(--serif); text-decoration: none; display: inline-flex; gap: var(--space-3); }
-  .chapter:hover { text-decoration: underline; }
-  .chapter::after { content: ' →'; color: var(--ink-2); }
-  .num { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .q { margin: var(--space-2) 0 0; color: var(--ink-2); line-height: 1.45; }
-  .sub { margin: var(--space-2) 0 0; font-size: 0.9375rem; }
+  @media (min-width: 1100px) { ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  li { border-left: 1px solid var(--band-rule); padding: var(--space-4) var(--space-5) var(--space-5); }
+  .chapter { display: flex; flex-direction: column; gap: var(--space-3); text-decoration: none; color: var(--band-ink); }
+  .chapter .num { font: 900 4rem/1 var(--sans); letter-spacing: -0.04em; }
+  .chapter .name { font: 800 1.5rem/1.1 var(--sans); letter-spacing: -0.01em; }
+  .chapter:hover .name { text-decoration: underline; text-decoration-thickness: 2px; }
+  .q { margin: var(--space-2) 0 0; color: var(--band-ink-2); font: 400 1rem/1.45 var(--serif); }
+  .sub { margin: var(--space-3) 0 0; font: 800 0.8125rem/1.6 var(--sans); text-transform: uppercase; letter-spacing: 0.03em; overflow-wrap: anywhere; }
+  .sub a { color: var(--band-ink); }
 </style>

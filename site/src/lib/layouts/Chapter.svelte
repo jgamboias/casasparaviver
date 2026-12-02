@@ -15,7 +15,6 @@
   let { data, lang, vars } = $props();
   const c = $derived(data.route.chapter);
   const points = $derived(Array.from({ length: +t(lang, `${c}.points`) }, (_, i) => tr(lang, `${c}.point.${i + 1}`, vars)));
-  const ACCENT = { climate: 'var(--ramp-summer-4)', people: 'var(--ramp-people-4)', change: 'var(--ramp-diverging-1)', data: 'var(--ink)' };
   const RAMP = { people: 'people', change: 'diverging' };
   const INITIAL = { climate: 'heat_risk' };
   const azores = $derived(t(lang, c === 'people' ? 'fig.note.azores.people' : 'fig.note.azores'));
@@ -52,17 +51,17 @@
   });
 </script>
 
-<header class="col page-head" style="--section-accent: {ACCENT[c]}">
+<header class="col page-head">
   <p class="kicker">{t(lang, `${c}.kicker`)}</p>
   <h1>{t(lang, `${c}.title`)}</h1>
   <p class="standfirst"><Rich {lang} text={tr(lang, `${c}.standfirst`, vars)} /></p>
 </header>
 
 {#if c === 'climate'}
-  <aside class="col zones">
-    <h2>{t(lang, 'climate.zones.h')}</h2>
+  <aside class="col"><div class="zones">
+    <h2 class="label-h">{t(lang, 'climate.zones.h')}</h2>
     <p>{t(lang, 'climate.zones', vars)}</p>
-  </aside>
+  </div></aside>
 {/if}
 
 {#if chart && c === 'change'}
@@ -104,13 +103,17 @@
 <PrevNext {lang} id={data.route.id} />
 
 <style>
-  .zones { margin-top: var(--space-5); background: var(--surface-tint); border-radius: var(--radius); padding: var(--space-4) var(--space-5); font-size: 0.9375rem; line-height: 1.55; }
-  .zones h2 { margin: 0 0 var(--space-2); font-size: 1.0625rem; border: 0; padding: 0; }
+  .zones { background: var(--surface-tint); padding: var(--space-4) var(--space-5); font-size: 1rem; line-height: 1.55; }
+  .zones h2 { margin-top: 0; }
   .zones p { margin: 0; }
-  .points { margin: 0; padding-left: 1.1em; display: grid; gap: var(--space-3); line-height: 1.5; }
+  /* the findings: each a numbered row under a heavy rule */
+  .points { list-style: none; margin: 0; padding: 0; counter-reset: pt; border-bottom: 2px solid var(--ink); }
+  .points li { counter-increment: pt; position: relative; border-top: 2px solid var(--ink); padding: var(--space-3) 0 var(--space-3) 2.5rem; line-height: 1.5; }
+  .points li::before { content: counter(pt); position: absolute; left: 0; top: var(--space-3); font: 900 1.25rem/1.3 var(--sans); }
   h2 { margin-top: var(--space-7); }
   #downloads { scroll-margin-top: var(--space-6); }
-  .files { padding-left: 1.1em; display: grid; gap: var(--space-3); font-size: 0.9375rem; }
+  .files { padding-left: 1.1em; display: grid; gap: var(--space-3); font: 400 0.9375rem/1.45 var(--sans); }
+  .files a { font-weight: 800; }
   .files a { overflow-wrap: anywhere; }
   .meta { display: block; font-size: 0.8125rem; color: var(--ink-2); }
   .excel { font-size: 0.875rem; color: var(--ink-2); }

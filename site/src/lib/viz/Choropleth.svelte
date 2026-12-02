@@ -329,7 +329,7 @@
 
   .mun { fill: none; stroke: var(--mun-border); stroke-width: 0.5px; vector-effect: non-scaling-stroke; display: none; pointer-events: none; }
   .zk2 .mun, .zk3 .mun, .zk4 .mun { display: inline; }
-  .dist { fill: none; stroke: var(--district-border); stroke-width: 0.8px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .dist { fill: none; stroke: var(--district-border); stroke-width: 0.7px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .small .dist { stroke-width: 0.5px; }
   .frame { fill: none; stroke: var(--axis); stroke-width: 0.75px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .frame.dash { stroke: var(--ink-2); stroke-dasharray: 4 3; }
@@ -344,7 +344,7 @@
   svg[data-bin='4'] .parishes :global(path.b4) { opacity: 1; }
 
   .labels text {
-    font-family: var(--sans); font-weight: 500; fill: var(--ink); pointer-events: none;
+    font-family: var(--sans); font-weight: 700; fill: var(--ink); pointer-events: none;
     paint-order: stroke; stroke: var(--paper); stroke-linejoin: round;
   }
   .labels .box-label { fill: var(--ink-2); stroke: none; }
@@ -355,11 +355,11 @@
 
   .tooltip {
     position: absolute; z-index: 5; max-width: 240px; pointer-events: none;
-    background: var(--paper); border: 1px solid var(--ink-2); border-radius: 8px; padding: 12px;
+    background: var(--paper); border: 2px solid var(--ink); padding: 10px 12px;
     box-shadow: var(--shadow); font: 400 0.8125rem/1.35 var(--sans); color: var(--ink-2);
   }
-  .t-name { color: var(--ink); font-weight: 500; }
-  .t-value { color: var(--ink); font-weight: 700; font-size: 1.0625rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .t-name { color: var(--ink); font-weight: 800; }
+  .t-value { color: var(--ink); font-weight: 850; font-size: 1.25rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .t-cmp { margin-top: 4px; font-variant-numeric: tabular-nums; }
 
   .hint {

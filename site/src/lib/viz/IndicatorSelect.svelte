@@ -15,12 +15,12 @@
 </div>
 
 <style>
-  .pick { display: none; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); font: 500 0.875rem var(--sans); min-width: 0; max-width: 100%; }
+  .pick { display: none; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); font: 600 0.875rem var(--sans); min-width: 0; max-width: 100%; }
   :global(.js) .pick { display: flex; }
   label { color: var(--ink-2); }
   select {
-    font: 500 0.9375rem var(--sans); color: var(--ink); background: var(--paper);
-    border: 1px solid var(--ink-2); border-radius: var(--radius); padding: 0 32px 0 10px; min-height: 36px; cursor: pointer;
+    font: 700 0.9375rem var(--sans); color: var(--ink); background: var(--paper);
+    border: 2px solid var(--ink); border-radius: 0; padding: 0 32px 0 10px; min-height: 36px; cursor: pointer;
     min-width: 0; max-width: 100%; text-overflow: ellipsis;
   }
   /* narrow screens: label above, the list as wide as the screen allows (never wider) */

@@ -313,6 +313,8 @@
   "footer.datalink": "Data and dictionary",
   "home.whatis.h": "What is an energy certificate?",
   "home.whatis": "It is a document required when a home is built, substantially renovated, sold or rented out. An assessor visits the home, describes its walls, roof and windows, and gives it an [[classe|energy rating]] from A+ to F. Not every certificate describes everything: many flat certificates don't describe the roof, for example. So each percentage counts only the certificates that describe that element. Because certificates exist only for homes built, renovated, sold or rented out recently, newer homes are over-represented; across all homes, the picture is probably worse. [[freguesia|Parishes]] (freguesias) are Portugal's smallest local authorities; they group into municipalities and, on the mainland, into 18 districts.",
+  "home.classes": "Energy class of certificates for existing homes issued in {q8q9_q9_last_full_year} (% of the year's certificates)",
+  "home.classes.source": "Source: ADENE, the national energy agency: Energy Certification System (SCE).",
   "indicators.card": "Where are the poorly insulated walls, windows and roofs?",
   "climate.card": "Are homes ready for the cold and the heat where they stand?",
   "people.card": "Do the poorest and oldest people live in the parishes with the most fragile homes?",

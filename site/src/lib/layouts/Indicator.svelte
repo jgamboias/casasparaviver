@@ -20,13 +20,13 @@
   const cov = $derived(bars.length ? { min: pct(lang, Math.min(...bars.map((b) => b.cov))), max: pct(lang, Math.max(...bars.map((b) => b.cov))) } : null);
 </script>
 
-<header class="col page-head" style="--section-accent: var(--ramp-winter-4)">
+<header class="col page-head">
   <p class="kicker">{t(lang, `${P}.kicker`)}</p>
   <h1>{t(lang, `${P}.title`)}</h1>
   <p class="standfirst"><Rich {lang} text={tr(lang, `${P}.standfirst`, vars)} /></p>
 </header>
 
-<section class="col why">
+<section class="col why ruled">
   <h2>{t(lang, 'why.h')}</h2>
   <p>{t(lang, `${P}.why`)}</p>
 </section>
@@ -35,7 +35,7 @@
            notes={[t(lang, 'fig.note.azores')]} />
 
 {#if bars.length}
-  <Figure {lang} title={t(lang, 'glass.chart.title')} subtitle={t(lang, 'glass.chart.sub')} ramp="winter" wide={false}
+  <Figure {lang} title={t(lang, 'glass.chart.title')} subtitle={t(lang, 'glass.chart.sub')} ramp="deficit" wide={false}
           source={t(lang, 'fig.source.sce', vars)} notes={[t(lang, 'glass.chart.note', cov)]}>
     <Bars {lang} rows={bars} />
   </Figure>
@@ -43,7 +43,7 @@
 
 <section class="col">
   <div class="definition">
-    <p class="kicker">{t(lang, 'def.kicker')}</p>
+    <h2 class="kicker">{t(lang, 'def.kicker')}</h2>
     <dl>
       {#each rows as r (r)}
         <dt>{rowLabel(r)}</dt>
@@ -56,11 +56,11 @@
 <PrevNext {lang} id={data.route.id} />
 
 <style>
-  .why h2 { margin-top: var(--space-5); }
-  .definition { background: var(--surface-tint); padding: var(--space-5); border-radius: var(--radius); font-size: 0.9375rem; margin-top: var(--space-6); }
-  .definition .kicker { color: var(--ink-2); }
-  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); }
-  dt { font-weight: 600; }
-  dd { margin: 0; }
-  @media (max-width: 480px) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: var(--space-2); } }
+  .why h2 { margin-bottom: var(--space-3); }
+  .definition { margin-top: var(--space-7); max-width: 52rem; }
+  dl { margin: 0; display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; border-bottom: 2px solid var(--ink); }
+  dt, dd { border-top: 2px solid var(--ink); padding: var(--space-3) 0; }
+  dt { font: 800 0.8125rem/1.35 var(--sans); text-transform: uppercase; letter-spacing: 0.04em; padding-right: var(--space-5); }
+  dd { margin: 0; font-size: 1rem; line-height: 1.5; }
+  @media (max-width: 560px) { dl { grid-template-columns: 1fr; } dd { border-top: 0; padding-top: 0; } }
 </style>

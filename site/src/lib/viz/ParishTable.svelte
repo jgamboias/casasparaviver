@@ -92,16 +92,16 @@
 <style>
   .filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font: 500 0.875rem var(--sans); }
   .filter label { color: var(--ink-2); }
-  input { font: 400 0.9375rem var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--ink-2); border-radius: var(--radius); padding: 0 10px; min-height: 36px; width: 100%; max-width: 20rem; box-sizing: border-box; }
+  input { font: 400 0.9375rem var(--sans); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); padding: 0 10px; min-height: 36px; width: 100%; max-width: 20rem; box-sizing: border-box; }
   @media (pointer: coarse) { input { min-height: 44px; } }
-  .scroll { max-height: 420px; overflow: auto; margin-top: var(--space-3); border: 1px solid var(--grid); }
+  .scroll { max-height: 420px; overflow: auto; margin-top: var(--space-3); border: 2px solid var(--ink); }
   table { border-collapse: collapse; width: 100%; font: 400 0.8125rem/1.3 var(--sans); color: var(--ink); }
   th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--grid); }
-  thead th { position: sticky; top: 0; background: var(--paper); }
+  thead th { position: sticky; top: 0; background: var(--ink); color: var(--paper); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; }
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .muted { color: var(--ink-2); }
-  th button { all: unset; cursor: pointer; font-weight: 600; }
-  th button:focus-visible, .pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  th button { all: unset; cursor: pointer; font-weight: 800; }
+  th button:focus-visible, .pick:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
   th[aria-sort='descending'] button::after { content: ' ↓'; }
   th[aria-sort='ascending'] button::after { content: ' ↑'; }
   .pick { all: unset; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }

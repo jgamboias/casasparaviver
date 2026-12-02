@@ -18,12 +18,13 @@
 </div>
 
 <style>
-  .places { display: none; flex-wrap: wrap; gap: 6px; }
+  .places { display: none; flex-wrap: wrap; width: max-content; max-width: 100%; border: 2px solid var(--ink); }
   :global(.js) .places { display: flex; }
   button {
-    font: 500 0.8125rem var(--sans); padding: 0 12px; min-height: 32px; border-radius: 999px; cursor: pointer;
-    background: transparent; border: 1px solid var(--ink-2); color: var(--ink);
+    font: 700 0.8125rem var(--sans); padding: 0 14px; min-height: 32px; cursor: pointer;
+    background: var(--paper); border: 0; color: var(--ink);
   }
+  button + button { border-left: 2px solid var(--ink); }
   @media (pointer: coarse) { button { min-height: 44px; } }
-  .on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .on { background: var(--ink); color: var(--paper); }
 </style>

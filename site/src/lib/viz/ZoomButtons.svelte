@@ -21,8 +21,8 @@
   :global(.js) .zoom { display: flex; }
   button {
     width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
-    background: color-mix(in oklab, var(--paper) 90%, transparent); border: 1px solid var(--axis); border-radius: var(--radius);
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
   }
   @media (pointer: fine) { button { width: 32px; height: 32px; } }
-  path { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  path { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 </style>

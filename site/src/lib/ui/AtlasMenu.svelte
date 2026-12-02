@@ -40,8 +40,9 @@
   ol, ul { list-style: none; margin: 0; padding: 0; }
   ol ol { padding-left: 28px; }
   .extra { border-top: 1px solid var(--grid); margin-top: var(--space-2); padding-top: var(--space-1); }
-  a { display: flex; align-items: center; gap: var(--space-2); padding: 10px 0; text-decoration: none; }
+  ol, ul { font: 500 0.9375rem/1.3 var(--sans); }
+  a { display: flex; align-items: center; gap: var(--space-2); padding: 8px 0; text-decoration: none; }
   a:hover { text-decoration: underline; }
-  a[aria-current] { font-weight: 600; box-shadow: inset 3px 0 0 var(--section-accent); padding-left: var(--space-2); }
-  .num { font-variant-numeric: tabular-nums; color: var(--ink-2); width: 20px; }
+  a[aria-current] { font-weight: 800; box-shadow: inset 4px 0 0 var(--ink); padding-left: var(--space-3); }
+  .num { font-variant-numeric: tabular-nums; font-weight: 800; width: 20px; }
 </style>

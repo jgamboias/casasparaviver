@@ -21,5 +21,5 @@
 </section>
 
 <style>
-  .en { margin-top: var(--space-7); border-top: 1px solid var(--grid); padding-top: var(--space-5); }
+  .en { margin-top: var(--space-7); border-top: var(--rule); padding-top: var(--space-5); }
 </style>

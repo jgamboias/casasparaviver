@@ -24,8 +24,8 @@
 <PrevNext {lang} id={data.route.id} />
 
 <style>
-  dl { margin: 0; }
-  dt { font: 600 1.0625rem var(--serif); margin-top: var(--space-5); scroll-margin-top: var(--space-6); }
-  dt:target { box-shadow: inset 3px 0 0 var(--ink); padding-left: var(--space-2); }
-  dd { margin: var(--space-1) 0 0; line-height: 1.55; }
+  dl { margin: 0; border-bottom: 2px solid var(--ink); }
+  dt { font: 800 1.25rem/1.2 var(--sans); letter-spacing: -0.01em; border-top: 2px solid var(--ink); padding-top: var(--space-3); margin-top: var(--space-4); scroll-margin-top: var(--space-6); }
+  dt:target { box-shadow: inset 6px 0 0 var(--ink); padding-left: var(--space-3); }
+  dd { margin: var(--space-2) 0 var(--space-4); line-height: 1.55; }
 </style>

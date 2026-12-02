@@ -17,9 +17,10 @@
 </table>
 
 <style>
-  .bars { width: 100%; border-collapse: collapse; font: 400 0.8125rem/1.2 var(--sans); color: var(--ink); }
-  th { text-align: right; font-weight: 400; color: var(--ink-2); white-space: nowrap; padding: 3px var(--space-3) 3px 0; width: 1%; font-variant-numeric: tabular-nums; }
-  td { padding: 3px 0; display: flex; align-items: center; gap: 6px; }
-  .bar { display: inline-block; height: 14px; background: var(--r4); border-radius: 0 2px 2px 0; min-width: 1px; max-width: calc(100% - 3.5em); }
-  .v { font-variant-numeric: tabular-nums; }
+  .bars { width: 100%; border-collapse: collapse; font: 400 0.875rem/1.2 var(--sans); color: var(--ink); }
+  tr + tr { border-top: 1px solid var(--grid); }
+  th { text-align: left; font-weight: 800; color: var(--ink); white-space: nowrap; padding: 5px var(--space-4) 5px 0; width: 1%; font-variant-numeric: tabular-nums; }
+  td { padding: 5px 0; display: flex; align-items: center; gap: 6px; }
+  .bar { display: inline-block; height: 20px; background: var(--r5); min-width: 1px; max-width: calc(100% - 3.5em); }
+  .v { font-weight: 800; font-variant-numeric: tabular-nums; }
 </style>

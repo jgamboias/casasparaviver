@@ -39,14 +39,15 @@
 </section>
 
 <style>
-  h2 { margin-top: var(--space-7); }
+  h2 { margin-top: var(--space-7); margin-bottom: var(--space-3); border-top: var(--rule); padding-top: var(--space-4); }
   .gloss { padding-left: 1.1em; display: grid; gap: var(--space-2); line-height: 1.5; }
   .file { margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
   .file span { color: var(--ink-2); font-size: 0.8125rem; }
   .swipe { display: none; margin: 0 0 var(--space-2); font-size: 0.8125rem; color: var(--ink-2); }
   @media (max-width: 639px) { .swipe { display: block; } }
   .scroll { overflow-x: auto; }
-  table { border-collapse: collapse; font-size: 0.875rem; width: 100%; min-width: 30rem; }
+  table { border-collapse: collapse; font: 400 0.875rem/1.4 var(--sans); width: 100%; min-width: 30rem; }
+  thead th { background: var(--ink); color: var(--paper); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; }
   th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
   td:first-child { white-space: nowrap; }
   .tech { margin-top: var(--space-7); }

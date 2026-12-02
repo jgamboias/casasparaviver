@@ -104,16 +104,17 @@
         {#if base.resid}
           <div class="views" role="group" aria-labelledby="{uid}-v">
             <span id="{uid}-v" class="vl">{t(lang, 'view.label')}</span>
-            {#each ['value', 'resid'] as v (v)}
-              <button type="button" class:on={view === v} aria-pressed={view === v} onclick={() => (view = v)}>{t(lang, `view.${v}`)}</button>
-            {/each}
+            <span class="seg">
+              {#each ['value', 'resid'] as v (v)}
+                <button type="button" class:on={view === v} aria-pressed={view === v} onclick={() => (view = v)}>{t(lang, `view.${v}`)}</button>
+              {/each}
+            </span>
           </div>
         {/if}
       </div>
       <PlaceButtons {lang} {link} />
     </div>
   {/snippet}
-  {#snippet legend()}<Legend {lang} {version} indicator={ind} {link} minN={ind.col?.endsWith('_eb') ? facts.min_n_eb : facts.min_n} />{/snippet}
   {#snippet howto()}<p><Rich {lang} text={tr(lang, `ind.${ind.code}.def`, vars)} /></p>{/snippet}
   {#snippet table()}{#key ind.code}<ParishTable {lang} indicator={ind} {version} onpick={pick} />{/key}{/snippet}
   <p class="tapnote">{t(lang, 'map.readout.touch')}</p>
@@ -124,6 +125,7 @@
       <div class="zoom"><ZoomButtons {lang} {link} /></div>
     </div>
     <aside class="side" class:sheet={link.state.selected}><Readout {lang} indicator={ind} {version} {link} /></aside>
+    <div class="legendcell"><Legend {lang} {version} indicator={ind} {link} minN={ind.col?.endsWith('_eb') ? facts.min_n_eb : facts.min_n} /></div>
   </div>
 </Figure>
 </div>
@@ -131,17 +133,25 @@
 <style>
   .ctl { display: flex; flex-direction: column; gap: var(--space-3); }
   .pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
-  .views { display: none; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 0.875rem var(--sans); }
+  .views { display: none; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); font: 600 0.875rem var(--sans); }
   :global(.js) .views { display: flex; }
   .vl { color: var(--ink-2); }
+  .seg { display: inline-flex; border: 2px solid var(--ink); }
   .views button {
-    font: 500 0.8125rem var(--sans); padding: 0 12px; min-height: 32px; border-radius: var(--radius); cursor: pointer;
-    background: transparent; border: 1px solid var(--ink-2); color: var(--ink);
+    font: 700 0.8125rem var(--sans); padding: 0 14px; min-height: 32px; cursor: pointer;
+    background: var(--paper); border: 0; color: var(--ink);
   }
+  .views button + button { border-left: 2px solid var(--ink); }
   @media (pointer: coarse) { .views button { min-height: 44px; } }
-  .views .on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .layout { display: grid; gap: var(--space-5); }
-  @container (min-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr) 280px; } }
+  .views .on { background: var(--ink); color: var(--paper); }
+  /* map on the left; readout and legend in the right column (phones: legend above the map, readout as a sheet) */
+  .layout { display: grid; gap: var(--space-5); grid-template-areas: 'side' 'legend' 'map'; }
+  @container (min-width: 760px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; grid-template-areas: 'map side' 'map legend'; column-gap: var(--space-6); }
+  }
+  .mapcell { grid-area: map; }
+  .side { grid-area: side; }
+  .legendcell { grid-area: legend; align-self: start; }
   .mapcell { position: relative; width: 100%; margin-inline: auto; }
   .zoom { position: absolute; top: 8px; right: 8px; }
   .side { display: none; }
@@ -155,8 +165,8 @@
     :global(.js) .side { display: none; }
     :global(.js) .side.sheet {
       display: block; position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; max-height: 50svh; overflow: auto;
-      background: var(--paper); border-top: 1px solid var(--ink-2); box-shadow: 0 -4px 16px rgb(0 0 0 / 0.18);
-      padding: var(--space-4) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom));
+      background: var(--paper); box-shadow: 0 -4px 16px rgb(0 0 0 / 0.18);
+      padding: 0 0 env(safe-area-inset-bottom);
     }
   }
 </style>

@@ -313,6 +313,8 @@
   "footer.datalink": "Dados e dicionário",
   "home.whatis.h": "O que é um certificado energético?",
   "home.whatis": "É um documento obrigatório quando uma casa é construída, muito renovada, vendida ou arrendada. Um técnico visita a casa, descreve as paredes, a cobertura (o telhado) e as janelas, e dá-lhe uma [[classe|classe energética]] de A+ a F. Nem todos os certificados descrevem tudo: muitos de apartamentos não descrevem a cobertura, por exemplo. Por isso cada percentagem conta só os certificados que descrevem esse elemento. Como só há certificados de casas construídas, renovadas, vendidas ou arrendadas há pouco tempo, as casas recentes estão mais representadas; no conjunto das casas, a situação é provavelmente pior.",
+  "home.classes": "Classe energética dos certificados de casas existentes emitidos em {q8q9_q9_last_full_year} (% dos certificados do ano)",
+  "home.classes.source": "Fonte: ADENE – Agência para a Energia, Sistema de Certificação Energética (SCE).",
   "indicators.card": "Onde estão as paredes, janelas e coberturas mal isoladas?",
   "climate.card": "As casas estão preparadas para o frio e para o calor do sítio onde estão?",
   "people.card": "As pessoas mais pobres e mais velhas vivem nas freguesias com casas mais frágeis?",

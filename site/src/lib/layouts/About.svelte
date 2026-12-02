@@ -44,10 +44,10 @@
 </section>
 
 <style>
-  h2 { margin-top: var(--space-6); }
-  .cite { margin: 0; padding: var(--space-3) var(--space-4); background: var(--surface-tint); border-radius: var(--radius); font-size: 0.9375rem; }
+  h2 { margin-top: var(--space-7); margin-bottom: var(--space-3); border-top: var(--rule); padding-top: var(--space-4); }
+  .cite { margin: 0; padding: var(--space-3) var(--space-4); background: var(--surface-tint); border-left: 4px solid var(--ink); font-size: 0.9375rem; }
   .cite p { margin: 0; }
-  .copy { display: none; margin-top: var(--space-2); font: 500 0.875rem var(--sans); padding: 0 12px; min-height: 36px; border: 1px solid var(--ink-2); border-radius: var(--radius); background: transparent; color: var(--ink); cursor: pointer; }
+  .copy { display: none; margin-top: var(--space-2); font: 800 0.8125rem var(--sans); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 14px; min-height: 36px; border: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
   :global(.js) .copy { display: inline-block; }
   .sources { padding-left: 1.1em; display: grid; gap: var(--space-2); }
 </style>
