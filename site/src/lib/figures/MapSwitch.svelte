@@ -76,7 +76,6 @@
   const footNotes = $derived([
     ...thinNote,
     ...(ind.adjusted ? [t(lang, ind.adjusted)] : []),
-    ...(ind.madeira ? [t(lang, 'map.note.madeira_frame')] : []),
     ...(ind.interior ? [t(lang, 'fig.note.interior')] : []),
     ...(ind.certs ? [t(lang, 'fig.note.certs')] : []),
     ...notes,

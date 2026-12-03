@@ -24,7 +24,7 @@ Cada alternativa tem um **estado**:
 - **mantida como verificação**: calculada e publicada ao lado do resultado principal;
 - **posta de parte**: considerada e não usada, com a razão.
 
-Todos os números são da versão `20261130T145725`. Os ficheiros de código estão listados, com ligações, no fim. Os termos usados no atlas estão explicados no glossário.
+Todos os números são da versão `20261202T230000`. Os ficheiros de código estão listados, com ligações, no fim. Os termos usados no atlas estão explicados no glossário.
 
 > **Palavras usadas aqui**
 > - **Certificado**: um certificado energético (Sistema de Certificação Energética, SCE, gerido pela ADENE) de uma casa ou de um edifício inteiro. «Casas» quer sempre dizer casas *certificadas*, e as contagens são de certificados.
@@ -68,15 +68,19 @@ Os limites são os de 2013, os da geografia dos Censos (BGRI 2021). As freguesia
 
 ### O que conta como elemento «fraco»
 
-Cada certificado recebe **uma classe por elemento**: a da sua parede, cobertura ou janela principal, ou seja, o tipo que ocupa a maior área. Os empates vão para a classe pior, para que um certificado nunca conte como melhor do que os seus dados mostram.
+Cada certificado recebe **uma classe por elemento**: a da sua parede, cobertura ou janela principal, ou seja, o tipo que ocupa a maior área (pela área de cada tipo de elemento no ficheiro, não pela perda de calor). Os empates vão para a classe pior, para que um certificado nunca conte como melhor do que os seus dados mostram.
+
+As paredes e coberturas leem-se **como o certificado as lê**: o isolamento que o perito não conseguiu documentar conta como nenhum, como no próprio cálculo do certificado (Manual SCE, Despacho 6476-H/2021, §7–8 e Tabelas 25–26: as paredes e coberturas por defeito são todas sem isolamento).
 
 | Elemento | Fraco quando | Nota |
 |---|---|---|
-| Paredes | sem isolamento | Um tipo de parede da lista dos certificados, «simples ou dupla rebocada, posterior a 1960», não diz se tem isolamento. É a parede principal de 55% dos certificados. Por isso as paredes aparecem sempre como um **intervalo**: a leitura mínima conta esse tipo como isolado, a máxima como sem isolamento. |
-| Janelas | vidro simples | 23% dos certificados não descrevem janelas, mais vezes nos edifícios antigos. |
-| Cobertura | sem isolamento | Só 31% dos certificados descrevem a cobertura, sobretudo moradias e últimos andares. |
+| Paredes | sem isolamento no certificado | Registada sem isolamento, ou do **tipo de parede por defeito**, «simples ou dupla rebocada, posterior a 1960». Esse tipo é uma linha da tabela de valores por defeito do manual (Tabela 25, U = 0,96–2,20 W/m²·°C, todas sem isolamento): o tipo para as paredes cuja constituição e isolamento o perito não consegue apurar. É a parede principal de 55% dos certificados. O atlas mostrava as paredes como um intervalo entre duas leituras (esse tipo contado como isolado, ou como sem isolamento); agora usa a leitura do próprio certificado, e dá à parte uma estimativa de quantas destas paredes não têm mesmo isolamento (pergunta P1). |
+| Janelas | vidro simples | 23% dos certificados não descrevem janelas. Concentram-se nos certificados emitidos em 2016–17 (43% descrevem janelas, contra 84% depois; a data de emissão aproxima-se pelo número do certificado) e nas casas construídas antes de 1961. Todas as casas têm janelas, por isso são falhas do ficheiro. |
+| Cobertura | sem isolamento no certificado | Só 31% dos certificados descrevem a cobertura. Num apartamento a meio do prédio a cobertura não faz parte da casa, mas também só cerca de metade dos certificados de moradias descreve a cobertura, em todas as datas de emissão; o ficheiro não mostra porquê. Uma cobertura em falta é uma falha do ficheiro, não uma casa sem telhado. |
 
 Cada percentagem conta só os certificados que descrevem esse elemento. Por exemplo, o vidro simples é uma percentagem dos certificados com janelas, não de todos os certificados.
+
+Os pavimentos, a ventilação e a estanquidade ao ar, e as pontes térmicas também aumentam as necessidades de aquecimento, nas casas antigas tanto como qualquer um destes elementos. O atlas não os mapeia; os pavimentos estão no ficheiro dos certificados e poderiam juntar-se da mesma forma que as coberturas.
 
 ### Freguesias pequenas: estimativas ajustadas e margens de incerteza
 
@@ -117,11 +121,11 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 
 ## P1. Onde estão as casas mal isoladas?
 
-**Em resumo.** Para cada freguesia, contámos quantos certificados descrevem paredes sem isolamento, vidro simples ou cobertura sem isolamento, entre os que descrevem esse elemento. Nas freguesias com poucos certificados, o valor é puxado para o do município, para evitar extremos por acaso. As paredes têm dois valores porque um tipo de parede muito comum não diz se tem isolamento.
+**Em resumo.** Para cada freguesia, contámos quantos certificados descrevem paredes sem isolamento, vidro simples ou cobertura sem isolamento, entre os que descrevem esse elemento. Nas freguesias com poucos certificados, o valor é puxado para o do município, para evitar extremos por acaso. As paredes contam como sem isolamento quando o certificado não lhes atribui isolamento, como no seu próprio cálculo; uma estimativa à parte diz quantas não têm mesmo isolamento.
 
 **O que se mede.** Por freguesia, quatro percentagens de certificados:
 
-- paredes sem isolamento (leitura mínima e máxima);
+- paredes sem isolamento no certificado;
 - vidro simples;
 - cobertura sem isolamento;
 - pelo menos um elemento fraco.
@@ -133,11 +137,17 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 3. No país:
    - vidro simples 44%;
    - coberturas sem isolamento 62%;
-   - paredes sem isolamento de 21% (leitura mínima) a 75% (leitura máxima);
-   - pelo menos um elemento fraco 55–77%.
+   - paredes sem isolamento no certificado 75%: 21% registadas sem isolamento e 55% do tipo por defeito;
+   - pelo menos um elemento fraco 77% (55% contando só as paredes registadas sem isolamento).
 4. **Uma classe por certificado: o tipo de elemento com maior área.** Para o vidro simples calcularam-se outras duas leituras: pela área (44,4%, igual) e «alguma janela de vidro simples» (46,8%). Não foram calculadas para paredes nem coberturas.
-5. **As janelas em falta não são preenchidas.** Preenchê-las a partir de certificados da mesma freguesia e período muda o vidro simples em menos de 0,1 pontos.
-6. **A Madeira é um caso à parte nas paredes.** Os seus peritos quase não usam o tipo de parede ambíguo, o que faz a sua leitura mínima parecer pior. O texto do atlas di-lo.
+5. **As janelas em falta não são preenchidas.** Preenchê-las a partir de certificados da mesma freguesia, período e faixa de data de emissão muda o vidro simples em 0,3 pontos (44,7% contra 44,4%).
+6. **Quantas paredes do tipo por defeito não têm mesmo isolamento?** O ficheiro não o diz parede a parede, mas os outros elementos das mesmas casas dizem. Em todos os períodos anteriores a 1991, as casas com parede do tipo por defeito têm vidro simples e cobertura sem isolamento tantas vezes como as casas com parede registada sem isolamento, e muito mais do que as casas com paredes isoladas (1981–90: 75% de vidro simples e 93% de coberturas sem isolamento, contra 76% e 92% com paredes registadas sem isolamento, e 34% e 36% com paredes isoladas; ver `figures/q1_wall_default_evidence.csv`). Antes de 1991 não havia regras térmicas. Assim:
+   - contando as paredes do tipo por defeito como sem isolamento só antes de 1991, 49% das paredes não têm mesmo isolamento;
+   - contando-as como sem isolamento até 2005 (as casas de 1991–2005 parecem-se com as sem isolamento nas janelas, mas não nas coberturas), 72%;
+   - ou seja, entre cerca de metade e três quartos das paredes não têm mesmo isolamento. Os 75% do certificado ficam perto do topo desse intervalo.
+   Isto assume que os certificados emitidos antes de julho de 2021, com manuais anteriores, usavam o tipo por defeito da mesma maneira; esses manuais não estão disponíveis.
+7. **Madeira.** Os seus peritos quase não usam o tipo de parede por defeito (7% das suas paredes, contra 55% no país); em 1961–2005 registam 88% das paredes explicitamente sem isolamento. Com a leitura do certificado, as suas paredes (80% sem isolamento) comparam-se com as do continente, e o atlas deixou de as assinalar.
+8. **Tipos de parede que contradizem o período.** 29 512 certificados (1,7%) têm a parede principal descrita como «anterior a 1960» numa casa construída depois, ou «posterior a 1960» numa casa construída antes; em 1946–1960 o tipo «posterior a 1960» é 13%. Ambos os tipos são sem isolamento, por isso a classe da parede não muda.
 
 ::: details Alternativas consideradas
 
@@ -151,8 +161,9 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 **Limites.**
 
 - São certificados, não casas.
-- A cobertura só está descrita em um terço dos certificados.
-- Os certificados sem janelas também têm paredes piores do que os outros da mesma idade (1961–2005: 16–34% sem isolamento contra 12–19%). Se as janelas também forem piores, o vidro simples está subestimado. Preenchê-las muda o valor em menos de 0,1 pontos, mas isso pressupõe que são como as descritas.
+- A cobertura só está descrita em um terço dos certificados, e só em cerca de metade dos de moradias.
+- Os certificados sem janelas também têm paredes piores do que os outros da mesma idade (1961–2005: 16–34% sem isolamento contra 12–19%). Se as janelas também forem piores, o vidro simples está subestimado. Preenchê-las muda o valor em 0,3 pontos, mas isso pressupõe que são como as descritas.
+- «Fraco» é sim ou não: uma parede sem isolamento pode perder duas ou três vezes mais calor do que outra parede sem isolamento, e o vidro simples cerca do dobro do vidro duplo; os tipos não dão os valores de U.
 - «Pelo menos um elemento fraco» só pode contar os elementos descritos, por isso é um mínimo onde faltam coberturas ou janelas.
 
 ---
@@ -177,15 +188,17 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 5. **Casas antigas melhoradas, casas recentes com elementos fracos.** Três percentagens à parte em cada caso.
    - Nos certificados anteriores a 1961: vidro duplo ou triplo 36%, paredes com isolamento declarado 9%, cobertura isolada 21%. Estas casas foram construídas sem isolamento, por isso são renovações.
    - Nos certificados posteriores a 1990: vidro simples 23%, paredes declaradamente sem isolamento 19%, cobertura sem isolamento 46%.
-   - O tipo de parede ambíguo fica de fora em ambos.
-6. **Os quatro grupos de idade dos edifícios aguentam-se?** Os grupos são: alvenaria antes de 1960, estrutura de betão 1961–80, parede dupla 1981–2005, e depois de 2005.
-   - Os quatro grupos explicam 60% das diferenças entre períodos no vidro e 90% nas coberturas.
-   - As paredes não os podem testar, porque os tipos de parede são definidos pela idade.
-   - Os certificados não confirmam o grupo «parede dupla» de 1981–2005: 60–80% das suas paredes estão descritas com o tipo ambíguo, e o vidro simples muda muito dentro dele (67% em 1991–95, 15% em 2001–05).
+   - O tipo de parede por defeito fica de fora em ambos.
+6. **Os grupos de idade aguentam-se?** Os grupos seguem as mudanças do regulamento térmico, não os métodos de construção: antes de 1961; 1961–1990 (sem regras térmicas); 1991–2005 (primeiro regulamento, RCCTE, Decreto-Lei n.º 40/90); 2006–2013 (RCCTE 2006); 2014 em diante (REH 2013 e as regras de 2021). O próprio regulamento trata de forma diferente os edifícios de antes de 1960, de 1960–1990 e de depois de 1990 (Portaria 349-B/2013, Tabela I.04). O período «após 2006» dos certificados é aberto (de 2006 até hoje) e fica de fora.
+   - Os cinco grupos explicam 79% das diferenças entre períodos no vidro e 97% nas coberturas.
+   - As paredes não os podem testar, porque os tipos de parede se dividem pela idade.
+   - Entre as paredes de tipo explícito, as isoladas passam de 20% em 1981–90 para 31% em 1991–95, 45% em 1996–2000 e 68% em 2001–05: o primeiro regulamento é uma quebra. O vidro simples também muda dentro de 1991–2005 (67% em 1991–95, 15% em 2001–05).
+   - Substituem os grupos anteriores (alvenaria antes de 1960, estrutura de betão 1961–80, parede dupla 1981–2005, depois de 2005), que explicavam 60% e 90%: «parede dupla» designava um método de construção que atravessa a quebra de 1990.
 7. **Reponderar pelo parque dos Censos.** Os certificados representam mais as casas recentes. Por isso a taxa de cada freguesia por período é reponderada pelo número de edifícios dos Censos em cada um dos seus cinco períodos, usando a taxa do município ou do distrito quando a freguesia tem poucos certificados num período.
-   - O vidro simples nos certificados que descrevem as janelas e o período de construção, de casas construídas antes dos Censos, é 47% (44% em todos os certificados que descrevem as janelas).
-   - Reponderado pela idade do parque dos Censos é 57%: 56,6% por edifícios, 56,3% por alojamentos.
-   - Da diferença face aos 44% do valor nacional, 2,6 pontos vêm de deixar de fora as casas posteriores aos Censos, 9,3 de que períodos são certificados, e 0,3 de contar edifícios em vez de alojamentos.
+   - Os certificados do período «após 2006» são repartidos pelos períodos dos Censos 2001–2010 e 2011–2021, e pela parte posterior aos Censos, na proporção dos certificados do seu município em 2006–2010, 2011–2013, 2014–2020 e «após 2021» (`pipeline/census.py`, `band_weights`). Antes iam todos para 2001–2010.
+   - O vidro simples nos certificados que descrevem as janelas e o período de construção, de casas construídas antes dos Censos, é 48% (44% em todos os certificados que descrevem as janelas).
+   - Reponderado pela idade do parque dos Censos é 57%: 56,9% por edifícios, 56,5% por alojamentos.
+   - Da diferença face aos 44% do valor nacional, 3,5 pontos vêm de deixar de fora as casas posteriores aos Censos, 9,0 de que períodos são certificados, e 0,4 de contar edifícios em vez de alojamentos.
 
 ::: details Alternativas consideradas
 
@@ -205,16 +218,19 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 
 ## P3. As casas das zonas mais frias estão mais isoladas?
 
-**Em resumo.** Comparámos as paredes nas zonas de inverno mais frio com as da zona amena, em casas da mesma idade. As paredes estão sem isolamento quase tantas vezes nas zonas frias como na zona amena: as casas certificadas das zonas frias não estão mais isoladas.
+**Em resumo.** Comparámos as paredes nas zonas de inverno mais frio com as da zona amena, em casas da mesma idade. As paredes estão sem isolamento quase tantas vezes nas zonas frias como na zona amena. Os certificados só dizem se há isolamento, não quanto, por isso não mostram se as casas das zonas frias têm mais.
 
 **O que se mede.** Paredes sem isolamento nos certificados da zona de inverno I3, a mais fria. Junta-se também I2 + I3, porque a I3 tem só 2,7% dos certificados (45 969).
 
 **Como, e porquê.**
 
-1. **O parque adaptou-se ao frio?** Comparam-se as percentagens por zona de inverno. As taxas de cada zona são reponderadas para a mesma mistura nacional de períodos de construção, para que o parque mais antigo do interior não comande a comparação. A Madeira fica de fora pela forma como os seus peritos descrevem as paredes.
-   - Resposta: no continente, as casas certificadas não estão mais isoladas nas zonas frias.
-   - As paredes não têm isolamento em 20–74% das casas em I2 + I3, contra 19–76% em I1.
-2. **Por freguesia.** O mapa mostra a percentagem de paredes sem isolamento nos certificados das zonas I2 ou I3 (leitura máxima: o tipo de parede ambíguo conta como sem isolamento), ajustada como os mapas da pergunta 1.
+1. **O parque adaptou-se ao frio?** Comparam-se as percentagens por zona de inverno. As taxas de cada zona são reponderadas para a mesma mistura nacional de períodos de construção, para que o parque mais antigo do interior não comande a comparação. A Madeira fica de fora porque os seus peritos usam o tipo de parede por defeito de outra forma.
+   - Paredes sem isolamento no certificado: 74% em I2 + I3, contra 76% em I1 (registadas explicitamente sem isolamento: 20% contra 19%).
+   - **O que a pergunta pode querer dizer.** As regras do regulamento por zona são *níveis* de isolamento para edifícios novos e renovados (valores de U, mais exigentes em I2 e I3), e antes de 1991 não havia nenhuma. Um tipo sim/não não vê isolamento mais espesso. O que pode mostrar é se as paredes estão *tantas vezes sem isolamento*, o que conta nas casas em que o isolamento, se existe, foi posto pelos donos. Por isso a comparação repete-se dentro dos grupos de idade do regulamento, cada um reponderado pela sua própria mistura de períodos:
+     - construídas antes de 1991: 93% em I2 + I3 contra 96% em I1;
+     - construídas em 1991–2005: 81% contra 84%.
+   - Resposta: no continente, as paredes estão sem isolamento quase tantas vezes nas zonas frias como na zona amena, em todos os grupos de idade.
+2. **Por freguesia.** O mapa mostra a percentagem de paredes sem isolamento no certificado nos certificados das zonas I2 ou I3, ajustada como os mapas da pergunta 1.
    - A I3 sozinha tem poucos certificados para um mapa: 298 freguesias têm 30 ou mais.
    - As freguesias sem certificados nas zonas frias são **«não se aplica»** e ficam em branco, o que é diferente de «poucos dados».
 
@@ -226,23 +242,25 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 
 ## P4. Onde estão as casas em risco de sobreaquecimento?
 
-**Em resumo.** Uma casa conta como em risco de sobreaquecimento quando junta cobertura sem isolamento, mais vidro virado ao sol do que metade das casas do mesmo tipo e uma zona de verão quente. Só se pode avaliar nos certificados que descrevem a cobertura e para onde estão viradas as janelas, sobretudo moradias e últimos andares. O resultado depende muito do que conta como «muito vidro».
+**Em resumo.** Uma casa conta como em risco de sobreaquecimento quando junta cobertura sem isolamento, janelas que recebem mais sol de verão do que as de metade das casas do mesmo tipo e uma zona de verão quente. Só se pode avaliar nos certificados que descrevem a cobertura e para onde estão viradas as janelas, sobretudo moradias e últimos andares. O resultado depende muito do que conta como «mais sol de verão».
 
 **O que se mede.** Um certificado está **em risco** quando se juntam as três coisas:
 
 - a cobertura principal não tem isolamento;
-- o vidro virado a sul, sudoeste e poente é igual ou superior à mediana do seu tipo de edifício (4,9 m² nas moradias, 3,6 m² nos apartamentos);
+- a **exposição solar de verão** das suas janelas é igual ou superior à mediana do seu tipo de edifício (5780 kWh de junho a setembro nas moradias, 4120 kWh nos apartamentos);
 - está numa zona de verão quente: V2 ou V3 (só V3, na versão estrita).
 
-O risco só se pode avaliar quando estão descritas a cobertura e janelas orientadas: 22% dos certificados, sobretudo moradias e últimos andares. Destes, 28% estão em risco no país, e 13% na V3.
+O risco só se pode avaliar quando estão descritas a cobertura e janelas orientadas: 22% dos certificados, sobretudo moradias e últimos andares. Destes, 28% estão em risco no país, e 12% na V3.
 
 **Como, e porquê.**
 
-1. **O «vidro acima do típico» depende do tipo de edifício.** As moradias têm mais vidro do que os apartamentos, por isso um limiar nacional único apanharia sobretudo moradias. As janelas sem orientação são tratadas escalando a parte orientada a sul e poente para o total de vidro do certificado.
-2. **Sensibilidade.** As freguesias com muitas coberturas sem isolamento (antigas, rurais) costumam ter janelas pequenas. As freguesias com janelas grandes (recentes) costumam ter a cobertura isolada (ρ −0,71).
+1. **A exposição solar de verão segue o regulamento.** O regulamento dá a energia solar que uma janela recebe de junho a setembro, por região NUTS III e orientação (Despacho 15793-F/2013, Tabela 05; os mesmos valores no Manual SCE, Tabela 10). No continente: vãos horizontais (claraboias) 785–865 kWh/m²; nascente, sudeste, sudoeste e poente 475–515; sul só 405–425, porque o sol alto do verão bate muito inclinado numa fachada a sul; norte 220–225. A exposição de cada certificado é a soma, por orientação, da área de vidro vezes o valor da sua região (`pipeline/regulation.py`; a NUTS III de cada município vem do Manual SCE, Tabela 116). As sombras e o tipo de vidro não contam: o ficheiro não os traz de forma utilizável, por isso isto é exposição, não ganho de calor.
+   - A regra anterior somava só o vidro a sul, sudoeste e poente. Deixava de fora nascente, sudeste e claraboias e dava ao sul o maior peso, o contrário do regulamento. Fica como verificação: 28,4% em risco, ordenação das freguesias com ρ 0,80 face à nova regra.
+2. **O «mais sol de verão» depende do tipo de edifício.** As moradias têm mais vidro do que os apartamentos, por isso um limiar nacional único apanharia sobretudo moradias. As janelas sem orientação são tratadas escalando a exposição orientada para o total de vidro do certificado.
+3. **Sensibilidade.** As freguesias com muitas coberturas sem isolamento (antigas, rurais) costumam ter janelas pequenas. As freguesias com mais vidro exposto (recentes) costumam ter a cobertura isolada (ρ −0,84).
    - Um critério que exige as duas coisas apanha as freguesias do meio, e pequenas mudanças no limiar mudam quais.
-   - Em cinco variantes do limiar, a percentagem nacional vai de 20% a 30%, e as ordenações das freguesias concordam com a principal com ρ de 0,50 a 0,96.
-3. **Por freguesia, respeitando a zona climática.** A zona é dada pelo lugar e pela altitude, não pelo acaso, por isso uma freguesia cujas casas avaliáveis estão todas na zona amena V1 não pode ter risco. A percentagem é por isso dividida em duas:
+   - Em oito variantes do limiar, a percentagem nacional vai de 18% a 30%, e as ordenações das freguesias concordam com a principal com ρ de 0,74 a 0,93 (0,17 na regra «metade de todo o vidro virado a sul ou poente»).
+4. **Por freguesia, respeitando a zona climática.** A zona é dada pelo lugar e pela altitude, não pelo acaso, por isso uma freguesia cujas casas avaliáveis estão todas na zona amena V1 não pode ter risco. A percentagem é por isso dividida em duas:
    - (parte das casas avaliáveis em V2/V3) × (parte em risco entre elas);
    - só a segunda parte é ajustada para o município, e a parte da zona é a observada;
    - nenhuma freguesia pode mostrar mais risco do que a sua mistura de zonas permite;
@@ -252,7 +270,7 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 
 | | Método seguido | Alternativas |
 |---|---|---|
-| Limiar de «muito vidro» | Mediana do tipo de edifício, sobre a área escalada | Mediana nacional (bruta ou escalada), terço superior, «metade de todo o vidro virado a sul ou poente». *Mantidas como verificação.* |
+| Medida e limiar | Exposição solar de verão, mediana do tipo de edifício | Exposição: mediana nacional, terço superior por tipo. Área a sul, sudoeste e poente: mediana por tipo (a regra anterior), mediana nacional (bruta ou escalada), terço superior, «metade de todo o vidro virado a sul ou poente». *Mantidas como verificação.* |
 | Freguesias com muito poucos certificados na zona. *Em aberto.* | Quando uma freguesia tem um só certificado na zona e a taxa do seu município está perto de 0% ou de 100%, a distribuição da estimativa é tão assimétrica que a sua média (o valor publicado) fica fora do seu próprio intervalo de 95%. O intervalo é **alargado para conter a estimativa**. Freguesias afetadas: 3 visíveis em «Se a V2 aquecer», e 6 na versão estrita (que não tem mapa); todos os valores abaixo de 0,25%. Quatro freguesias da versão estrita, todas em Vila Nova de Gaia, têm um intervalo de largura zero. | (1) Publicar a **mediana** em vez da média como estimativa, para todas as freguesias. A mediana está sempre dentro do intervalo, mas todos os valores mudariam um pouco, e as estimativas deixariam de somar exatamente as contagens de certificados. (2) Esconder as freguesias com poucos certificados na zona: com um limiar de 5, desapareceriam 120 das 1563 freguesias agora visíveis em «Se a V2 aquecer». (3) Aliviar a regra do atlas «estimativa dentro do seu intervalo»: o atlas mostraria então uma estimativa fora do seu próprio intervalo nestas freguesias. |
 
 :::
@@ -271,13 +289,15 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 
 **O que se mede.** A zona de verão de cada certificado sobe uma classe (V1→V2, V2→V3; a V3 fica V3), e recalcula-se o critério da pergunta P4.
 
-**No que dá.** Subir todas as zonas uma classe transforma a V2 em V3. Por isso as casas que passariam a contar como «em risco na zona mais quente» são exatamente as casas em risco hoje na V2: 59 356 certificados, que se juntariam aos 48 232 já em risco na V3. Na definição mais larga (V2 ou V3), só podem entrar casas que hoje estão na V1: 1345 certificados. O atlas apresenta-o assim: um exercício sobre as zonas de hoje, não uma previsão.
+**No que dá.** Subir todas as zonas uma classe transforma a V2 em V3. Por isso as casas que passariam a contar como «em risco na zona mais quente» são exatamente as casas em risco hoje na V2: 59 119 certificados, que se juntariam aos 46 539 já em risco na V3. Na definição mais larga (V2 ou V3), só podem entrar casas que hoje estão na V1: 898 certificados. O atlas apresenta-o assim: um exercício sobre as zonas de hoje, não uma previsão.
+
+**Tamanho do exercício.** As zonas de verão são faixas da temperatura exterior média da estação de arrefecimento (Manual SCE, Tabela 8): V1 até 20 °C, V2 de 20 a 22 °C, V3 acima de 22 °C. Passar as casas da V2 para a V3 equivale por isso a um aquecimento de até cerca de 2 °C.
 
 ::: details Alternativas consideradas
 
 | Método seguido | Alternativas |
 |---|---|
-| Subir uma classe as zonas de hoje | Um cenário de aquecimento real: mudar as temperaturas de verão de referência do regulamento (+1 °C, +2 °C, por região e altitude) e medir a distância de cada lugar a cada limiar. *Posto de parte:* esses quadros não estão disponíveis. |
+| Subir uma classe as zonas de hoje | Um cenário de aquecimento real: mudar as temperaturas de verão de referência do regulamento (+1 °C, +2 °C, por região e altitude) e medir a distância de cada lugar a cada limiar. *Posto de parte:* as temperaturas de referência e as suas correções de altitude já estão disponíveis (Despacho 15793-F/2013), mas o ficheiro não dá a altitude de cada casa, por isso não se pode reconstruir a temperatura do seu lugar. |
 
 :::
 
@@ -325,6 +345,7 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 - São coincidências no território, não prova de que sejam as mesmas pessoas a viver nestas casas.
 - O rendimento é uma média por contribuinte, não por família; a mediana está em segredo estatístico na maioria das freguesias.
 - As percentagens de melhoria são máximos.
+- Os certificados também são exigidos para programas de financiamento de obras de eficiência energética e para benefícios fiscais (Decreto-Lei n.º 101-D/2020, art. 18.º, n.º 1, alíneas f) e g)). Parte das melhorias pode ser de obras apoiadas, que exigem dinheiro adiantado e papelada, e não de obras privadas.
 
 ---
 
@@ -340,7 +361,7 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 2. **Mais ou menos representados no quinto mais alto.** As freguesias são ordenadas pela estimativa ajustada, para que as pequenas não encham o topo.
    - O quinto de freguesias com mais vidro simples estimado tem 18,5% de todos os residentes e 19,9% das pessoas com mais de 65 anos. A razão é 1,08 (intervalo de 95% de 1,00 a 1,17): quase o mesmo, ou um pouco mais.
    - Agregados sobrelotados: razão 1,14.
-   - No risco de calor, as pessoas com mais de 65 anos distribuem-se como as outras: razão 0,99.
+   - No risco de calor, as pessoas com mais de 65 anos distribuem-se como as outras: razão 0,98.
 3. **Mapas de duas variáveis** (terços × terços): 65+ × risco de calor, e rendimento × vidro simples.
 
 ::: details Alternativas consideradas
@@ -374,8 +395,8 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
    - As freguesias com mais arrendamento, mais construção recente e mais rendimento têm mais certificados em todas as versões.
    - Isto descreve associações, não causas.
 2. **O número de certificados por casa enviesa o que os certificados mostram?** Dentro de cada freguesia, comparam-se os períodos de construção dos certificados com os dos Censos.
-   - Mesmo contando só os certificados de edifícios inteiros (mais perto da unidade dos Censos), os dois períodos mais recentes dos Censos (2001–2010 e 2011–2021) pesam 12–13 pontos mais nos certificados do que nos Censos, sejam muitos ou poucos os certificados por casa.
-   - O efeito no vidro simples está na pergunta P2 (47% nos certificados com janelas e período descritos → 57% com o peso real de cada período).
+   - Mesmo contando só os certificados de edifícios inteiros (mais perto da unidade dos Censos), os dois períodos mais recentes dos Censos (2001–2010 e 2011–2021) pesam 10–12 pontos mais nos certificados do que nos Censos, sejam muitos ou poucos os certificados por casa. Os certificados «após 2006» são repartidos pelos períodos como na pergunta P2.
+   - O efeito no vidro simples está na pergunta P2 (48% nos certificados com janelas e período descritos → 57% com o peso real de cada período).
 
 ::: details Alternativas consideradas
 
@@ -390,32 +411,37 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 
 - Os certificados de habitação valem 10 anos (Decreto-Lei n.º 101-D/2020, art. 23.º, n.º 1, alínea b)); o atlas usa só os válidos.
 - Os edifícios unifamiliares autónomos com 50 m² de área útil ou menos estão isentos de certificação (art. 18.º, n.º 2, alínea a), que remete para o art. 9.º, n.º 1), por isso as casas muito pequenas podem estar sub-representadas.
-- O ficheiro não traz a data de emissão de cada certificado.
+- O ficheiro não traz a data de emissão de cada certificado. O número do certificado cresce com a data de emissão: calibrado com as estatísticas mensais, os números abaixo de 25 milhões são de cerca de 2016–17 e os números a partir de 30 milhões de cerca de julho de 2021 em diante. O atlas usa-o só para agrupar certificados (janelas em falta, pergunta P1).
+- Os certificados também são exigidos para financiamentos e benefícios fiscais (art. 18.º, n.º 1, alíneas f) e g)), por isso parte da cobertura vem de obras apoiadas.
+- **Contagens que não batem certo.** O ficheiro tem 1 711 592 certificados de habitação válidos. As estatísticas mensais contam 1 510 306 emitidos para habitação (existente, e nova ou renovada concluída) nos 10 anos até setembro de 2026. Um ficheiro de certificados válidos não devia ter mais do que os emitidos no prazo de validade. A razão não se conhece (atualizações, unidades diferentes ou validade prolongada são possíveis); não muda nenhuma percentagem, mas pesa na cobertura. A perguntar à ADENE.
 - Não há uma variável de vendas com que comparar o número de certificados.
 
 ---
 
 ## P9. As casas certificadas de novo estão a melhorar?
 
-**Em resumo.** Seguimos a classe energética dos certificados emitidos em cada ano para casas já existentes. A classe média melhora cerca de 0,027 classes por ano: a este ritmo, uma classe em cerca de 37 anos. A maior parte dos municípios não mostra uma tendência clara.
+**Em resumo.** Seguimos a classe energética dos certificados emitidos em cada ano para casas já existentes. As regras de cálculo mudaram três vezes, a última em julho de 2021. Descontando isso, a classe média melhorou cerca de 0,018 classes por ano desde 2017; só com as regras atuais, a mudança não se distingue de zero. A maior parte dos municípios não mostra uma tendência clara.
 
 **O que se mede.** A mistura de classes energéticas dos certificados emitidos em cada ano para **casas existentes**, 2014–2026, no país e por município. As classes valem A+ = 1 … F = 8. É o **fluxo** de novos certificados, não o parque.
 
 **Como, e porquê.**
 
-1. **Quebras na série.** A classe média mensal salta em janeiro de 2016 e em janeiro de 2017, enquanto a área e o CO₂ por m² não mudam.
-   - As datas coincidem com duas alterações das regras de cálculo do regulamento (Portaria 379-A/2015 e Portaria 319/2016).
-   - Por isso são provavelmente mudanças de método, não das casas. É provável, não confirmado.
-   - As tendências só se calculam depois da última quebra: 2017–2025.
-2. **Tendência no país.**
+1. **Mudanças de regras na série.** A classe vem da razão entre a energia da casa e a de uma *versão de referência da mesma casa* (Manual SCE, Eq. 162 e Tabela 108). Uma referência mais exigente piora a classe de uma casa igual; uma menos exigente melhora-a.
+   - **Janeiro de 2016, confirmada.** A classe média mensal salta +0,64 enquanto a área e o CO₂ por m² não mudam. A Portaria 349-B/2013, Tabela I.01, marcou valores de U de referência mais exigentes a partir de 31 de dezembro de 2015 (paredes na zona I1 0,50 → 0,40 W/m²·°C, coberturas 0,40 → 0,35, janelas 2,90 → 2,80).
+   - **Janeiro de 2017, provável.** Uma descida de 0,19 num mês; a data coincide com a Portaria 319/2016, cujos quadros não estão disponíveis.
+   - **Julho de 2021, conhecida.** O regime de 2020 (Decreto-Lei n.º 101-D/2020, Portaria 138-I/2021, Manual SCE) entrou em vigor a 1 de julho de 2021 e repôs os valores de U de referência de 2013 (Manual SCE, Tabela 96: paredes em I1 0,50). A classe média melhora cerca de 0,09 entre os trimestres de um e outro lado. A mudança mensal (−0,15) fica abaixo do limiar de deteção, por isso é acrescentada pela data. Junho de 2021 tem também uma corrida aos certificados (15 445, contra cerca de 10 000 num mês normal).
+   - Uma grande mudança mensal em novembro de 2023 vem depois de uma descida temporária e não é uma mudança de nível.
+2. **Tendência no país**, sobre a classe média mensal desde janeiro de 2017, pesada pelos certificados de cada mês, com uma incerteza que conta com a semelhança entre meses vizinhos.
    - Entre 2017 e 2025, os certificados nas classes boas (A+ a B-) passaram de 10% para 13%, e os das classes fracas (E–F) de 33% para 30%.
-   - A classe média melhorou cerca de 0,027 classes por ano, mais ou menos uma classe em 37 anos.
-   - Ter em conta o tamanho menor das casas certificadas nos últimos anos, e a região, quase não muda isto.
-3. **Por município.** Uma tendência linear ponderada da classe média anual.
-   - A sua incerteza é a maior de duas estimativas: uma pelos tamanhos das amostras, outra pela dispersão de ano para ano.
-   - Os municípios precisam de pelo menos 30 certificados em todos os anos.
-   - Um município só está «a melhorar» ou «a piorar» quando o seu intervalo de 95% exclui o zero: 64 a melhorar, 6 a piorar, 184 sem tendência clara. Cerca de 13 seriam assinalados só por acaso.
-   - O mapa mostra a classe de cada município (a melhorar, a piorar, sem tendência clara). A tendência ajustada para a nacional está no ficheiro de dados (`slope_eb`).
+   - Com um salto em julho de 2021, a tendência é −0,018 classes por ano (95% ± 0,009) e o salto é −0,07. Sem o salto seria −0,028: a mudança de regras levava cerca de um terço do valor anterior («uma classe em cerca de 37 anos», agora retirado).
+   - Só com as regras atuais (julho de 2021 a setembro de 2026): −0,013 por ano, intervalo de 95% de −0,027 a +0,002, que inclui o zero. De janeiro de 2017 a junho de 2021: −0,026.
+   - Tendo em conta o tamanho menor das casas certificadas nos últimos anos, e a região: −0,014 por ano.
+3. **Por município.** Uma tendência linear ponderada da classe média de 2017, 2018, 2019, 2020, das duas metades de 2021 e de 2022 a 2025, com um salto em julho de 2021.
+   - A sua incerteza é a maior de duas estimativas: uma pelos tamanhos das amostras, outra pela dispersão de período para período.
+   - Os municípios precisam de pelo menos 30 certificados em todos os períodos: 215 cumprem.
+   - Um município só está «a melhorar» ou «a piorar» quando o seu intervalo de 95% exclui o zero: 19 a melhorar, 8 a piorar, 188 sem tendência clara. Cerca de 11 seriam assinalados só por acaso.
+   - O mapa mostra a classe de cada município (a melhorar, a piorar, sem tendência clara). A tendência ajustada para a nacional está no ficheiro de dados (`slope_eb`), e o salto em `step`.
+4. **A página das classes energéticas** usa só os certificados emitidos desde julho de 2021, com as regras atuais: 700 981 certificados de casas existentes até setembro de 2026.
 
 ::: details Alternativas consideradas
 
@@ -428,8 +454,10 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 **Limites.**
 
 - É um fluxo, não o parque; a mistura de casas que mudam de mãos varia de ano para ano.
-- A causa das duas quebras ainda tem de ser confirmada nas alterações.
+- A causa da quebra de janeiro de 2017 ainda tem de ser confirmada na Portaria 319/2016.
+- O regime de julho de 2021 mudou também outras partes do cálculo, por isso o salto é o efeito somado de todas.
 - 2026 está incompleto.
+- A classe é relativa e nominal: compara a casa com uma versão de referência de si mesma, aquecida a 18 °C todo o dia durante toda a estação; as casas sem aquecimento são classificadas como se fossem aquecidas com aquecedores elétricos. Não é a energia que a família gasta.
 
 ---
 

@@ -44,26 +44,20 @@ const resid = (base) => ({
 //   page     the indicator's own page (route id)          resid   its "compared with age" view
 //   method   anchor on the method page                    certs   counted in certificates (shows fig.note.certs)
 //   lede     note shown under the map title (message key)  reverse darker = lower value
-//   madeira  Madeira's walls not comparable: dashed frame and a readout note
 //   interior its title compares the inland districts (shows fig.note.interior)   unit  message after the readout value
-const WALLS = { madeira: true };
 
 export const indicators = [
   // As casas (Q1)
   { code: 'glass_single', group: 'homes', file: 'q1q2', n: 'n_glass', ...eb('glass_single'), ramp: 'deficit', fact: 'glass_single', page: 'vidro-simples',
     resid: 'glass_single_resid', method: 'q1', certs: true, ...share },
-  { code: 'wall_uninsulated_low', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_low'), ramp: 'deficit', fact: 'wall_uninsulated_low',
-    page: 'paredes', resid: 'wall_uninsulated_low_resid', lede: 'map.note.walls', method: 'q1', certs: true, ...WALLS, ...share },
   { code: 'wall_uninsulated_high', group: 'homes', file: 'q1q2', n: 'n_wall', ...eb('wall_uninsulated_high'), ramp: 'deficit', fact: 'wall_uninsulated_high',
-    page: 'paredes', lede: 'map.note.walls', method: 'q1', certs: true, ...WALLS, ...share },
+    page: 'paredes', resid: 'wall_uninsulated_high_resid', lede: 'map.note.walls', method: 'q1', certs: true, ...share },
   { code: 'roof_uninsulated', group: 'homes', file: 'q1q2', n: 'n_roof', ...eb('roof_uninsulated'), ramp: 'deficit', fact: 'roof_uninsulated',
     page: 'coberturas', resid: 'roof_uninsulated_resid', method: 'q1', certs: true, ...share },
-  { code: 'any_weak_low', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_low'), ramp: 'deficit', fact: 'any_weak_low',
-    lede: 'map.note.any_weak', method: 'q1', certs: true, ...WALLS, ...share },
   { code: 'any_weak_high', group: 'homes', file: 'q1q2', n: 'n_any', ...eb('any_weak_high'), ramp: 'deficit', fact: 'any_weak_high',
-    lede: 'map.note.any_weak', method: 'q1', certs: true, ...WALLS, ...share },
+    lede: 'map.note.any_weak', method: 'q1', certs: true, ...share },
   // Face à idade (Q2): views of the three element maps, reached through their "resid" switch
-  resid('wall_uninsulated_low'),
+  resid('wall_uninsulated_high'),
   resid('glass_single'),
   resid('roof_uninsulated'),
   // O clima (Q3–Q5)

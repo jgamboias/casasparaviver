@@ -6,10 +6,11 @@ input (SCE detail and envelope files, the INE parish list, the manual crosswalk)
 import hashlib, json
 from pathlib import Path
 import pandas as pd
-from . import parishes as _parishes, envelope as _envelope, census as _census
-from .parishes import ine_parishes, build_crosswalk, MANUAL
-from .envelope import certificate_flags, glazing_orientation
+from . import parishes as _parishes, envelope as _envelope, census as _census, regulation as _regulation
+from .parishes import ine_parishes, build_crosswalk, MANUAL, norm_conc
+from .envelope import certificate_flags, glazing_orientation, ORIENT
 from .census import PERIODS, attributes
+from .regulation import TXT, summer_solar, concelho_nuts3
 
 ENVELOPE_FILES = ["Residenciais - Delhalhe.csv", "Residenciais - Envolventes Paredes.csv",
                   "Residenciais - Envolventes Coberturas.csv", "Residenciais - Envidraçados.csv"]
@@ -28,7 +29,8 @@ def md5(path: Path) -> str:
 
 def inputs(root: Path) -> dict:
     files = [sce_dir(root) / f for f in ENVELOPE_FILES] + [root / "data/raw/ine/ind_0011500.json", MANUAL]
-    files += [Path(m.__file__) for m in (_parishes, _envelope, _census)] + [Path(__file__)]
+    files += [root / TXT / "despacho_15793-F_2013.txt", root / TXT / "manual_sce_consolidado.txt"]
+    files += [Path(m.__file__) for m in (_parishes, _envelope, _census, _regulation)] + [Path(__file__)]
     return {str(p.relative_to(root)): md5(p) for p in files}
 
 def load(root: Path, rebuild=False) -> pd.DataFrame:
@@ -54,6 +56,19 @@ def load(root: Path, rebuild=False) -> pd.DataFrame:
     det["madeira"] = det.Distrito.eq("FUNCHAL")
     det = det.join(certificate_flags(sce_dir(root), det.id), on="id")
     det = det.join(glazing_orientation(sce_dir(root), det.id), on="id")
+    # Summer solar exposure of the windows (kWh, June–September): Σ glazed area × the solar energy the regulation sets
+    # for that orientation in the certificate's NUTS III (Despacho 15793-F/2013, Tabela 05 = Manual SCE, Tabela 10),
+    # horizontal glazing included. Rows without an orientation are covered by scaling to the total glazed area, as for
+    # glass_sw_scaled. No shading and no glass type: the file has neither in a usable form.
+    det["nuts3"] = det.Concelho.map(norm_conc).map(concelho_nuts3(root))
+    assert det.nuts3.notna().all(), f"concelhos without a NUTS III: {sorted(det.loc[det.nuts3.isna(), 'Concelho'].unique())}"
+    sol = summer_solar(root).reindex(det.nuts3.values)
+    det["solar_summer"] = sum(det[f"glass_{k}"].fillna(0).values * sol[k].values for k in ORIENT)
+    det["solar_summer_scaled"] = (det.solar_summer / det.glass_area_oriented * det.glass_area).where(det.glass_area_oriented > 0)
+    # Issue-date proxy: certificate IDs rise with the issue date (the file has no date). ID ≈ 25 million ≈ the end of
+    # 2017 and ≈ 30 million ≈ the regime change of July 2021 (calibrated on the monthly statistics; rough, a few months).
+    num_id = pd.to_numeric(det.id)
+    det["vintage"] = pd.cut(num_id, [0, 25e6, 30e6, float("inf")], right=False, labels=["2016–17", "2018–21", "2021+"]).astype(str)
 
     # A parish with many dwellings and no certificate is a matching failure, not a measurement.
     dw = attributes([root / "data/raw/bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg", root / "data/raw/bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg"],

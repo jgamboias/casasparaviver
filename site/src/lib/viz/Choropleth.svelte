@@ -264,7 +264,7 @@
         </g>
         <path class="mun" d={geo.munMesh} />
         <path class="dist" d={geo.districtMesh} />
-        <rect class="frame" class:dash={indicator.madeira} x={box[0][0]} y={box[0][1]} width={box[1][0] - box[0][0]} height={box[1][1] - box[0][1]} />
+        <rect class="frame" x={box[0][0]} y={box[0][1]} width={box[1][0] - box[0][0]} height={box[1][1] - box[0][1]} />
         {#if hoverPath}<path class="hover" d={hoverPath} />{/if}
         {#if selectedPath}<path class="selected" d={selectedPath} />{/if}
       </g>
@@ -332,7 +332,6 @@
   .dist { fill: none; stroke: var(--district-border); stroke-width: 0.7px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .small .dist { stroke-width: 0.5px; }
   .frame { fill: none; stroke: var(--axis); stroke-width: 0.75px; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .frame.dash { stroke: var(--ink-2); stroke-dasharray: 4 3; }
   .hover { fill: none; stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .selected { fill: none; stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
 

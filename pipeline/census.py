@@ -30,13 +30,41 @@ PERIODS = {
     "entre 1991 a 1995": ("1991–1995",  "N_EDIFICIOS_CONSTR_1981_2000"),
     "entre 1996 a 2000": ("1996–2000",  "N_EDIFICIOS_CONSTR_1981_2000"),
     "entre 2001 a 2005": ("2001–2005",  "N_EDIFICIOS_CONSTR_2001_2010"),
-    "após 2006":         ("após 2006",  "N_EDIFICIOS_CONSTR_2001_2010"),  # open-ended label; see notebook
+    "após 2006":         ("após 2006",  None),  # open-ended (2006 to today): split over bands by band_weights()
     "entre 2006 a 2010": ("2006–2010",  "N_EDIFICIOS_CONSTR_2001_2010"),
     "entre 2011 a 2013": ("2011–2013",  "N_EDIFICIOS_CONSTR_2011_2021"),
     "entre 2014 a 2020": ("2014–2020",  "N_EDIFICIOS_CONSTR_2011_2021"),
     "após 2021":         ("após 2021",  None),  # built after the 2021 census: not in the BGRI stock
 }
 PERIOD_ORDER = [v[0] for v in PERIODS.values()]
+OPEN_PERIOD = "após 2006"
+# the closed periods the open-ended "após 2006" overlaps, and their census band (None: after the census)
+OPEN_SPLIT = {"2006–2010": "N_EDIFICIOS_CONSTR_2001_2010", "2011–2013": "N_EDIFICIOS_CONSTR_2011_2021",
+              "2014–2020": "N_EDIFICIOS_CONSTR_2011_2021", "após 2021": None}
+
+def band_weights(det: pd.DataFrame) -> pd.DataFrame:
+    """One row per certificate × census band, with a weight `w`, for comparisons with the census stock.
+
+    A certificate of a closed period gets its band with w = 1. A certificate "após 2006" (an open-ended SCE label,
+    used throughout the file for buildings from 2006 to today) is split over the bands pro rata to its município's
+    certificates in 2006–2010, 2011–2013, 2014–2020 and "após 2021" (the national shares where the município has none);
+    the part that falls after the census drops out. Certificates "após 2021" drop out. Columns: `row` (index label of
+    `det`), `band`, `w`."""
+    closed = det[det.band.notna()]
+    out = [pd.DataFrame({"row": closed.index, "band": closed.band.values, "w": 1.0})]
+    src = det[det.period.isin(OPEN_SPLIT)]
+    nat = src.period.value_counts(normalize=True).reindex(list(OPEN_SPLIT), fill_value=0)
+    mun = pd.crosstab(src.mun_code, src.period, normalize="index").reindex(columns=list(OPEN_SPLIT), fill_value=0)
+    op = det[det.period.eq(OPEN_PERIOD)]
+    shares = mun.reindex(op.mun_code.values).set_axis(op.index)
+    missing = shares.isna().any(axis=1) | shares.sum(axis=1).eq(0)
+    shares.loc[missing] = nat.values
+    for period, band in OPEN_SPLIT.items():
+        if band is not None:
+            out.append(pd.DataFrame({"row": op.index, "band": band, "w": shares[period].values}))
+    w = pd.concat(out, ignore_index=True)
+    w = w[w.w > 0].groupby(["row", "band"], as_index=False).w.sum()
+    return w
 
 def attributes(bgri_paths, cols):
     """Parish sums of BGRI attribute columns, without geometry (fast).

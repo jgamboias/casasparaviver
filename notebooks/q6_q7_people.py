@@ -138,7 +138,7 @@ ppl.describe().T[["mean", "25%", "50%", "75%", "min", "max"]].style.format("{:,.
 # %%
 IND = {"glass_single": "show_glass", "glass_single_stock": "show_glass", "glass_single_resid": "show_glass",
        "wall_uninsulated_low": "show_wall", "wall_uninsulated_high": "show_wall", "wall_ambiguous": "show_wall",
-       "roof_uninsulated": "show_roof", "any_weak_low": "show_any", "heat_risk": "show_heat_risk"}
+       "roof_uninsulated": "show_roof", "any_weak_high": "show_any", "heat_risk": "show_heat_risk"}
 all_ = q1.join(q35[["heat_risk", "heat_risk_eb", "show_heat_risk", "i23_wall_high", "i23_wall_high_eb", "show_i23", "show_i23_wall_high_eb"]]).join(ppl.drop(columns=["name", "mun_code"]))
 all_["dist"] = all_.index.str[:2]
 
@@ -153,14 +153,15 @@ for ind, show in IND.items():
                  "within distrito": within_rho(s, ind, "income_2021")}
 levels = pd.DataFrame(rows).T
 # 95% intervals for the quoted correlations, resampling whole municípios (neighbouring parishes are not independent)
-for ind in ["glass_single", "roof_uninsulated", "wall_uninsulated_low"]:
+for ind in ["glass_single", "roof_uninsulated", "wall_uninsulated_high"]:
     s = all_[all_[IND[ind]].eq(True)]
     levels.loc[ind, ["ci low", "ci high"]] = cluster_bootstrap(s, s.mun_code, lambda d: rho(d[ind], d.income_2021), reps=500)
 levels.style.format({"parishes": "{:,.0f}"} | {c: "{:+.2f}" for c in ["vs income 2021", "vs income 2024", "within distrito", "ci low", "ci high"]}, na_rep="")
 
 # %% [markdown]
-# The wall "low" reading needs care: richer parishes have more certificates in the ambiguous wall class
-# (`wall_ambiguous` above), which lowers their explicitly-uninsulated share by construction.
+# The explicitly-uninsulated wall share (`wall_uninsulated_low`) needs care: richer parishes have more certificates with
+# the default wall type (`wall_ambiguous` above), which lowers their explicitly-uninsulated share by construction. The
+# wall indicator is `wall_uninsulated_high` (not credited with insulation).
 #
 # ### 2b. Upgrades of old homes against income
 # `old_upgraded_*` (from q1_q2 §4d): among pre-1961 certificates, the share with multiple glazing, explicitly insulated
@@ -256,7 +257,7 @@ dec = dd.groupby("decile").apply(lambda g: pd.Series({
     "parishes": len(g), "residents": g.N_INDIVIDUOS.sum(), "income_min": g.income_2021.min(), "income_max": g.income_2021.max(),
     "glass_single": pooled(g, "glass_single", "n_glass"), "roof_uninsulated": pooled(g, "roof_uninsulated", "n_roof"),
     "wall_uninsulated_low": pooled(g, "wall_uninsulated_low", "n_wall"), "wall_uninsulated_high": pooled(g, "wall_uninsulated_high", "n_wall"),
-    "any_weak_low": pooled(g, "any_weak_low", "n_any"),
+    "any_weak_high": pooled(g, "any_weak_high", "n_any"),
     "old_upgraded_glass": pool_k(g, "old_upgraded_glass"), "n_old_upgraded_glass": g.n_old_upgraded_glass.sum(),
     "old_upgraded_roof": pool_k(g, "old_upgraded_roof"), "n_old_upgraded_roof": g.n_old_upgraded_roof.sum(),
     "old_upgraded_wall": pool_k(g, "old_upgraded_wall"), "n_old_upgraded_wall": g.n_old_upgraded_wall.sum(),
@@ -325,8 +326,9 @@ mg = model.loc["old_upgraded_glass"]; mr = model.loc["old_upgraded_roof"]
 print("\n".join([
     f"- Levels of weak elements barely follow income. Spearman with 2021 income: single glazing {levels.loc['glass_single', 'vs income 2021']:+.2f} "
     f"(within distrito {levels.loc['glass_single', 'within distrito']:+.2f}), roofs {levels.loc['roof_uninsulated', 'vs income 2021']:+.2f}, "
-    f"walls {levels.loc['wall_uninsulated_low', 'vs income 2021']:+.2f} (low reading, partly an artefact: ambiguous walls {levels.loc['wall_ambiguous', 'vs income 2021']:+.2f}) "
-    f"to {levels.loc['wall_uninsulated_high', 'vs income 2021']:+.2f} (high). Building age decides most of the level.",
+    f"walls not credited with insulation {levels.loc['wall_uninsulated_high', 'vs income 2021']:+.2f} (explicitly uninsulated only "
+    f"{levels.loc['wall_uninsulated_low', 'vs income 2021']:+.2f}, partly an artefact: default-type walls {levels.loc['wall_ambiguous', 'vs income 2021']:+.2f}). "
+    "Building age decides most of the level.",
     f"- Upgrades of old homes do follow income: pre-1961 certificates with multiple glazing {up.loc['old_upgraded_glass', 'vs income 2021']:+.2f} "
     f"(within distrito {up.loc['old_upgraded_glass', 'within distrito']:+.2f}), insulated walls {up.loc['old_upgraded_wall', 'vs income 2021']:+.2f}, "
     f"insulated roofs {up.loc['old_upgraded_roof', 'vs income 2021']:+.2f}.",
@@ -344,6 +346,8 @@ print("\n".join([
     f"- With 95% confidence on glazing, {int(sure.loc[2, 2])} wealthy parishes have poor glazing and {int(sure.loc[0, 0])} poor parishes have good glazing.",
     f"- Heat risk against income is weak and depends on the flag's threshold (Spearman {f35['heat_income_rho_min']:+.2f} to {f35['heat_income_rho_max']:+.2f}, q3_q5 §3c).",
     "- Caveat: ecological, mean income per taxpayer, and the upgrade shares rest on the old certificates that record each element.",
+    "- Caveat: certificates are also required for energy-renovation financing programmes and tax benefits (DL 101-D/2020, art. 18(1)(f)–(g)). "
+    "Part of the upgrades seen may be subsidised renovations, which need cash up front and paperwork, rather than private ones.",
 ]))
 
 # %% [markdown]
@@ -356,7 +360,7 @@ print("\n".join([
 
 # %%
 PEOPLE = ["overcrowded_share", "under1_room_share", "over65_share", "income_2021"]
-TARGET = {"glass_single": "show_glass", "any_weak_low": "show_any", "i23_wall_high": "show_i23", "heat_risk": "show_heat_risk",
+TARGET = {"glass_single": "show_glass", "any_weak_high": "show_any", "i23_wall_high": "show_i23", "heat_risk": "show_heat_risk",
           "glass_single_expected": "show_glass", "glass_single_resid": "show_glass"}
 corr = pd.DataFrame({t: {p: rho(all_[all_[sh].eq(True)][p], all_[all_[sh].eq(True)][t]) for p in PEOPLE} for t, sh in TARGET.items()})
 corr_within = pd.DataFrame({t: {p: within_rho(all_[all_[sh].eq(True)], p, t) for p in PEOPLE} for t, sh in TARGET.items()})
@@ -372,7 +376,7 @@ corr_within.style.format("{:+.2f}").set_caption("within distrito")
 # bootstrap.
 
 # %%
-RANK_ON = {"glass_single": "glass_single_eb", "any_weak_low": "any_weak_low_eb", "i23_wall_high": "i23_wall_high_eb", "heat_risk": "heat_risk_eb"}
+RANK_ON = {"glass_single": "glass_single_eb", "any_weak_high": "any_weak_high_eb", "i23_wall_high": "i23_wall_high_eb", "heat_risk": "heat_risk_eb"}
 def rep_stats(s, col):
     worst = s[col] >= s[col].quantile(0.8)
     tot = s[["N_INDIVIDUOS", "N_INDIVIDUOS_65_OU_MAIS", "overcrowded", "households"]].sum()
@@ -382,7 +386,7 @@ def rep_stats(s, col):
                      sh.overcrowded / sh.households, w.N_INDIVIDUOS_65_OU_MAIS, w.overcrowded, worst.sum()])
 
 rep = {}
-for t in ["glass_single", "any_weak_low", "i23_wall_high", "heat_risk"]:
+for t in ["glass_single", "any_weak_high", "i23_wall_high", "heat_risk"]:
     s = all_[all_[TARGET[t]].eq(True)].dropna(subset=["N_INDIVIDUOS", "overcrowded", RANK_ON[t]])
     v = rep_stats(s, RANK_ON[t]); ci = cluster_bootstrap(s, s.mun_code, lambda d: rep_stats(d, RANK_ON[t])[3:5], reps=500)
     rep[t] = {"parishes": int(v[7]), "residents": v[0], "over 65": v[1], "overcrowded households": v[2], "ratio over 65": v[3],
@@ -641,8 +645,8 @@ V.choropleth(fr, G, par.bivar_income_glass, par.bivar_income_glass.notna(), brea
 # per indicator. **Weak:** the ratios are close to 1; ecological caveat must sit next to it.
 
 # %%
-show_ = ["glass_single", "any_weak_low", "i23_wall_high", "heat_risk"]
-names_ = {"glass_single": "Vidro simples", "any_weak_low": "Algum elemento fraco", "i23_wall_high": "Paredes, zonas frias", "heat_risk": "Risco de calor"}
+show_ = ["glass_single", "any_weak_high", "i23_wall_high", "heat_risk"]
+names_ = {"glass_single": "Vidro simples", "any_weak_high": "Algum elemento fraco", "i23_wall_high": "Paredes, zonas frias", "heat_risk": "Risco de calor"}
 fr = V.Frame("Nas freguesias com piores casas, os mais velhos pesam um pouco mais do que a população",
              "Parte dos residentes, das pessoas com 65 ou mais anos e dos agregados sobrelotados que vive no quinto de freguesias "
              "com valores mais altos em cada indicador.", SRC, body_h=230,

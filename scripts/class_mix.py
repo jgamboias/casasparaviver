@@ -2,9 +2,9 @@
 
 Source: the SCE monthly statistics (data/raw/sce/estatisticas/, UTF-16), one row per month × concelho × document
 type × building type × class with the number of certificates issued. Kept, as in Q9 (notebooks/q8_q9_coverage_flow):
-housing (Habitação), existing homes (Edifícios Existentes), and only certificates issued from January 2017, when
-the current calculation rules start (the rules changed in January 2016 and January 2017; see methods.md, Q9), to the
-last month published. Classes are scored A+ = 1 … F = 8 (lower is better).
+housing (Habitação), existing homes (Edifícios Existentes), and only certificates issued from July 2021, when
+the current calculation rules start (the 2020 regime, DL 101-D/2020 and Manual SCE; the rules also changed in January
+2016 and January 2017; see methods.md, Q9), to the last month published. Classes are scored A+ = 1 … F = 8 (lower is better).
 
 Also writes facts_classes.json (national figures for the page texts) with this build's id.
 
@@ -24,7 +24,7 @@ from pipeline.parishes import norm_conc
 from pipeline.contract import BUILD_ID, NOW, update_manifest
 
 OUT = ROOT / "site/static/data"
-START = "2017-01"
+START = "2021-07"
 CLS = ["A+", "A", "B", "B-", "C", "D", "E", "F"]
 COL = {c: "cls_" + c.replace("+", "p").replace("-", "m") for c in CLS}
 

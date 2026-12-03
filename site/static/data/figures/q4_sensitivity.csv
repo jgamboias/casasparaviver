@@ -1,6 +1,9 @@
 threshold,at risk (V2/V3),at risk strict (V3),certificates (V2/V3),rho_vs_default,rho_vs_income
-type_median_scaled (default),0.2842,0.1274,107588.0,1.0,0.3221
-national_median_scaled,0.2946,0.1313,111528.0,0.9648,0.2511
-national_median_raw (previous),0.2987,0.1329,113084.0,0.9481,0.2241
-top_tercile_scaled,0.2034,0.0887,77012.0,0.9218,0.2825
-half_share,0.2525,0.1231,95605.0,0.5022,0.1397
+"solar exposure, type median (default)",0.2791,0.1229,105658.0,1.0,0.3298
+"solar exposure, national median",0.2982,0.1311,112883.0,0.9339,0.2264
+"solar exposure, top tercile by type",0.1839,0.0793,69636.0,0.9151,0.3621
+"S/SW/W area, type median (previous default)",0.2842,0.1274,107588.0,0.8001,0.3221
+"S/SW/W area, national median",0.2946,0.1313,111528.0,0.7598,0.2511
+"S/SW/W area, national median raw",0.2987,0.1329,113084.0,0.7396,0.2241
+"S/SW/W area, top tercile",0.2034,0.0887,77012.0,0.7968,0.2825
+half of glazing faces S/SW/W,0.2525,0.1231,95605.0,0.1687,0.1397

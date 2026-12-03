@@ -32,6 +32,6 @@ const DOWNLOAD = {
   q6q7: { pt: 'freguesias_pessoas_2021', en: 'parishes_people_2021' },
   q8: { pt: 'freguesias_certificados-por-casa_2026-02', en: 'parishes_certificates-per-home_2026-02' },
   q9: { pt: 'municipios_tendencia-das-classes_2014-2025', en: 'municipalities_class-trend_2014-2025' },
-  classes: { pt: 'municipios_classes-energeticas_2017-2026', en: 'municipalities_energy-classes_2017-2026' }
+  classes: { pt: 'municipios_classes-energeticas_2021-2026', en: 'municipalities_energy-classes_2021-2026' }
 };
 export const downloadName = (file, lang) => `casas-para-viver_${DOWNLOAD[file][lang]}.csv`;

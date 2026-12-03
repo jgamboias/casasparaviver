@@ -36,7 +36,8 @@
         axis: t(lang, 'people.chart.axis'), dashBefore: 0
       };
     if (c === 'change') {
-      const last = data.facts.q8q9.q9_last_full_year, start = data.facts.q8q9.q9_segment_start;
+      // solid from the first full year under the current rules (July 2021); earlier years were rated under other rules
+      const last = data.facts.q8q9.q9_last_full_year, start = data.facts.q8q9.q9_current_first_year;
       const r = rows.filter((x) => +x.year <= last);
       return {
         x: r.map((x) => x.year),

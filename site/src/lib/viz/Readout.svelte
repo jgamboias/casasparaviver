@@ -25,7 +25,6 @@
   });
   const fmt = (x) => value(lang, indicator, x);
   const nTxt = (n) => int(lang, n);
-  const madeira = $derived(indicator.madeira && info && (info.dist === '31' || info.dist === '32'));
   // Bar position on the indicator's own scale; open-ended scales run to twice the last break.
   const lo = $derived(indicator.bar?.[0] ?? indicator.domain?.[0] ?? 0);
   const hi = $derived(indicator.bar?.[1] ?? indicator.domain?.[1] ?? indicator.breaks[3] * (indicator.fmt === 'eur' ? 1.4 : 2));
@@ -118,7 +117,6 @@
             : t(lang, 'map.shrunk', { n: nTxt(info.n), mun: info.munShare != null ? fmt(info.munShare) : '–' })}
         </div>
       {/if}
-      {#if madeira}<div class="n note">{t(lang, 'map.note.madeira_walls')}</div>{/if}
     {:else if info.na}
       <div class="n">{t(lang, `ind.${indicator.code}.na`)}</div>
     {:else}

@@ -24,7 +24,7 @@ Every alternative carries a **status**:
 - **kept as a check**: computed and published beside the main result;
 - **set aside**: considered and not used, with the reason.
 
-All numbers are from build `20261130T145725`. The code files are listed, with links, at the end. The terms used in the atlas are explained in its glossary.
+All numbers are from build `20261202T230000`. The code files are listed, with links, at the end. The terms used in the atlas are explained in its glossary.
 
 > **Words used here**
 > - **Certificate**: an energy certificate (Energy Certification System, SCE, run by ADENE) for one home or one whole building. "Homes" below always means *certified* homes, and counts are certificates.
@@ -68,15 +68,19 @@ Boundaries are the 2013 ones, as in the census geography (BGRI 2021). The parish
 
 ### What counts as a "weak" element
 
-Each certificate gets **one class per element**: the class of its main wall, roof or window, meaning the type that covers the largest area. Ties go to the worse class, so a certificate is never counted as better than its data show.
+Each certificate gets **one class per element**: the class of its main wall, roof or window, meaning the type that covers the largest area (by the area of each element type in the file, not by its heat loss). Ties go to the worse class, so a certificate is never counted as better than its data show.
+
+Walls and roofs are read **as the certificate reads them**: insulation that the certifier could not document counts as none, as in the certificate's own calculation (Manual SCE, Despacho 6476-H/2021, §7–8 and Tabelas 25–26: the default walls and roofs are all uninsulated).
 
 | Element | Weak when | Note |
 |---|---|---|
-| Walls | no insulation | One wall type in the certificate list, "rendered single or double wall, after 1960", doesn't say whether it is insulated. It is the main wall of 55% of certificates. So walls are always shown as a **range**: a low reading counts that type as insulated, a high reading as uninsulated. |
-| Windows | single glazing | 23% of certificates describe no windows, more often in old buildings. |
-| Roof | no insulation | Only 31% of certificates describe a roof, mostly houses and top-floor flats. |
+| Walls | no insulation in the certificate | Recorded as uninsulated, or of the **default wall type**, "rendered single or double wall, after 1960". That type is a row of the manual's table of default values (Tabela 25, U = 0.96–2.20 W/m²·°C, all uninsulated): the type for walls whose make-up and insulation the certifier can't establish. It is the main wall of 55% of certificates. The atlas used to show walls as a range between two readings (that type counted as insulated, or as uninsulated); it now uses the certificate's own reading, and reports how many of these walls are physically uninsulated as a separate estimate (Q1). |
+| Windows | single glazing | 23% of certificates describe no windows. They are concentrated in certificates issued in 2016–17 (43% describe windows, against 84% later; the issue date is approximated by the certificate number) and in homes built before 1961. Every home has windows, so these are gaps in the file. |
+| Roof | no insulation in the certificate | Only 31% of certificates describe a roof. In a flat in the middle of a block the roof isn't part of the home, but only about half of the certificates for whole houses describe a roof either, at every issue date; the file doesn't show why. A missing roof is a gap in the file, not a home without a roof. |
 
 Each share counts only the certificates that describe that element. For example, single glazing is a share of certificates with windows, not of all certificates.
+
+Floors, ventilation and air-tightness, and thermal bridges also raise a home's heating needs, in old homes by as much as any one of these elements. The atlas doesn't map them; floors are in the certificate file and could be added the same way as roofs.
 
 ### Small parishes: adjusted estimates and intervals
 
@@ -117,11 +121,11 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 
 ## Q1. Where are the poorly insulated homes?
 
-**In short.** For each parish, we counted how many certificates describe uninsulated walls, single glazing or an uninsulated roof, out of those that describe that element. In parishes with few certificates, the value is pulled toward the municipality's to avoid chance extremes. Walls have two values because one very common wall type doesn't say whether it is insulated.
+**In short.** For each parish, we counted how many certificates describe uninsulated walls, single glazing or an uninsulated roof, out of those that describe that element. In parishes with few certificates, the value is pulled toward the municipality's to avoid chance extremes. Walls count as uninsulated when the certificate gives them no insulation, as in its own calculation; a separate estimate says how many of them are physically uninsulated.
 
 **What is measured.** Per parish, four shares of certificates:
 
-- uninsulated walls (lower and upper reading);
+- walls without insulation in the certificate;
 - single glazing;
 - uninsulated roof;
 - at least one weak element.
@@ -133,11 +137,17 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 3. Nationally:
    - single glazing 44%;
    - uninsulated roofs 62%;
-   - uninsulated walls 21% (lower reading) to 75% (upper reading);
-   - at least one weak element 55–77%.
+   - walls without insulation in the certificate 75%: 21% recorded as uninsulated and 55% of the default type;
+   - at least one weak element 77% (55% counting only walls recorded as uninsulated).
 4. **One class per certificate: the element type with the largest area.** For single glazing two other readings were computed: by area (44.4%, the same) and "any single-glazed window" (46.8%). They were not computed for walls or roofs.
-5. **Missing windows are not filled in.** Filling them in from certificates of the same parish and period moves single glazing by less than 0.1 point.
-6. **Madeira is a special case for walls.** Its certifiers rarely use the ambiguous wall type, which makes its lower wall reading look worse. The site text says so.
+5. **Missing windows are not filled in.** Filling them in from certificates of the same parish, period and issue-date band moves single glazing by 0.3 points (44.7% against 44.4%).
+6. **How many default-type walls are physically uninsulated?** The file can't say for each wall, but the other elements of the same homes can. In every period before 1991, homes with a default-type wall have single glazing and uninsulated roofs as often as homes whose wall is recorded as uninsulated, and far more often than homes with insulated walls (1981–90: 75% single glazing and 93% uninsulated roofs, against 76% and 92% with walls recorded as uninsulated, and 34% and 36% with insulated walls; see `figures/q1_wall_default_evidence.csv`). Before 1991 there were no thermal rules. So:
+   - counting default-type walls as uninsulated before 1991 only gives 49% of walls physically uninsulated;
+   - counting them as uninsulated before 2006 (1991–2005 homes look like uninsulated ones on windows but not on roofs) gives 72%;
+   - so between about half and three quarters of walls are physically uninsulated. The certificate's 75% is close to the top of that range.
+   This rests on the assumption that certificates issued before July 2021, under earlier manuals, used the default type in the same way; their manuals are not held.
+7. **Madeira.** Its certifiers rarely use the default wall type (7% of its walls, against 55% nationally); in 1961–2005 they record 88% of walls explicitly as uninsulated. With the certificate's reading, its walls (80% without insulation) compare with the mainland's, and the site no longer marks them.
+8. **Wall labels that contradict the period.** 29,512 certificates (1.7%) have a main wall labelled "before 1960" in a home built later, or "after 1960" in a home built before; in 1946–1960 the "after 1960" label is 13%. Either label is uninsulated, so the wall class doesn't change.
 
 ::: details Alternatives considered
 
@@ -151,8 +161,9 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 **Limits.**
 
 - These are certificates, not homes.
-- Roofs are recorded for only a third of certificates.
-- Certificates without windows also have worse walls than others of the same age (1961–2005: 16–34% uninsulated against 12–19%). If their windows are worse too, single glazing is understated. Filling them in moves it by less than 0.1 point, but that assumes they are like the recorded ones.
+- Roofs are recorded for only a third of certificates, and for only about half of those for whole houses.
+- Certificates without windows also have worse walls than others of the same age (1961–2005: 16–34% uninsulated against 12–19%). If their windows are worse too, single glazing is understated. Filling them in moves it by 0.3 points, but that assumes they are like the recorded ones.
+- "Weak" is a yes/no: an uninsulated wall can lose two or three times as much heat as another uninsulated wall, and single glazing about twice as much as double glazing; the labels don't give U-values.
 - "At least one weak element" can only count elements that were described, so it is a lower bound where roofs or windows are missing.
 
 ---
@@ -177,15 +188,17 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 5. **Old homes upgraded, recent homes with weak elements.** Three separate shares each.
    - Among pre-1961 certificates: double or triple glazing 36%, explicitly insulated walls 9%, insulated roof 21%. These homes were built without insulation, so these are retrofits.
    - Among post-1990 certificates: single glazing 23%, explicitly uninsulated walls 19%, uninsulated roof 46%.
-   - The ambiguous wall type is left out of both.
-6. **Do the four building age groups hold?** The groups are: masonry before 1960, concrete frame 1961–80, cavity wall 1981–2005, and after 2005.
-   - The four groups explain 60% of the differences between periods for glazing and 90% for roofs.
-   - Walls can't test them, because the wall types are defined by age.
-   - The certificates can't confirm the 1981–2005 "cavity wall" group: 60–80% of its walls are recorded with the ambiguous type, and single glazing changes sharply inside it (67% in 1991–95, 15% in 2001–05).
+   - The default wall type is left out of both.
+6. **Do the age groups hold?** The groups follow the breaks of the thermal regulation, not construction methods: before 1961; 1961–1990 (no thermal rules); 1991–2005 (first regulation, RCCTE, Decree-Law 40/90); 2006–2013 (RCCTE 2006); 2014 on (REH 2013 and the 2021 rules). The regulation itself treats buildings from before 1960, 1960–1990 and after 1990 differently (Portaria 349-B/2013, Tabela I.04). The certificate label "after 2006" is open-ended (2006 to today) and is left out.
+   - The five groups explain 79% of the differences between periods for glazing and 97% for roofs.
+   - Walls can't test them, because the wall labels are split by age.
+   - Among walls with an explicit type, insulated ones go from 20% in 1981–90 to 31% in 1991–95, 45% in 1996–2000 and 68% in 2001–05: the first regulation is a break. Single glazing also changes inside 1991–2005 (67% in 1991–95, 15% in 2001–05).
+   - These replace the earlier groups (masonry before 1960, concrete frame 1961–80, cavity wall 1981–2005, after 2005), which explained 60% and 90%: "cavity wall" named a construction method that spans the 1990 break.
 7. **Re-weighting to the census stock.** Certificates over-represent recent homes. So each parish's rate per age band is re-weighted to the census's count of buildings in each of its five age bands, using the municipality's or district's rate where the parish has too few certificates in a band.
-   - Single glazing among certificates that describe both windows and construction period, for homes built before the census, is 47% (44% among all certificates that record windows).
-   - Re-weighted to the census age mix it is 57%: 56.6% by buildings, 56.3% by dwellings.
-   - Of the gap from the 44% national figure, 2.6 points come from leaving out post-census homes, 9.3 from which periods get certified, and 0.3 from counting buildings rather than dwellings.
+   - Certificates labelled "after 2006" are split over the census bands 2001–2010 and 2011–2021, and the part after the census, in proportion to their municipality's certificates in 2006–2010, 2011–2013, 2014–2020 and "after 2021" (`pipeline/census.py`, `band_weights`). They used to go to 2001–2010 whole.
+   - Single glazing among certificates that describe both windows and construction period, for homes built before the census, is 48% (44% among all certificates that record windows).
+   - Re-weighted to the census age mix it is 57%: 56.9% by buildings, 56.5% by dwellings.
+   - Of the gap from the 44% national figure, 3.5 points come from leaving out post-census homes, 9.0 from which periods get certified, and 0.4 from counting buildings rather than dwellings.
 
 ::: details Alternatives considered
 
@@ -205,16 +218,19 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 
 ## Q3. Are homes in the coldest zones better insulated?
 
-**In short.** We compared walls in the coldest winter zones with walls in the mild zone, for homes of the same age. Walls are uninsulated about as often in the cold zones as in the mild zone: certified homes in the cold zones are not better insulated.
+**In short.** We compared walls in the coldest winter zones with walls in the mild zone, for homes of the same age. Walls are without insulation about as often in the cold zones as in the mild zone. The certificates say only whether there is insulation, not how much, so they can't show whether cold-zone homes have more of it.
 
 **What is measured.** Uninsulated walls among certificates in winter zone I3, the coldest. I2 + I3 are also taken together, because I3 holds only 2.7% of certificates (45,969).
 
 **How, and why.**
 
-1. **Has the stock adapted to the cold?** Element shares are compared by winter zone. Each zone's rates are re-weighted to the same national mix of construction periods, so that the older stock of the interior doesn't drive the comparison. Madeira is left out because of how its certifiers record walls.
-   - Answer: certified homes on the mainland are not better insulated in the cold zones.
-   - Walls are uninsulated in 20–74% of homes in I2 + I3, against 19–76% in I1.
-2. **Per parish.** The map shows the share of uninsulated walls among certificates in I2 or I3 (high reading: the ambiguous wall type counted as uninsulated), adjusted like the Q1 maps.
+1. **Has the stock adapted to the cold?** Element shares are compared by winter zone. Each zone's rates are re-weighted to the same national mix of construction periods, so that the older stock of the interior doesn't drive the comparison. Madeira is left out because its certifiers use the default wall type differently.
+   - Walls without insulation in the certificate: 74% in I2 + I3, against 76% in I1 (recorded explicitly as uninsulated: 20% against 19%).
+   - **What the question can mean.** The regulation's zone rules are *levels* of insulation for new and renovated buildings (U-values, tighter in I2 and I3), and before 1991 there were none. A yes/no label can't see thicker insulation. What it can show is whether walls are *as often uninsulated*, which matters for homes where insulation, if any, was added by owners. So the comparison is repeated inside the regulation's age groups, each re-weighted to its own period mix:
+     - built before 1991: 93% in I2 + I3 against 96% in I1;
+     - built in 1991–2005: 81% against 84%.
+   - Answer: on the mainland, walls are about as often without insulation in the cold zones as in the mild zone, in every age group.
+2. **Per parish.** The map shows the share of walls without insulation in the certificate among certificates in I2 or I3, adjusted like the Q1 maps.
    - I3 alone has too few certificates for a map: 298 parishes have 30 or more.
    - Parishes with no cold-zone certificates are **not applicable** and left blank, which is different from "too few".
 
@@ -226,23 +242,25 @@ Maps not built from certificates (income, age, coverage) are not adjusted.
 
 ## Q4. Where are homes at risk of overheating?
 
-**In short.** A home is counted as at risk of overheating when it combines an uninsulated roof, more sun-facing glass than half of similar homes, and a hot summer zone. This can only be judged for certificates that describe the roof and which way the windows face, mostly houses and top-floor flats. The result depends a lot on what counts as "a lot of glass".
+**In short.** A home is counted as at risk of overheating when it combines an uninsulated roof, windows that get more summer sun than half of similar homes, and a hot summer zone. This can only be judged for certificates that describe the roof and which way the windows face, mostly houses and top-floor flats. The result depends a lot on what counts as "more summer sun".
 
 **What is measured.** A certificate is **at risk** when all three hold:
 
 - its main roof is uninsulated;
-- its south, south-west and west glazing is at or above the median for its building type (4.9 m² for houses, 3.6 m² for flats);
+- the **summer solar exposure** of its windows is at or above the median for its building type (5,780 kWh from June to September for houses, 4,120 kWh for flats);
 - it is in a hot summer zone: V2 or V3 (V3 only, for the strict version).
 
-The risk can only be judged when both a roof and oriented windows are described: 22% of certificates, mostly houses and top floors. Among those, 28% are at risk nationally, and 13% in V3.
+The risk can only be judged when both a roof and oriented windows are described: 22% of certificates, mostly houses and top floors. Among those, 28% are at risk nationally, and 12% in V3.
 
 **How, and why.**
 
-1. **"Large glazing" is relative to the building type.** Houses have more glass than flats, so one national threshold would flag mostly houses. Window rows without an orientation are handled by scaling the oriented south and west share up to the certificate's total glass.
-2. **Sensitivity.** Parishes with many uninsulated roofs (old, rural) tend to have small windows. Parishes with large windows (recent) tend to have insulated roofs (ρ −0.71).
+1. **Summer solar exposure follows the regulation.** The regulation gives the solar energy a window receives from June to September, per NUTS III region and orientation (Despacho 15793-F/2013, Tabela 05; the same values in the Manual SCE, Tabela 10). On the mainland: horizontal glazing (skylights) 785–865 kWh/m²; east, south-east, south-west and west 475–515; south only 405–425, because the high summer sun strikes a south façade at a steep angle; north 220–225. Each certificate's exposure is the sum, over orientations, of its glazed area times the value for its region (`pipeline/regulation.py`; the municipality's NUTS III comes from the Manual SCE, Tabela 116). Shading and the type of glass are not counted: the file has neither in a usable form, so this is exposure, not heat gain.
+   - The earlier rule summed south, south-west and west glass only. It left out east, south-east and skylights and gave south the most weight, the reverse of the regulation. It is kept as a check: 28.4% at risk, parish rankings ρ 0.80 with the new rule.
+2. **"More summer sun" is relative to the building type.** Houses have more glass than flats, so one national threshold would flag mostly houses. Window rows without an orientation are handled by scaling the oriented exposure up to the certificate's total glass.
+3. **Sensitivity.** Parishes with many uninsulated roofs (old, rural) tend to have small windows. Parishes with more exposed glass (recent) tend to have insulated roofs (ρ −0.84).
    - A flag that needs both picks out the parishes in between, and small changes in the threshold change which ones.
-   - Across five threshold variants the national share runs from 20% to 30%, and parish rankings agree with the default at ρ 0.50–0.96.
-3. **Per parish, respecting the climate zone.** The zone is set by location and altitude, not by chance, so a parish whose assessable homes are all in mild zone V1 cannot have any risk. The share is therefore split in two:
+   - Across eight threshold variants the national share runs from 18% to 30%, and parish rankings agree with the default at ρ 0.74–0.93 (0.17 for the rule "half of all glass faces south or west").
+4. **Per parish, respecting the climate zone.** The zone is set by location and altitude, not by chance, so a parish whose assessable homes are all in mild zone V1 cannot have any risk. The share is therefore split in two:
    - (share of assessable homes in V2/V3) × (share at risk among them);
    - only the second part is adjusted toward the municipality, and the zone share is taken as observed;
    - no parish can show more risk than its zone mix allows;
@@ -252,7 +270,7 @@ The risk can only be judged when both a roof and oriented windows are described:
 
 | | Method followed | Alternatives |
 |---|---|---|
-| Threshold for "large glazing" | Median for the building type, on scaled area | National median (raw or scaled), top third, "half of all glass faces south or west". *Kept as checks.* |
+| Measure and threshold | Summer solar exposure, median for the building type | Exposure: national median, top third by type. South, south-west and west area: median by type (the earlier default), national median (raw or scaled), top third, "half of all glass faces south or west". *Kept as checks.* |
 | Parishes with very few in-zone certificates. *Under review.* | When a parish has only one certificate in the zone and its municipality's rate is close to 0% or to 100%, the estimate's distribution is so lopsided that its average (the published value) falls outside its own 95% interval. The interval is **widened to contain the estimate**. Affected parishes: 3 shown on "If V2 gets hotter", and 6 on the strict version (which has no map); all values are under 0.25%. Four strict-version parishes, all in Vila Nova de Gaia, have an interval of zero width. | (1) Publish the **median** instead of the average as the estimate, for every parish. The median always lies inside the interval, but all values would move slightly, and the estimates would no longer add up exactly to the certificate counts. (2) Hide parishes with few in-zone certificates: with a threshold of 5, 120 of the 1,563 parishes now shown on "If V2 gets hotter" would disappear. (3) Relax the site's "estimate inside its interval" rule: the site would then show an estimate outside its own interval for these parishes. |
 
 :::
@@ -271,13 +289,15 @@ The risk can only be judged when both a roof and oriented windows are described:
 
 **What is measured.** Every certificate's summer zone moves up one class (V1→V2, V2→V3; V3 stays V3), and the Q4 flag is recomputed.
 
-**What it turns out to be.** Moving every zone up one class turns V2 into V3. So the homes that would newly count as "at risk in the hottest zone" are exactly the at-risk homes in V2 today: 59,356 certificates, which would join the 48,232 already at risk in V3. Under the broader definition (V2 or V3), only homes now in V1 can enter: 1,345 certificates. The site states it as that: a what-if on today's zones, not a projection.
+**What it turns out to be.** Moving every zone up one class turns V2 into V3. So the homes that would newly count as "at risk in the hottest zone" are exactly the at-risk homes in V2 today: 59,119 certificates, which would join the 46,539 already at risk in V3. Under the broader definition (V2 or V3), only homes now in V1 can enter: 898 certificates. The site states it as that: a what-if on today's zones, not a projection.
+
+**Size of the exercise.** The summer zones are bands of the mean outdoor temperature of the cooling season (Manual SCE, Tabela 8): V1 up to 20 °C, V2 from 20 to 22 °C, V3 above 22 °C. Moving V2 homes into V3 is therefore a warming of up to about 2 °C.
 
 ::: details Alternatives considered
 
 | Method followed | Alternatives |
 |---|---|
-| One-class shift of today's zones | A real warming scenario: shift the regulation's reference summer temperatures (+1 °C, +2 °C, by region and altitude) and score how far each place sits from each threshold. *Set aside:* those tables are not held locally. |
+| One-class shift of today's zones | A real warming scenario: shift the regulation's reference summer temperatures (+1 °C, +2 °C, by region and altitude) and score how far each place sits from each threshold. *Set aside:* the reference temperatures and their altitude slopes are now held (Despacho 15793-F/2013), but the file doesn't give each home's altitude, so the temperature of its place can't be rebuilt. |
 
 :::
 
@@ -325,6 +345,7 @@ The risk can only be judged when both a roof and oriented windows are described:
 - These are parish-level co-locations, not proof that the same people live in the homes.
 - Income is a mean per taxpayer, not per household; the median is withheld for most parishes.
 - Upgrade shares are upper bounds.
+- Certificates are also required for energy-renovation financing programmes and tax benefits (Decree-Law 101-D/2020, art. 18(1)(f)–(g)). Part of the upgrades may be subsidised renovations, which need cash up front and paperwork, rather than private ones.
 
 ---
 
@@ -340,7 +361,7 @@ The risk can only be judged when both a roof and oriented windows are described:
 2. **Over- or under-represented in the top fifth.** Parishes are ranked on the estimate, so small parishes don't fill the top.
    - The fifth of parishes with the highest estimated single glazing is home to 18.5% of all residents and 19.9% of people over 65. The ratio is 1.08 (95% interval 1.00–1.17): about the same, or slightly more.
    - Overcrowded households: ratio 1.14.
-   - For heat risk, people over 65 are spread like everyone else: ratio 0.99.
+   - For heat risk, people over 65 are spread like everyone else: ratio 0.98.
 3. **Two-variable maps** (thirds × thirds): over-65 × heat risk, and income × single glazing.
 
 ::: details Alternatives considered
@@ -374,8 +395,8 @@ The risk can only be judged when both a roof and oriented windows are described:
    - Rented, recent and richer parishes have more certificates in every version.
    - This describes associations, not causes.
 2. **Does coverage bias what the certificates show?** Inside each parish, certificates' construction periods are compared with the census mix.
-   - Even counting only whole-building certificates (closer to the census's unit), the two newest census age bands (2001–2010 and 2011–2021) weigh 12–13 points more among certificates than in the census, whether coverage is high or low.
-   - The effect on single glazing is shown in Q2 (47% among certificates with windows and period described → 57% with each period's real weight).
+   - Even counting only whole-building certificates (closer to the census's unit), the two newest census age bands (2001–2010 and 2011–2021) weigh 10–12 points more among certificates than in the census, whether coverage is high or low. Certificates labelled "after 2006" are split over the bands as in Q2.
+   - The effect on single glazing is shown in Q2 (48% among certificates with windows and period described → 57% with each period's real weight).
 
 ::: details Alternatives considered
 
@@ -390,32 +411,37 @@ The risk can only be judged when both a roof and oriented windows are described:
 
 - Residential certificates are valid for 10 years (Decree-Law 101-D/2020, art. 23(1)(b)); the atlas uses only valid ones.
 - Detached single-family buildings with 50 m² of floor area or less are exempt from certification (art. 18(2)(a), referring to art. 9(1)), so very small houses may be under-represented.
-- The file has no issue date per certificate.
+- The file has no issue date per certificate. The certificate number rises with the issue date: calibrated against the monthly statistics, numbers below 25 million are about 2016–17 and numbers from 30 million about July 2021 on. The atlas uses this only to group certificates (missing windows, Q1).
+- Certificates are also required for financing programmes and tax benefits (art. 18(1)(f)–(g)), so part of the coverage comes from subsidised renovations.
+- **Counts that don't reconcile.** The file holds 1,711,592 valid residential certificates. The monthly statistics count 1,510,306 issued for homes (existing, and completed new or renovated) in the 10 years to September 2026. A file of valid certificates should not hold more than were issued in the validity period. The reason is not known (updates, units, or extended validity are possible); it doesn't change any share, but it bears on coverage. To be asked of ADENE.
 - There is no sales variable to compare the number of certificates with.
 
 ---
 
 ## Q9. Are newly certified homes getting better?
 
-**In short.** We followed the energy class of the certificates issued each year for existing homes. The average class improves by about 0.027 class steps a year: at this pace, one step in about 37 years. Most municipalities show no clear trend.
+**In short.** We followed the energy class of the certificates issued each year for existing homes. The calculation rules changed three times, last in July 2021. Allowing for that, the average class improved by about 0.018 class steps a year from 2017; under the current rules alone the change can't be told apart from zero. Most municipalities show no clear trend.
 
 **What is measured.** The energy class mix of certificates issued each year for **existing homes**, 2014–2026, nationally and per municipality. Classes are scored A+ = 1 … F = 8. This is the **flow** of new certificates, not the stock.
 
 **How, and why.**
 
-1. **Breaks in the series.** The monthly mean class jumps in January 2016 and January 2017, while floor area and CO₂ per m² stay flat.
-   - The timing matches two amendments of the regulation's calculation rules (Portaria 379-A/2015 and Portaria 319/2016).
-   - So these are probably method changes, not changes in the homes. This is probable, not confirmed.
-   - Trends are therefore computed only after the last break: 2017–2025.
-2. **National trend.**
+1. **Rule changes in the series.** The class comes from the ratio of the home's energy to that of a *reference version of the same home* (Manual SCE, Eq. 162 and Tabela 108). A stricter reference worsens the class of an unchanged home; a looser one improves it.
+   - **January 2016, confirmed.** The monthly mean class jumps by +0.64 while floor area and CO₂ per m² stay flat. Portaria 349-B/2013, Tabela I.01, scheduled stricter reference U-values from 31 December 2015 (walls in zone I1 0.50 → 0.40 W/m²·°C, roofs 0.40 → 0.35, windows 2.90 → 2.80).
+   - **January 2017, probable.** A drop of 0.19 in one month; the timing matches Portaria 319/2016, whose tables are not held.
+   - **July 2021, known.** The 2020 regime (Decree-Law 101-D/2020, Portaria 138-I/2021, Manual SCE) took effect on 1 July 2021 and set the reference U-values back to their 2013 values (Manual SCE, Tabela 96: walls in I1 0.50). The mean class improves by about 0.09 between the quarters either side. The monthly change (−0.15) is below the detection threshold, so it is added by date. June 2021 also has a rush of certificates (15,445, against about 10,000 in a normal month).
+   - A large monthly change in November 2023 follows a temporary dip and is not a level shift.
+2. **National trend**, on the monthly mean class from January 2017, weighted by the certificates in each month, with uncertainty that allows for neighbouring months being alike.
    - Between 2017 and 2025, certificates in the good classes (A+ to B-) went from 10% to 13%, and those in the poor classes (E–F) from 33% to 30%.
-   - The average class improved by about 0.027 class steps a year, roughly one step in 37 years.
-   - Allowing for the smaller size of homes certified lately, and for region, changes this very little.
-3. **Per municipality.** A weighted straight-line trend in the yearly mean class.
-   - Its uncertainty is the larger of two estimates: one from sample sizes, one from year-to-year scatter.
-   - Municipalities need at least 30 certificates every year.
-   - A municipality is "improving" or "worsening" only when its 95% interval excludes zero: 64 improving, 6 worsening, 184 with no clear trend. About 13 would be flagged by chance alone.
-   - The map shows each municipality's class (improving, worsening, no clear trend). The trend adjusted toward the national one is in the data file (`slope_eb`).
+   - With a step at July 2021, the trend is −0.018 class steps a year (95% ± 0.009) and the step is −0.07. Without the step it would be −0.028: the rule change carried about a third of the earlier figure ("one step in about 37 years", now withdrawn).
+   - Under the current rules alone (July 2021 to September 2026): −0.013 a year, 95% interval −0.027 to +0.002, which includes zero. From January 2017 to June 2021: −0.026.
+   - Allowing for the smaller size of homes certified lately, and for region: −0.014 a year.
+3. **Per municipality.** A weighted straight-line trend in the mean class of 2017, 2018, 2019, 2020, the two halves of 2021, and 2022 to 2025, with a step at July 2021.
+   - Its uncertainty is the larger of two estimates: one from sample sizes, one from period-to-period scatter.
+   - Municipalities need at least 30 certificates in every period: 215 qualify.
+   - A municipality is "improving" or "worsening" only when its 95% interval excludes zero: 19 improving, 8 worsening, 188 with no clear trend. About 11 would be flagged by chance alone.
+   - The map shows each municipality's class (improving, worsening, no clear trend). The trend adjusted toward the national one is in the data file (`slope_eb`), and the step as `step`.
+4. **The energy classes page** uses only certificates issued from July 2021, under the current rules: 700,981 certificates for existing homes to September 2026.
 
 ::: details Alternatives considered
 
@@ -428,8 +454,10 @@ The risk can only be judged when both a roof and oriented windows are described:
 **Limits.**
 
 - This is a flow, not the stock; the mix of homes that change hands varies by year.
-- The cause of the two breaks still needs confirming against the amendments.
+- The cause of the January 2017 break still needs confirming against Portaria 319/2016.
+- The July 2021 regime changed other parts of the calculation too, so the step is the net effect of all of them.
 - 2026 is partial.
+- The class is relative and nominal: it compares the home with a reference version of itself, heated to 18 °C all day for the whole season; homes without heating are rated as if heated by electric heaters. It is not the energy a household uses.
 
 ---
 

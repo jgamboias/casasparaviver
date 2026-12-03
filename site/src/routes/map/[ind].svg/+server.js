@@ -46,7 +46,7 @@ export function GET({ params }) {
 <defs><pattern id="h" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><rect width="4" height="4" class="nd"/><line x1="0" y1="0" x2="0" y2="4" class="hl"/></pattern>
 <g id="m"><g class="parishes">${paths}</g><path class="dist" d="${g.districtMesh}"/></g></defs>
 <use href="#m"/>
-<rect class="frame${ind.madeira ? ' dash' : ''}" x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}"/>
+<rect class="frame" x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}"/>
 <text class="lab" x="${bx0 + 4}" y="${by0 + 11}">Madeira</text>
 ${insetSvg}
 </svg>`;

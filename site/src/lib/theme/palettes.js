@@ -25,7 +25,7 @@ function rules(c, ramp) {
     `.t{fill:url(#h)}.na{fill:${c.paper}}.nap{fill:${c.paper}}.nd{fill:${c.nodata}}.hl{stroke:${c.hatch};stroke-width:1}`,
     `.parishes path{stroke:${c.parish};stroke-width:.3}`,
     `.dist{fill:none;stroke:${c.district};stroke-width:.7}`,
-    `.frame{fill:none;stroke:${c.axis};stroke-width:.75}.frame.dash{stroke:${c.ink2};stroke-dasharray:4 3}`,
+    `.frame{fill:none;stroke:${c.axis};stroke-width:.75}`,
     `.lab{font:600 9px 'Schibsted Grotesk',system-ui,sans-serif;fill:${c.ink2}}`
   ].join('');
 }

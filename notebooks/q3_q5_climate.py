@@ -13,8 +13,8 @@
 #
 # **Q3.** Where do poor envelopes meet the coldest winters? Certified dwellings with uninsulated walls in winter zone I3
 # (and I2, because I3 holds only 2.7% of certificates).
-# **Q4.** Where will homes overheat? Uninsulated roofs and large south/west glazing in the hotter summer zones (V2/V3;
-# V3 alone for the strict version).
+# **Q4.** Where will homes overheat? Uninsulated roofs and high summer solar exposure of the windows in the hotter
+# summer zones (V2/V3; V3 alone for the strict version).
 # **Q5.** How sensitive is the picture to warming? If every summer zone shifts one class hotter (V1→V2, V2→V3), which
 # homes join the overheating-risk group? A what-if on today's zones, not a climate projection. As set up here it reduces
 # to a count of the risky envelopes already in zone V2 (section 4 shows why).
@@ -105,11 +105,18 @@ pd.concat({"winter": zones.zone_winter.value_counts(), "summer": zones.zone_summ
 #
 # ### 2a. Does insulation follow the climate?
 # If the stock had adapted to its climate, the coldest zone would have the best envelopes. Same element shares as Q1,
-# split by winter zone. Walls: lower reading (ambiguous class counts as insulated) and upper reading.
+# split by winter zone. Walls: not credited with insulation (`wall_uninsulated_high`, the certificate's reading) and,
+# beside it, recorded explicitly as uninsulated (`wall_uninsulated_low`).
+#
+# What the data can and can't show: the regulation's zone requirements are *levels* of insulation (U-values for new
+# and renovated buildings, tighter in I2 and I3), and before 1991 there were no requirements at all. A label that says
+# only "insulated or not" can't see thicker insulation in the cold zones. The question it can answer is whether walls
+# are *as often uninsulated* in the cold zones, which matters most for homes built before or under the first
+# regulation, where insulation, if any, was added by owners.
 #
 # Two corrections make the comparison fair:
 # - **Madeira is left out of the zone comparison.** Its certificates are all I1 and its certifiers rarely use the
-#   ambiguous wall class, which inflates the I1 "low" wall reading (q1_q2 §3).
+#   default wall type, which changes the I1 explicit wall reading (q1_q2 §3).
 # - **Age standardisation.** The interior (I2/I3) has older stock, so each zone's rates per construction period are
 #   re-weighted to the national (mainland) period mix (direct standardisation). The standardised figures are the ones to
 #   quote; the crude ones are kept beside them.
@@ -146,7 +153,14 @@ by_winter_std.index = [f"{z} (age-standardised)" for z in by_winter_std.index]
 i23 = ml.assign(zone_winter=ml.zone_winter.replace({"I2": "I2+I3", "I3": "I2+I3"}))
 i23_std = standardised(i23, "zone_winter", ["I1", "I2+I3"])
 display(pd.concat([by_winter, by_winter_std]).style.format("{:.1%}").format("{:,.0f}", subset=["n"], na_rep=""))
-i23_std.style.format("{:.1%}").set_caption("I1 against the two cold zones together, age-standardised (mainland)")
+display(i23_std.style.format("{:.1%}").set_caption("I1 against the two cold zones together, age-standardised (mainland)"))
+
+# Within the regulation's age groups, where the question means something: before 1991 (no thermal rules) and 1991–2005
+# (RCCTE 1990). Each group is age-standardised inside itself, as above.
+REG_GROUPS = {"before 1991": ["≤1945", "1946–1960", "1961–1970", "1971–1980", "1981–1990"],
+              "1991–2005": ["1991–1995", "1996–2000", "2001–2005"]}
+reg_cmp = pd.concat({g: standardised(i23[i23.period.isin(ps)], "zone_winter", ["I1", "I2+I3"]) for g, ps in REG_GROUPS.items()})
+reg_cmp
 
 # %% [markdown]
 # The same comparison within each construction period, I3 against I1 (mainland).
@@ -164,7 +178,7 @@ pd.concat([cell, cg, cnt], axis=1).style.format("{:.0%}").format("{:,.0f}", subs
 # %% [markdown]
 # ### 2b. Per parish
 #
-# For each parish, among its certificates **in zone I3**: how many have uninsulated walls (lower and upper reading), and
+# For each parish, among its certificates **in zone I3**: how many have walls without insulation in the certificate (and recorded explicitly as uninsulated), and
 # what share that is. The same for the two colder zones together (**I2 + I3**). Counts are certificates, not dwellings.
 # `show_*` needs at least `MIN_N` certificates with walls in that zone. Parishes that have certificates but none in the
 # cold zones are **not applicable** (`na_*`), which is different from "too few": the zone doesn't occur there.
@@ -198,8 +212,8 @@ print(f"parishes with any I2/I3 certificate: {q3.n_i23.gt(0).sum():,} · shown: 
 print(f"I3 certificates with uninsulated walls: {int(q3.i3_wall_count_low.sum()):,} (low) to {int(q3.i3_wall_count_high.sum()):,} (high)")
 
 # %% [markdown]
-# Where are most of them? Parishes ranked by the **count** of I3 certificates with uninsulated walls (upper reading,
-# because in I3 the ambiguous class is mostly post-1960 rendered walls with no stated insulation). Counts are
+# Where are most of them? Parishes ranked by the **count** of I3 certificates with walls without insulation in the certificate
+# (in I3 the default type is mostly post-1960 rendered walls with no documented insulation). Counts are
 # certificates, not dwellings.
 
 # %%
@@ -214,7 +228,7 @@ top.sort_values("i3_wall_count_high", ascending=False)[cols].head(15).style.form
 # %%
 c = q3.i3_wall_count_high.dropna().sort_values(ascending=False)
 cum = c.cumsum() / c.sum()
-print(f"half of I3 uninsulated-wall certificates (upper reading) sit in {(cum < .5).sum() + 1} parishes; 80% in {(cum < .8).sum() + 1}")
+print(f"half of I3 certificates with walls without insulation in the certificate sit in {(cum < .5).sum() + 1} parishes; 80% in {(cum < .8).sum() + 1}")
 by_dist = det[det.zone_winter == "I3"].groupby("Distrito").apply(shares, include_groups=False).sort_values("n", ascending=False)
 by_dist.style.format("{:.0%}").format("{:,.0f}", subset=["n"])
 
@@ -226,12 +240,15 @@ S = by_winter_std; S23 = i23_std
 print("\n".join([
     f"- Zone I3 holds {zt.loc[('winter', 'I3'), 'share']:.1%} of certificates ({int(zt.loc[('winter', 'I3'), 'certificates']):,}); "
     f"I2 + I3 {zt.loc[('winter', 'I2'), 'share'] + zt.loc[('winter', 'I3'), 'share']:.0%}.",
-    f"- Taking building age into account (mainland, age-standardised), the cold zones are not better insulated: uninsulated walls "
-    f"{S23.loc['I2+I3', 'wall_uninsulated_low']:.0%}–{S23.loc['I2+I3', 'wall_uninsulated_high']:.0%} in I2 + I3 against "
-    f"{S23.loc['I1', 'wall_uninsulated_low']:.0%}–{S23.loc['I1', 'wall_uninsulated_high']:.0%} in I1; single glazing "
-    f"{S23.loc['I2+I3', 'glass_single']:.0%} against {S23.loc['I1', 'glass_single']:.0%}.",
+    f"- Taking building age into account (mainland, age-standardised), walls are as often uninsulated in the cold zones: not credited with "
+    f"insulation {S23.loc['I2+I3', 'wall_uninsulated_high']:.0%} in I2 + I3 against {S23.loc['I1', 'wall_uninsulated_high']:.0%} in I1 "
+    f"(explicitly uninsulated {S23.loc['I2+I3', 'wall_uninsulated_low']:.0%} against {S23.loc['I1', 'wall_uninsulated_low']:.0%}); single glazing "
+    f"{S23.loc['I2+I3', 'glass_single']:.0%} against {S23.loc['I1', 'glass_single']:.0%}. Homes built before 1991: walls "
+    f"{reg_cmp.loc[('before 1991', 'I2+I3'), 'wall_uninsulated_high']:.0%} against {reg_cmp.loc[('before 1991', 'I1'), 'wall_uninsulated_high']:.0%}; "
+    f"1991–2005: {reg_cmp.loc[('1991–2005', 'I2+I3'), 'wall_uninsulated_high']:.0%} against {reg_cmp.loc[('1991–2005', 'I1'), 'wall_uninsulated_high']:.0%}. "
+    "The labels can't show how much insulation there is.",
     f"- {int(q3.i3_wall_count_low.sum()):,}–{int(q3.i3_wall_count_high.sum()):,} I3 certificates (not dwellings) have uninsulated walls; "
-    f"half of them (upper reading) are in {(cum < .5).sum() + 1} parishes.",
+    f"half of them are in {(cum < .5).sum() + 1} parishes.",
     f"- Only {q3.show_i3.sum():,} parishes have at least {MIN_N} I3 certificates with walls; I2 + I3 gives {q3.show_i23.sum():,}. "
     f"{q3.na_i23.sum():,} parishes have no cold-zone certificates at all (not applicable).",
 ]))
@@ -239,22 +256,35 @@ print("\n".join([
 # %% [markdown]
 # ## 3. Q4: where will homes overheat?
 #
-# ### 3a. Defining "large south/west glazing"
-# The certificate gives glazed area by orientation (m²) but no floor area, so "large" is set from the distribution.
-# Two problems with a single national threshold on the raw S/SW/W area:
-# - **Unoriented rows.** Some window rows of a certificate have no orientation, so their area is missing from the
-#   S/SW/W sum. `glass_sw_scaled` scales the oriented S/SW/W share up to the certificate's total glazed area.
+# ### 3a. Defining "high summer solar exposure"
+# The certificate gives glazed area by orientation (m²) but no floor area, so "high" is set from the distribution.
+#
+# **The measure follows the regulation.** The solar energy a window receives in the cooling season depends on its
+# orientation: the regulation tabulates it per NUTS III, June to September (Despacho 15793-F/2013, Tabela 05; the same
+# values in Manual SCE, Tabela 10). On the mainland, horizontal glazing (skylights) receives 785–865 kWh/m², east,
+# south-east, south-west and west 475–515, south only 405–425 (the high summer sun strikes a south façade at a steep
+# angle) and north 220–225. So each certificate gets a **summer solar exposure** (`solar_summer`, kWh) = Σ over
+# orientations of glazed area × the tabulated energy for its NUTS III (`pipeline/certificates.py`). An earlier version
+# summed only south, south-west and west glass ("the afternoon sun"); it left out east, south-east and skylights and
+# gave south the most weight, the reverse of the regulation. It is kept as a check. No shading and no glass type
+# (solar factor): the file has neither in a usable form, so this is exposure, not gains.
+#
+# Two further points:
+# - **Unoriented rows.** Some window rows of a certificate have no orientation. `solar_summer_scaled` scales the
+#   oriented exposure up to the certificate's total glazed area.
 # - **Unit size.** Houses (Edifício) have more glazing than flats (Fração), so an absolute threshold mostly flags
 #   houses. The threshold is therefore the **median within building type**.
 #
-# Default: `glass_sw_scaled` at or above the median of its building type. The national-median variants and the share-based
-# variant ("at least half of all glazing faces S/SW/W") are kept as sensitivity rows. The default was chosen for the unit
-# size argument above, not for its results; it happens to be the variant with the strongest income correlation (§3c),
-# so the whole range across variants is quoted wherever heat and income appear together.
+# Default: `solar_summer_scaled` at or above the median of its building type. The S/SW/W variants and the national-median
+# variant are kept as sensitivity rows, and the whole range across variants is quoted wherever heat and income appear
+# together.
 
 # %%
 o = det.has_orientation.eq(True)
 sws = det.glass_sw_scaled.where(o)
+sol = det.solar_summer_scaled.where(o)
+MED_SOL = sol.groupby(det.Tipo_Edificio).median()
+print("median summer solar exposure (kWh, June–September) by building type:", MED_SOL.round(0).to_dict())
 MED_TYPE = sws.groupby(det.Tipo_Edificio).median()
 MED_RAW, MED_SCALED, T67 = float(det.glass_sw.where(o).median()), float(sws.median()), float(sws.quantile(2 / 3))
 share_sw = (det.glass_sw / det.glass_area_oriented).where(o & det.glass_area_oriented.gt(0))
@@ -268,19 +298,22 @@ ax.legend(fontsize=8); ax.set_title("Diagnostic: S+SW+W glazed area per certific
 
 # %% [markdown]
 # ### 3b. The risk flag
-# A certificate is **at risk of overheating** when its main roof is uninsulated **and** its S/SW/W glazing is large,
-# and it is in summer zone V2 or V3. **Strict**: V3 only. The denominator is certificates with both a roof and oriented
+# A certificate is **at risk of overheating** when its main roof is uninsulated **and** its windows' summer solar
+# exposure is high, and it is in summer zone V2 or V3. **Strict**: V3 only. The denominator is certificates with both a roof and oriented
 # windows recorded (the flag can't be computed otherwise), in any summer zone, so V1 certificates count as not at risk.
 
 # %%
 base = det.roof.notna() & o
 roof_bad = det.roof.eq("uninsulated")
-large = {"type_median_scaled (default)": sws >= det.Tipo_Edificio.map(MED_TYPE),
-         "national_median_scaled": sws >= MED_SCALED,
-         "national_median_raw (previous)": det.glass_sw >= MED_RAW,
-         "top_tercile_scaled": sws >= T67,
-         "half_share": share_sw >= 0.5}
-DEFAULT = "type_median_scaled (default)"
+large = {"solar exposure, type median (default)": sol >= det.Tipo_Edificio.map(MED_SOL),
+         "solar exposure, national median": sol >= float(sol.median()),
+         "solar exposure, top tercile by type": sol >= det.Tipo_Edificio.map(sol.groupby(det.Tipo_Edificio).quantile(2 / 3)),
+         "S/SW/W area, type median (previous default)": sws >= det.Tipo_Edificio.map(MED_TYPE),
+         "S/SW/W area, national median": sws >= MED_SCALED,
+         "S/SW/W area, national median raw": det.glass_sw >= MED_RAW,
+         "S/SW/W area, top tercile": sws >= T67,
+         "half of glazing faces S/SW/W": share_sw >= 0.5}
+DEFAULT = "solar exposure, type median (default)"
 hot = det.zone_summer.isin(["V2", "V3"]); v3 = det.zone_summer.eq("V3"); v2 = det.zone_summer.eq("V2")
 det["heat_base"] = base
 det["heat_risk"] = base & roof_bad & large[DEFAULT] & hot
@@ -318,7 +351,7 @@ rz.style.format("{:.0%}")
 # and parishes whose assessable homes are all in V1 are not applicable (`na_heat_risk`).
 #
 # The flag is a conjunction of two ingredients that run in opposite directions across parishes: old rural stock has
-# uninsulated roofs and small windows, recent stock has large glazing and insulated roofs. Their correlation across
+# uninsulated roofs and small windows, recent stock has more (and more exposed) glazing and insulated roofs. Their correlation across
 # parishes is printed below. A conjunction of anti-correlated ingredients picks parishes "in the middle" and is
 # sensitive to the threshold, so every variant is compared (national level, rank correlation with the default, and
 # rank correlation with income).
@@ -376,7 +409,7 @@ ingred = pd.DataFrame({"roof_uninsulated": b_.groupby("code").roof.apply(lambda 
                        "large_glazing": large[DEFAULT][b_.index].groupby(b_.code).mean(),
                        "n": b_.groupby("code").size()})
 ingred = ingred[ingred.n >= MIN_N]
-print(f"Spearman across parishes, share uninsulated roof vs share large S/SW/W glazing: {rho(ingred.roof_uninsulated, ingred.large_glazing):+.2f}")
+print(f"Spearman across parishes, share uninsulated roof vs share high solar exposure: {rho(ingred.roof_uninsulated, ingred.large_glazing):+.2f}")
 print(f"each ingredient vs income: roof {rho(ingred.roof_uninsulated, income):+.2f}, large glazing {rho(ingred.large_glazing, income):+.2f}")
 
 shown = q4.index[q4.show_heat_risk]
@@ -408,7 +441,7 @@ top.sort_values("heat_risk_eb", ascending=False)[["name", "mun", "n_heat_risk", 
 # %%
 print("\n".join([
     f"- The flag can be computed for {base.sum():,} certificates ({base.mean():.0%} of all): those with a roof and oriented windows, mostly houses and top floors.",
-    f"- Of those, {nat_heat:.0%} are at risk (uninsulated roof + S/SW/W glazing at or above the median of their building type, in V2/V3); "
+    f"- Of those, {nat_heat:.0%} are at risk (uninsulated roof + summer solar exposure of the windows at or above the median of their building type, in V2/V3); "
     f"{nat_heat_strict:.0%} in V3 alone.",
     f"- The flag is fragile: its two ingredients are anti-correlated across parishes (Spearman {rho(ingred.roof_uninsulated, ingred.large_glazing):+.2f}). "
     f"Threshold choices move the national level between {sens['at risk (V2/V3)'].min():.0%} and {sens['at risk (V2/V3)'].max():.0%} "
@@ -429,9 +462,13 @@ print("\n".join([
 # the hottest-zone group if V2 summers became V3 summers. Under the V2/V3 definition only V1 certificates (under 1% of
 # certificates) can enter. Both are shown honestly as that, not as a projection.
 #
-# A non-trivial warming scenario would need the regulation's continuous variables (the reference summer temperature
-# per NUTS III plus the altitude correction, Despacho 15793-F/2013) to shift temperatures by +1 °C or +2 °C and score
-# how far above each threshold a place sits. Those tables are not held locally.
+# **Size of the exercise.** The summer zones are bands of the mean outdoor temperature of the cooling season, θext,v
+# (Manual SCE, Tabela 8; Despacho 15793-F/2013, Tabela 03): V1 ≤ 20 °C, V2 from 20 to 22 °C, V3 above 22 °C. V2 is a
+# 2 °C band, so moving V2 homes into V3 is a warming of about +2 °C or less, depending on where in the band they sit.
+#
+# A non-trivial warming scenario would shift θext,v by +1 °C or +2 °C and score how far above each threshold a place
+# sits. The reference temperature per NUTS III and its altitude slope are in the regulation (Tabela 05, now held), but
+# the altitude of each home is not in the certificate file, so the place's θext,v can't be rebuilt.
 
 # %%
 shift = {"V1": "V2", "V2": "V3", "V3": "V3"}
@@ -467,12 +504,13 @@ top.sort_values("heat_v2_exposed_eb", ascending=False)[["name", "mun", "n_heat_r
 # %%
 a_ = trans["V2/V3 definition (enter from V1)"]
 print("\n".join([
-    f"- {v2_count:,} certificates in zone V2 ({v2_share:.0%} of the base) already combine an uninsulated roof with large south/west glazing. "
+    f"- {v2_count:,} certificates in zone V2 ({v2_share:.0%} of the base) already combine an uninsulated roof with high summer solar exposure of the windows. "
     f"If V2 summers became V3 summers, they would join the {int(det.heat_risk_strict.sum()):,} at risk in V3 today.",
     "- That is the whole content of the one-class shift under the strict definition: the shifted flag equals today's V2/V3 flag.",
     f"- Under the V2/V3 definition only {a_['enters']:,} certificates enter (all from V1).",
-    "- V3 has no class above it, so the hottest places can't get worse in this framing. A real warming scenario needs the regulation's "
-    "temperature tables (not held).",
+    "- V2 is a 2 °C band (20–22 °C mean summer temperature), so the shift is a warming of about 2 °C at most for V2 homes.",
+    "- V3 has no class above it, so the hottest places can't get worse in this framing. A real warming scenario needs each home's altitude "
+    "(not in the certificate file) to rebuild its summer temperature from the regulation's table.",
 ]))
 
 # %% [markdown]
@@ -520,12 +558,12 @@ sens.round(4).rename_axis("threshold").to_csv(OUT / "figures/q4_sensitivity.csv"
 rz.round(4).rename_axis("period").to_csv(OUT / "figures/q4_roof_zone_period.csv")
 trans.rename_axis("group").to_csv(OUT / "figures/q5_transition.csv")
 log_sensitivity(OUT / "figures/sensitivity.csv", "q3_q5",
-                [{"indicator": "overheating risk", "choice": f"large S/SW/W glazing: {k}", "value": "default" if k == DEFAULT else "",
+                [{"indicator": "overheating risk", "choice": f"high glazing exposure: {k}", "value": "default" if k == DEFAULT else "",
                   "metric": "share", "result": r["at risk (V2/V3)"], "rho_vs_default": r.rho_vs_default} for k, r in sens.iterrows()]
                 + [{"indicator": "cold-zone walls (I2+I3)", "choice": f"comparison: {lab}", "value": "",
                     "metric": "share", "result": v, "rho_vs_default": np.nan}
-                   for lab, v in [("crude I2+I3, high reading", nat_i23.wall_uninsulated_high),
-                                  ("age-standardised I2+I3, high reading", i23_std.loc["I2+I3", "wall_uninsulated_high"])]])
+                   for lab, v in [("crude I2+I3, not credited with insulation", nat_i23.wall_uninsulated_high),
+                                  ("age-standardised I2+I3, not credited with insulation", i23_std.loc["I2+I3", "wall_uninsulated_high"])]])
 
 facts = {
     "built": NOW(), "build_id": BUILD_ID, "notebook": "notebooks/q3_q5_climate.ipynb", "min_n": MIN_N, "min_n_eb": MIN_N_EB,
@@ -537,7 +575,13 @@ facts = {
     "i1_std_low": round(float(i23_std.loc["I1", "wall_uninsulated_low"]), 4), "i1_std_high": round(float(i23_std.loc["I1", "wall_uninsulated_high"]), 4),
     "i3_wall_count_low": int(q3.i3_wall_count_low.sum()), "i3_wall_count_high": int(q3.i3_wall_count_high.sum()),
     "i3_half_parishes": int((cum < .5).sum() + 1),
+    "heat_solar_kwh_edificio": int(round(float(MED_SOL["Edifício"]), -1)), "heat_solar_kwh_fracao": int(round(float(MED_SOL["Fração"]), -1)),
     "heat_large_sw_m2_edificio": round(float(MED_TYPE["Edifício"]), 1), "heat_large_sw_m2_fracao": round(float(MED_TYPE["Fração"]), 1),
+    "heat_risk_previous_rule": round(float(sens.loc["S/SW/W area, type median (previous default)", "at risk (V2/V3)"]), 4),
+    "heat_rho_previous_rule": round(float(sens.loc["S/SW/W area, type median (previous default)", "rho_vs_default"]), 2),
+    # Q3 within the regulation's age groups (mainland, standardised inside each group): not credited with insulation
+    **{f"q3_{g.replace(' ', '').replace('–', '_')}_{z.replace('+', '')}": round(float(reg_cmp.loc[(g, z), "wall_uninsulated_high"]), 4)
+       for g in REG_GROUPS for z in ["I1", "I2+I3"]},
     "heat_base": int(base.sum()), "heat_base_share": round(float(base.mean()), 4),
     "heat_risk": round(float(nat_heat), 4), "heat_risk_strict": round(float(nat_heat_strict), 4),
     "heat_risk_count": int(det.heat_risk.sum()), "heat_risk_strict_count": int(det.heat_risk_strict.sum()),
@@ -596,9 +640,9 @@ for i, (col, z, cols, lab) in enumerate([("zone_winter", ["I1", "I2", "I3"], ZW,
 # design; the subtitle has to say so.
 
 # %%
-fr = V.Frame("Nas zonas de inverno mais frio, a maioria das paredes não tem isolamento",
-             "Parte dos certificados nas zonas I2 e I3 cuja parede predominante não tem isolamento (leitura máxima: inclui a "
-             "categoria ambígua), estimada com aproximação ao município. No site, as freguesias sem certificados nessas zonas ficam em branco.",
+fr = V.Frame("Paredes sem isolamento no certificado nas zonas de inverno mais frio (I2 e I3), por freguesia",
+             "Parte dos certificados nas zonas I2 e I3 cuja parede predominante não tem isolamento no certificado (inclui o "
+             "tipo de parede por defeito), estimada com aproximação ao município. No site, as freguesias sem certificados nessas zonas ficam em branco.",
              SRC, body_h=V.map_height(G, 470), legend=V.ramp_legend())
 V.choropleth(fr, G, par.i23_wall_high_eb.where(~par.na_i23.eq(True)), par.show_i23_wall_high_eb.eq(True));
 

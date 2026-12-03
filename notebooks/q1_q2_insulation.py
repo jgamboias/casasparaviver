@@ -14,8 +14,9 @@
 # **Q1.** Where are the worst-insulated homes? Per parish, the share of certified dwellings with single glazing,
 # uninsulated walls or an uninsulated roof. Each element has its own denominator.
 # **Q2.** Is it just building age? Within each construction period, how much does insulation differ between parishes?
-# Where has old housing been upgraded, and where is newer housing still poor? Tests the archetype bands (pre-1960
-# masonry, 1960–80 concrete frame, 1980–2006 cavity wall). BGRI 2021 construction bands weight by the real stock.
+# Where has old housing been upgraded, and where is newer housing still poor? Tests age groups set by the thermal
+# regulation (before 1961, 1961–90 before the first regulation, 1991–2005 under RCCTE 1990, 2006–13 under RCCTE 2006,
+# 2014 on under REH/SCE). BGRI 2021 construction bands weight by the real stock.
 #
 # Inputs: ADENE SCE characteristics (valid residential certificates, Feb 2026 release), INE 0011500 (2013 parish list),
 # BGRI 2021 (stock by construction band, parish geometry). Outputs go to `site/static/data/` (the data contract).
@@ -78,9 +79,17 @@ un.head(10).reset_index()
 # ## 2. Envelope flags per certificate
 #
 # One class per certificate and element: the class covering the largest area (ties go to the worse class).
-# Walls: insulated / uninsulated / **ambiguous** ("Parede simples ou duplas rebocadas (posterior a 1960)", which
-# doesn't say). Roofs: insulated / uninsulated. Glazing: single / multiple (double + triple) / other.
+# Walls: insulated / uninsulated / **default** ("Parede simples ou duplas rebocadas (posterior a 1960)", coded
+# `ambiguous`). Roofs: insulated / uninsulated. Glazing: single / multiple (double + triple) / other.
 # Certificates whose element rows all lack an area take the worst class through the tie rule; they are counted here.
+#
+# **What the default wall type is.** «Parede simples ou dupla rebocada posterior a 1960» is a row of the regulation's
+# table of *default* U-values for walls (Manual SCE, Tabela 25, p. 53: U 2.20 to 0.96 W/m²·°C for 11–35 cm), used
+# "in the absence of better information" (§7.1.3.1). Every U in that row is a wall without insulation, and "single or
+# double" is about the number of brick leaves. So the certificate computes such a wall, and the energy class, as
+# uninsulated; what the label leaves open is whether the wall *is* uninsulated or its insulation *could not be
+# documented*. The 2013 regime had no published default table with this wording; the label is used at the same rate
+# before and after July 2021, and its link to a default U before 2021 is an inference (to be confirmed with ADENE).
 
 # %%
 cov = pd.Series({e: det[e].notna().mean() for e in ["wall", "glass", "roof"]}, name="coverage")
@@ -105,13 +114,17 @@ ct.map("{:.0%}".format)
 # %% [markdown]
 # ## 3. Q1: national picture
 #
-# Walls are reported as a **range**: lower bound counts the ambiguous class as insulated, upper bound as uninsulated.
-# A third reading drops ambiguous certificates from the denominator ("known walls only").
+# **Walls.** The wall indicator is `wall_uninsulated_high`: main wall **not credited with insulation in the certificate**
+# (recorded as uninsulated, or with the regulation's default value for an uninsulated rendered wall). It is the wall
+# the energy class was computed with. Its two parts are kept as columns: `wall_uninsulated_low` (recorded explicitly as
+# uninsulated) and `wall_ambiguous` (the default type). A third reading drops default-type certificates from the
+# denominator ("known walls only"). Section 3b estimates how many default-type walls are physically uninsulated.
 #
-# **Combined ("or") indicator**, `any_weak_low` / `any_weak_high`: share of certificates with at least one weak element
-# (uninsulated wall, single glazing or uninsulated roof) among certificates with at least one element recorded. It can
-# only see elements that were recorded, so it is a lower bound where windows or roofs are missing; it is published with
-# `glass_coverage` and `roof_coverage` beside it.
+# **Combined ("or") indicator**, `any_weak_high`: share of certificates with at least one weak element (wall not
+# credited with insulation, single glazing or uninsulated roof) among certificates with at least one element recorded.
+# `any_weak_low` counts only explicitly uninsulated walls and is kept in the data file. It can only see elements that
+# were recorded, so it is a lower bound where windows or roofs are missing; it is published with `glass_coverage` and
+# `roof_coverage` beside it.
 
 # %%
 def sdiv(a, b):
@@ -144,31 +157,96 @@ nat = q1_shares(det)
 nat.to_frame("Portugal (mainland + Madeira)").T.style.format("{:.1%}").format("{:,.0f}", subset=["n", "n_wall", "n_glass", "n_roof", "n_any"])
 
 # %% [markdown]
+# ### 3b. How many default-type walls are physically uninsulated?
+#
+# The certificate counts the default wall type as uninsulated. What the walls physically are can only be estimated:
+# 1. **Construction period.** Before 1991 there was no thermal regulation (RCCTE, DL 40/90): insulation is rare unless
+#    added later, and added insulation (ETICS, an inner lining) is visible and would be recorded with an «… com
+#    isolamento» label. From 2006 (RCCTE 2006) insulation was unavoidable in practice. A **period bracket** counts the
+#    default type as uninsulated before 1991 and as insulated from 2006, and lets 1991–2005 go either way.
+# 2. **The other elements of the same certificate**, within a period (mainland): do default-type certificates look, on
+#    roofs and windows, like explicitly uninsulated ones or like insulated ones? The "uninsulated-like" share is the
+#    mixing weight x in p_default = x·p_uninsulated + (1 − x)·p_insulated. It assumes the link between walls and the
+#    other elements is the same in every group, which this file can't check.
+# 3. **Madeira**, where certifiers rarely use the default type and write out the wall they find.
+#
+# Also counted: walls whose label contradicts the construction period.
+
+# %%
+PRE1991 = ["≤1945", "1946–1960", "1961–1970", "1971–1980", "1981–1990"]
+Y91_05 = ["1991–1995", "1996–2000", "2001–2005"]
+w_ = det[det.wall.notna()]
+un_, amb_ = w_.wall.eq("uninsulated"), w_.wall.eq("ambiguous")
+bracket = {"lo": float((un_ | (amb_ & w_.period.isin(PRE1991))).mean()),
+           "hi": float((un_ | (amb_ & w_.period.isin(PRE1991 + Y91_05))).mean())}
+print(f"walls not credited with insulation {nat.wall_uninsulated_high:.1%}; physically uninsulated, period bracket "
+      f"{bracket['lo']:.1%} to {bracket['hi']:.1%} (default type before 1991 counted uninsulated; 1991–2005 either way)")
+
+ml_w = det[~det.madeira & det.wall.notna()]
+share_of = lambda s, v: (s == v).sum() / s.notna().sum() if s.notna().any() else np.nan
+co = ml_w.groupby(["period", "wall"]).agg(n=("wall", "size"), single_glazing=("glass", lambda s: share_of(s, "single")),
+                                          uninsulated_roof=("roof", lambda s: share_of(s, "uninsulated")))
+co = co.reindex(PERIOD_ORDER, level=0)
+mixw = {}
+for p_, g_ in co.groupby(level=0):
+    g_ = g_.droplevel(0)
+    if not {"ambiguous", "uninsulated", "insulated"} <= set(g_.index) or g_.loc["ambiguous", "n"] < 1000:
+        continue
+    mixw[p_] = {e: (g_.loc["ambiguous", e] - g_.loc["insulated", e]) / (g_.loc["uninsulated", e] - g_.loc["insulated", e])
+                for e in ["single_glazing", "uninsulated_roof"]}
+mixw = pd.DataFrame(mixw).T.rename(columns=lambda c: f"uninsulated-like, from {c.replace('_', ' ')}")
+display(co.style.format({"n": "{:,.0f}", "single_glazing": "{:.1%}", "uninsulated_roof": "{:.1%}"})
+        .set_caption("mainland, by period and main-wall class: single glazing and uninsulated roofs"))
+display(mixw.style.format("{:.0%}").set_caption("default-type certificates: weight on the explicitly uninsulated profile"))
+
+M_P = ["1961–1970", "1971–1980", "1981–1990", "1991–1995", "1996–2000", "2001–2005"]
+mad_w = det[det.madeira & det.wall.notna() & det.period.isin(M_P)]
+mad_by_p = mad_w.groupby("period").wall.value_counts(normalize=True).unstack().reindex(M_P)
+madeira_un = float(mad_w.wall.eq("uninsulated").mean())
+print(f"Madeira, 1961–2005: default type {mad_w.wall.eq('ambiguous').mean():.1%}; explicitly uninsulated {madeira_un:.1%} "
+      f"(by period {mad_by_p.uninsulated.min():.0%}–{mad_by_p.uninsulated.max():.0%}); insulated {mad_w.wall.eq('insulated').mean():.1%}")
+
+PRE_LBL, POST_LBL = "Parede simples rebocadas (anteriores a 1960)", "Parede simples ou duplas rebocadas (posterior a 1960)"
+after60 = [p for p in PERIOD_ORDER if p not in ("≤1945", "1946–1960")]
+contra = (w_.wall_solution.eq(PRE_LBL) & w_.period.isin(after60)) | (w_.wall_solution.eq(POST_LBL) & w_.period.isin(["≤1945"]))
+contra_1946_60 = w_.wall_solution.eq(POST_LBL) & w_.period.eq("1946–1960")   # the band includes 1960 itself: kept apart
+print(f"main-wall label contradicts the period: {int(contra.sum()):,} certificates ({contra.mean():.1%} of those with walls); "
+      f"«posterior a 1960» in 1946–1960 (a band that ends in 1960): {int(contra_1946_60.sum()):,} ({contra_1946_60[w_.period.eq('1946–1960')].mean():.0%} of that band)")
+
+# %% [markdown]
 # ### Does missing window data bias single glazing?
 #
-# 23% of certificates have no window rows, and that gap is concentrated in old buildings. Within each construction
-# period, compare certificates with and without window rows on the wall indicator (low reading). If the no-window
-# group has worse walls, the single-glazing share is likely understated where coverage is low.
+# 23% of certificates have no window rows. Every home has windows, so these are gaps in the file. The gap is
+# concentrated in old buildings and in the earliest certificates in the file (the certificate ID rises with the issue
+# date; `vintage` "2016–17" is ID < 25 million). Within each construction period, compare certificates with and
+# without window rows on explicitly uninsulated walls. If the no-window group has worse walls, the single-glazing share
+# is likely understated where coverage is low.
 
 # %%
 det["has_glass"] = det.glass.notna()
 bias = det.groupby(["period", "has_glass"]).wall.apply(lambda s: (s == "uninsulated").mean()).unstack().reindex(PERIOD_ORDER)
 bias.columns = ["no window rows", "with window rows"]
 bias["coverage"] = det.groupby("period").has_glass.mean().reindex(PERIOD_ORDER)
-bias.style.format("{:.0%}")
+display(bias.style.format("{:.0%}"))
+vint = pd.DataFrame({"certificates": det.groupby("vintage").size(), "describe windows": det.groupby("vintage").has_glass.mean(),
+                     "single glazing (with windows)": det[det.has_glass].groupby("vintage").glass.apply(lambda s: s.eq("single").mean()),
+                     "share of all certificates without windows": det[~det.has_glass].vintage.value_counts(normalize=True)})
+vint.style.format({"certificates": "{:,.0f}", "describe windows": "{:.1%}", "single glazing (with windows)": "{:.1%}",
+                   "share of all certificates without windows": "{:.1%}"}).set_caption("by issue-date band (certificate ID)")
 
 # %% [markdown]
 # **Period-adjusted single glazing (imputed).** Certificates without window rows get the single-glazing rate of
-# certificates *with* windows in the same parish and period (falling back to município × period when the parish has
-# fewer than 10 such certificates, then to national × period). This corrects for windows missing more often in old
-# stock. It assumes that, within a parish and period, missing windows are like recorded ones, which the wall
-# comparison above suggests is optimistic, so the imputed value is still a lower bound.
+# certificates *with* windows in the same parish, period and issue-date band (falling back to município × period ×
+# band, then national × period × band, then national × period, each needing at least 10 certificates). This corrects
+# for windows missing more often in old stock and in early certificates. It assumes that, within a cell, missing
+# windows are like recorded ones, which the wall comparison above suggests is optimistic, so the imputed value is still
+# a lower bound.
 
 # %%
 def impute_glass(df, min_cell=10):
     d = df.assign(single=df.glass.eq("single").astype(float).where(df.glass.notna()), mun=df.mun_code)
     rates = {}
-    for keys in (["code", "period"], ["mun", "period"], ["period"]):
+    for keys in (["code", "period", "vintage"], ["mun", "period", "vintage"], ["period", "vintage"], ["period"]):
         g = d.dropna(subset=["single"]).groupby(keys).single.agg(["mean", "size"])
         rates[tuple(keys)] = g["mean"].where(g["size"] >= min_cell)
     fill = pd.Series(np.nan, index=d.index)
@@ -286,7 +364,7 @@ par[par.n_glass.fillna(0) >= 100].sort_values("glass_single_eb", ascending=False
 # %%
 both = par[par.show_glass.fillna(False) & par.show_roof.fillna(False)]
 agree = both[["wall_uninsulated_low", "wall_uninsulated_high", "wall_uninsulated_known", "glass_single", "roof_uninsulated"]].corr("spearman")
-agree_pairs = [agree.loc["glass_single", "wall_uninsulated_low"], agree.loc["glass_single", "roof_uninsulated"], agree.loc["wall_uninsulated_low", "roof_uninsulated"]]
+agree_pairs = [agree.loc["glass_single", "wall_uninsulated_high"], agree.loc["glass_single", "roof_uninsulated"], agree.loc["wall_uninsulated_high", "roof_uninsulated"]]
 agree.round(2)
 
 # %% [markdown]
@@ -298,13 +376,15 @@ mad = dist.loc["FUNCHAL"]; mainland_amb = det.loc[~det.madeira, "wall"].eq("ambi
 print("\n".join([
     f"- Single glazing: {nat.glass_single:.0%} of certificates with windows ({nat.n_glass:,.0f}; window coverage {nat.glass_coverage:.0%}).",
     f"- Uninsulated roof: {nat.roof_uninsulated:.0%} of certificates with a roof ({nat.n_roof:,.0f}; roof coverage {nat.roof_coverage:.0%}).",
-    f"- Uninsulated walls: {nat.wall_uninsulated_low:.0%} to {nat.wall_uninsulated_high:.0%}; {nat.wall_ambiguous:.0%} of certificates have the ambiguous class as main wall.",
-    f"- At least one weak element (or): {nat.any_weak_low:.0%} to {nat.any_weak_high:.0%} of certificates.",
+    f"- Walls not credited with insulation: {nat.wall_uninsulated_high:.0%} ({nat.wall_uninsulated_low:.0%} recorded as uninsulated, "
+    f"{nat.wall_ambiguous:.0%} with the default type). Physically uninsulated, by the period bracket: {bracket['lo']:.0%}–{bracket['hi']:.0%}.",
+    f"- At least one weak element (or): {nat.any_weak_high:.0%} of certificates ({nat.any_weak_low:.0%} counting only explicitly uninsulated walls).",
     f"- Missing windows are not neutral: in 1961–2005, certificates without window rows have uninsulated walls "
     f"{b['no window rows'].min():.0%}–{b['no window rows'].max():.0%} vs {b['with window rows'].min():.0%}–{b['with window rows'].max():.0%} with windows. "
     f"Single glazing is likely understated where window coverage is low.",
-    f"- Madeira records walls differently: ambiguous class {mad.wall_ambiguous:.0%} of certificates vs {mainland_amb:.0%} on the mainland, "
-    f"so wall comparisons between Madeira and the mainland reflect classification practice as well as buildings.",
+    f"- Madeira records walls explicitly: default type {mad.wall_ambiguous:.0%} of certificates vs {mainland_amb:.0%} on the mainland. "
+    f"Its share not credited with insulation ({mad.wall_uninsulated_high:.0%}) is comparable with the mainland's ({nat.wall_uninsulated_high:.0%}); "
+    f"in 1961–2005 homes {madeira_un:.0%} of its walls are explicitly uninsulated.",
     f"- Parishes with a value (≥{MIN_N} certificates): walls {par.show_wall.sum():,}, glazing {par.show_glass.sum():,}, roofs {par.show_roof.sum():,}, combined {par.show_any.sum():,} of {len(par):,}.",
     f"- The three elements draw similar, not identical, maps: Spearman {min(agree_pairs):.2f}–{max(agree_pairs):.2f} between parishes.",
     f"- Imputing missing windows by parish × period barely moves single glazing ({nat_imputed:.1%} over all certificates, {nat.glass_single:.1%} among those "
@@ -403,7 +483,7 @@ def shrunk_residual(g, min_n=1):
     g.attrs["signal_sd"] = np.sqrt(max(s2 - binom, 0)); g.attrs["prior_m"] = M
     return g
 
-shr = {k: shrunk_residual(adj[k]) for k in ["glass_single", "roof_uninsulated", "wall_uninsulated_low"]}
+shr = {k: shrunk_residual(adj[k]) for k in ["glass_single", "roof_uninsulated", "wall_uninsulated_high"]}
 pd.DataFrame({k: {"between-parish SD of the age-adjusted effect (points)": v.attrs["signal_sd"] * 100,
                   "expected by chance per side (2.5% of parishes)": round(0.025 * len(v)),
                   "parishes clearly worse than age predicts (lower bound > 0)": int((v.resid_lo > 0).sum()),
@@ -562,24 +642,26 @@ for k in ["old_upgraded_glass", "old_upgraded_wall", "new_poor_glass", "new_poor
     display(top.style.format({"share": "{:.0%}"}).set_caption(k + " (parishes with ≥100 certificates in the cohort)"))
 
 # %% [markdown]
-# ### 4e. Do the archetype bands hold?
+# ### 4e. Do the age groups hold?
 #
-# The study assumes three archetypes: **pre-1960 masonry**, **1960–80 concrete frame**, **1980–2006 cavity wall**, plus
-# post-2006. Two tests:
-# 1. **Construction type by period**: if the archetypes are right, single walls and masonry types should dominate
-#    before 1960, and double (cavity) walls should take over from the 1980s.
-# 2. **Steps at the boundaries**: insulation shares should change *between* archetypes and stay roughly flat *within*
-#    them. Measured as the share of the across-period variance (certificate-weighted) that the archetype grouping
-#    explains, per element. Close to 100% = the bands capture the age effect; low = the real breaks fall elsewhere.
-#
-# SCE periods map onto the archetypes as: ≤1945, 1946–60 → masonry; 1961–70, 1971–80 → concrete frame;
-# 1981–90, 1991–95, 1996–2000, 2001–05 → cavity wall; "após 2006", 2006–10, 2011–13, 2014–20, "após 2021" → post-2006.
+# The age groups follow the breaks of the thermal regulation, not construction methods: **before 1961** (masonry and
+# early concrete frame; the SCE wall labels split at 1960), **1961–1990** (concrete frame and brick, before the first
+# thermal regulation, RCCTE, DL 40/90), **1991–2005** (RCCTE 1990), **2006–2013** (RCCTE 2006, DL 80/2006) and
+# **2014 on** (REH 2013 and the 2021 SCE). Portaria 349-B/2013, Tabela I.04, itself sets different limits for buildings
+# from before 1960, 1960–1990 and after 1990. The open-ended "após 2006" (2006 to today) fits none and is left out.
+# Two tests:
+# 1. **Construction type by period**: single walls and masonry types should dominate before 1961; double walls should
+#    spread later.
+# 2. **Steps at the boundaries**: insulation shares should change *between* groups and stay roughly flat *within*
+#    them. Measured as the share of the across-period variance (certificate-weighted) that the grouping explains, per
+#    element. Close to 100% = the groups capture the age effect; low = the real breaks fall elsewhere.
 
 # %%
-ARCH = {**dict.fromkeys(["≤1945", "1946–1960"], "1 masonry (≤1960)"),
-        **dict.fromkeys(["1961–1970", "1971–1980"], "2 concrete frame (1961–80)"),
-        **dict.fromkeys(["1981–1990", "1991–1995", "1996–2000", "2001–2005"], "3 cavity wall (1981–2005)"),
-        **dict.fromkeys(["após 2006", "2006–2010", "2011–2013", "2014–2020", "após 2021"], "4 post-2006")}
+ARCH = {**dict.fromkeys(["≤1945", "1946–1960"], "1 before 1961"),
+        **dict.fromkeys(["1961–1970", "1971–1980", "1981–1990"], "2 1961–1990 (no thermal rules)"),
+        **dict.fromkeys(["1991–1995", "1996–2000", "2001–2005"], "3 1991–2005 (RCCTE 1990)"),
+        **dict.fromkeys(["2006–2010", "2011–2013"], "4 2006–2013 (RCCTE 2006)"),
+        **dict.fromkeys(["2014–2020", "após 2021"], "5 2014 on (REH, SCE)")}   # "após 2006": open-ended, no group
 det["archetype"] = det.period.map(ARCH)
 
 sol = det.wall_solution.fillna("")
@@ -594,11 +676,14 @@ explicit = det[det.wall_build.notna() & det.wall_build.ne("single or double (amb
 wall_explicit = pd.DataFrame({"ambiguous share": det[det.wall_build.notna()].groupby("period").wall_build.apply(lambda s: s.eq("single or double (ambiguous)").mean()),
                               "double among explicit types": explicit.groupby("period").wall_build.apply(lambda s: s.eq("double / cavity").mean()),
                               "explicit certificates": explicit.groupby("period").size()}).reindex(PERIOD_ORDER)
-wall_explicit.style.format({"ambiguous share": "{:.0%}", "double among explicit types": "{:.0%}", "explicit certificates": "{:,.0f}"})
+wall_ins_explicit = det[det.wall.isin(["insulated", "uninsulated"])].groupby("period").wall.apply(lambda s: s.eq("insulated").mean()).reindex(PERIOD_ORDER)
+wall_explicit["insulated among explicit types"] = wall_ins_explicit
+wall_explicit.style.format({"ambiguous share": "{:.0%}", "double among explicit types": "{:.0%}", "insulated among explicit types": "{:.0%}",
+                            "explicit certificates": "{:,.0f}"})
 
 def archetype_r2(df, elem, bad):
     d = df.dropna(subset=[elem, "period"]).assign(b=lambda x: x[elem].isin(bad))
-    pr = d.groupby("period").agg(rate=("b", "mean"), n=("b", "size"))
+    pr = d[d.period.isin(ARCH)].groupby("period").agg(rate=("b", "mean"), n=("b", "size"))
     pr["arch"] = pr.index.map(ARCH)
     pr["arch_rate"] = pr.groupby("arch").apply(lambda g: (g.rate * g.n).sum() / g.n.sum(), include_groups=False).reindex(pr.arch).values
     w = pr.n / pr.n.sum(); mu = (w * pr.rate).sum()
@@ -609,7 +694,7 @@ display(arch_tbl[["n", "wall_uninsulated_low", "wall_uninsulated_high", "glass_s
         .style.format("{:.0%}").format("{:,.0f}", subset=["n"]))
 arch_r2 = {k: archetype_r2(det, e, b) for e, b, k in [("glass", ["single"], "glass_single"), ("roof", ["uninsulated"], "roof_uninsulated"),
                                                       ("wall", ["uninsulated"], "wall_uninsulated_low"), ("wall", ["uninsulated", "ambiguous"], "wall_uninsulated_high")]}
-pd.Series(arch_r2, name="across-period variance explained by the 4 archetypes").map("{:.0%}".format)
+pd.Series(arch_r2, name="across-period variance explained by the 5 age groups").map("{:.0%}".format)
 
 # %% [markdown]
 # Within each archetype, how much do parishes differ? Same overdispersion test as 4b, with archetypes as the cells.
@@ -636,19 +721,34 @@ pd.concat(wa, axis=1).style.format("{:.2f}")
 # certificates in that band, else the município's (also ≥ 10), else the distrito's. `*_stock_coverage` is the share of
 # the parish's buildings whose band got a rate; the stock value is published only when it is at least 80% and the
 # parish is shown for that element. **Caveat:** BGRI counts *buildings*, not dwellings, so a block of flats weighs the
-# same as a house. Certificates "após 2021" are outside the census stock and drop out. "após 2006" is assigned to
-# the 2001–2010 band, although part of it is later.
+# same as a house. Certificates "após 2021" are outside the census stock and drop out. "após 2006" is an open-ended
+# SCE label (2006 to today): each such certificate is split over the bands 2001–2010 and 2011–2021, and the part
+# after the census, pro rata to its município's certificates in 2006–2010, 2011–2013, 2014–2020 and "após 2021"
+# (`pipeline/census.band_weights`); counts and rates below are weighted accordingly.
 
 # %%
 geo = bgri_parishes([RAW / "bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg", RAW / "bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg"])
 print(f"BGRI parishes {len(geo):,} · all in INE list: {set(geo.index) <= set(ine.code)} · INE not in BGRI: {len(set(ine.code) - set(geo.index))}")
 
+from pipeline.census import band_weights
+BW = band_weights(det)          # certificate × census band, weight w ("após 2006" split over bands)
+print("certificates 'após 2006' split over bands:", BW[BW.row.isin(det.index[det.period.eq("após 2006")])].groupby("band").w.sum().round(0).to_dict())
+
+def weighted(df, elem):
+    """Rows of `df` with an element class and a parish, one per certificate × census band, with weight w."""
+    d = df.dropna(subset=["code", elem]).drop(columns=["band"])
+    return BW.merge(d, left_on="row", right_index=True)
+
 def band_rates(df, elem, bad, min_band=10, by=("band",)):
-    """Rate per parish × cell with fallback parish → município → distrito (each needs ≥ min_band certificates)."""
-    d = df.dropna(subset=["code", elem, "band"]).assign(b=lambda x: x[elem].isin(bad), mun=lambda x: x.code.str[:4], dist=lambda x: x.code.str[:2])
+    """Rate per parish × cell with fallback parish → município → distrito (each needs ≥ min_band certificates,
+    counted with the band weights)."""
+    d = weighted(df, elem).assign(b=lambda x: x[elem].isin(bad).astype(float), mun=lambda x: x.code.str[:4], dist=lambda x: x.code.str[:2])
+    d["wb"] = d.w * d.b
     by = list(by)
-    return {lvl: d.groupby([lvl] + by).b.agg(["mean", "size"]).pipe(lambda g: g["mean"].where(g["size"] >= min_band))
-            for lvl in ["code", "mun", "dist"]}
+    def rate(lvl):
+        g = d.groupby([lvl] + by)[["wb", "w"]].sum()
+        return (g.wb / g.w).where(g.w >= min_band)
+    return {lvl: rate(lvl) for lvl in ["code", "mun", "dist"]}
 
 def stock_weighted(df, elem, bad, min_band=10, weights=None):
     """weights: parish × band table of the stock (default: BGRI buildings, `geo[BANDS]`)."""
@@ -665,14 +765,14 @@ def stock_weighted(df, elem, bad, min_band=10, weights=None):
     return val, covg, t
 
 sw, nat_stock_all = {}, {}
-for key, elem, bad in [("glass_single", "glass", ["single"]), ("wall_uninsulated_low", "wall", ["uninsulated"]), ("roof_uninsulated", "roof", ["uninsulated"])]:
+for key, elem, bad in [("glass_single", "glass", ["single"]), ("wall_uninsulated_high", "wall", ["uninsulated", "ambiguous"]), ("roof_uninsulated", "roof", ["uninsulated"])]:
     v, c, t = stock_weighted(det, elem, bad)
     sw[f"{key}_stock"], sw[f"{key}_stock_coverage"] = v, c
     has = t.rate.notna()
     nat_stock_all[key] = (t.rate * t.bld)[has].sum() / t.bld[has].sum()   # same weights as the parish sums
 sw = pd.DataFrame(sw)
 par = par.join(sw)
-for key, e in [("glass_single", "glass"), ("wall_uninsulated_low", "wall"), ("roof_uninsulated", "roof")]:
+for key, e in [("glass_single", "glass"), ("wall_uninsulated_high", "wall"), ("roof_uninsulated", "roof")]:
     par[f"{key}_stock"] = par[f"{key}_stock"].where(par[f"{key}_stock_coverage"].ge(0.8) & par[f"show_{e}"].eq(True))
 nat_stock = nat_stock_all["glass_single"]
 cmp_ = par[par.show_glass.fillna(False)][["glass_single", "glass_single_stock"]].dropna()
@@ -691,7 +791,8 @@ print(f"national single glazing: certificates {nat['glass_single']:.0%} · stock
 from pipeline.census import dwellings_by_band
 BGRI = [RAW / "bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg", RAW / "bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg"]
 dw_band = dwellings_by_band(BGRI)
-cert_band = det.dropna(subset=["band", "glass"]).glass.eq("single").mean()      # like-for-like certificate base
+_wg = BW.merge(det[det.glass.notna()][["glass"]], left_on="row", right_index=True)
+cert_band = float((_wg.w * _wg.glass.eq("single")).sum() / _wg.w.sum())          # like-for-like certificate base (weighted)
 _, _, t_dw = stock_weighted(det, "glass", ["single"], weights=dw_band)
 has_dw = t_dw.rate.notna()
 nat_stock_dw = (t_dw.rate * t_dw.bld)[has_dw].sum() / t_dw.bld[has_dw].sum()
@@ -716,9 +817,9 @@ from pipeline.census import attributes
 size_m = attributes([RAW / "bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg", RAW / "bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg"], list(SIZE.values()))
 
 def raked(df, elem, bad, min_band=10, iters=50, tol=1e-6):
-    d = df.dropna(subset=["code", elem, "band"]).query("Tipo_Edificio in ['Edifício', 'Fração']")
+    d = df.dropna(subset=["code", elem]).query("Tipo_Edificio in ['Edifício', 'Fração']")
     r = band_rates(d, elem, bad, min_band, by=("band", "Tipo_Edificio"))
-    seed = d.groupby(["code", "band", "Tipo_Edificio"]).size()
+    seed = weighted(d, elem).groupby(["code", "band", "Tipo_Edificio"]).w.sum()
     out, w_all = {}, []
     for code in geo.index:
         rows = geo.loc[code, BANDS].astype(float).values
@@ -767,13 +868,14 @@ print("\n".join([
     f"{coh_nat['old_upgraded_roof']:.0%} insulated roofs.",
     f"- New stock still poor (post-1990): {coh_nat['new_poor_glass']:.0%} single glazing, {coh_nat['new_poor_wall']:.0%} uninsulated walls (explicit classes only), "
     f"{coh_nat['new_poor_roof']:.0%} uninsulated roofs.",
-    f"- Archetypes: the four bands explain {arch_r2['glass_single']:.0%} of the across-period variation in single glazing and {arch_r2['roof_uninsulated']:.0%} for roofs "
-    f"(walls: {arch_r2['wall_uninsulated_low']:.0%}, but the wall classes are defined by age, so that is circular).",
-    f"- SCE can't confirm or reject the 1981–2005 'cavity wall' band: {wall_explicit.loc[['1981–1990','1991–1995','1996–2000','2001–2005'], 'ambiguous share'].min():.0%}–"
-    f"{wall_explicit.loc[['1981–1990','1991–1995','1996–2000','2001–2005'], 'ambiguous share'].max():.0%} of its walls (by period) are recorded as 'single or double'. "
-    f"Among walls with an explicit type, double walls are {wall_explicit.loc['1981–1990', 'double among explicit types']:.0%} (1981–90) to "
-    f"{wall_explicit.loc['2001–2005', 'double among explicit types']:.0%} (2001–05). Single glazing, which doesn't have this problem, breaks inside the band: "
-    f"{pg.loc['1991–1995']:.0%} in 1991–95, {pg.loc['1996–2000']:.0%} in 1996–2000, {pg.loc['2001–2005']:.0%} in 2001–05.",
+    f"- Age groups set by the thermal regulation (before 1961, 1961–90, 1991–2005, 2006–13, 2014 on) explain {arch_r2['glass_single']:.0%} of the "
+    f"across-period variation in single glazing and {arch_r2['roof_uninsulated']:.0%} for roofs (walls: {arch_r2['wall_uninsulated_high']:.0%}, "
+    "but the wall labels are split by age, so that is circular).",
+    f"- Insulated walls among explicit wall types: {wall_ins_explicit.loc['1981–1990']:.0%} in 1981–90, {wall_ins_explicit.loc['1991–1995']:.0%} in 1991–95, "
+    f"{wall_ins_explicit.loc['1996–2000']:.0%} in 1996–2000, {wall_ins_explicit.loc['2001–2005']:.0%} in 2001–05: the first regulation (1991) is a break; "
+    f"single glazing changes inside 1991–2005 too ({pg.loc['1991–1995']:.0%} in 1991–95, {pg.loc['2001–2005']:.0%} in 2001–05). "
+    f"Default-type walls are {wall_explicit.loc[['1961–1970','1971–1980','1981–1990','1991–1995','1996–2000','2001–2005'], 'ambiguous share'].min():.0%}–"
+    f"{wall_explicit.loc[['1961–1970','1971–1980','1981–1990','1991–1995','1996–2000','2001–2005'], 'ambiguous share'].max():.0%} of walls in 1961–2005.",
     f"- Old-stock upgrade shares rest on the certificates that record the element: {cohort_cov.loc['old_upgraded_glass', 'recorded (share of cohort)']:.0%} of "
     "pre-1961 certificates have windows, so the 'multiple glazing' share is an upper bound.",
     f"- Stock weighting (BGRI buildings by band) raises national single glazing from {cert_band:.0%} (certificates with a census band; "
@@ -851,7 +953,7 @@ def mun_resid(df, elem, bad):
     g = d.groupby("mun_code")[["bad", "exp"]].mean()
     return g.bad - g.exp
 for elem, bad, key in [("glass", ["single"], "glass_single"), ("roof", ["uninsulated"], "roof_uninsulated"),
-                       ("wall", ["uninsulated"], "wall_uninsulated_low")]:
+                       ("wall", ["uninsulated", "ambiguous"], "wall_uninsulated_high")]:
     mun_out[f"{key}_resid"] = mun_resid(det, elem, bad).reindex(mun_out.index).round(4)
 mun_out.reset_index().to_csv(OUT / "municipio_q1q2.csv", index=False)
 
@@ -874,6 +976,7 @@ arch_tbl.round(4).rename_axis("archetype").to_csv(OUT / "figures/q2_archetype.cs
 cells = within_period(det, "glass", ["single"])[1].reset_index().rename(columns={"mean": "share", "size": "n"})
 cells.round(4).to_csv(OUT / "figures/q2_parish_period_glass.csv", index=False)
 wall_explicit.round(4).rename_axis("period").to_csv(OUT / "figures/q2_wall_explicit.csv")
+co.join(mixw, on="period").round(4).reset_index().to_csv(OUT / "figures/q1_wall_default_evidence.csv", index=False)
 cohort_cov.round(4).rename_axis("cohort").to_csv(OUT / "figures/q2_cohort_coverage.csv")
 
 # sensitivity log (method choices and what they do to the national value and the parish ranking)
@@ -881,11 +984,16 @@ g_ = det[det.glass.notna()]
 area_w = g_.single_glass_area_share.mean(); any_single = (g_.single_glass_area_share > 0).mean()
 shown_g = par[par.show_glass.eq(True)]
 sens_rows = [
-    {"indicator": "walls", "choice": "reading: low (ambiguous = insulated)", "value": "default", "metric": "share", "result": nat.wall_uninsulated_low, "rho_vs_default": 1.0},
-    {"indicator": "walls", "choice": "reading: high (ambiguous = uninsulated)", "value": "", "metric": "share", "result": nat.wall_uninsulated_high,
-     "rho_vs_default": rho(par.wall_uninsulated_low[par.show_wall.eq(True)], par.wall_uninsulated_high[par.show_wall.eq(True)])},
-    {"indicator": "walls", "choice": "reading: explicit classes only", "value": "", "metric": "share", "result": nat.wall_uninsulated_known,
-     "rho_vs_default": rho(par.wall_uninsulated_low[par.show_wall.eq(True)], par.wall_uninsulated_known[par.show_wall.eq(True)])},
+    {"indicator": "walls", "choice": "not credited with insulation (default type = uninsulated, as in the certificate)", "value": "default", "metric": "share",
+     "result": nat.wall_uninsulated_high, "rho_vs_default": 1.0},
+    {"indicator": "walls", "choice": "recorded explicitly as uninsulated (default type = insulated)", "value": "", "metric": "share", "result": nat.wall_uninsulated_low,
+     "rho_vs_default": rho(par.wall_uninsulated_high[par.show_wall.eq(True)], par.wall_uninsulated_low[par.show_wall.eq(True)])},
+    {"indicator": "walls", "choice": "explicit classes only", "value": "", "metric": "share", "result": nat.wall_uninsulated_known,
+     "rho_vs_default": rho(par.wall_uninsulated_high[par.show_wall.eq(True)], par.wall_uninsulated_known[par.show_wall.eq(True)])},
+    {"indicator": "walls", "choice": "physically uninsulated, period bracket: low (default type uninsulated before 1991 only)", "value": "", "metric": "share",
+     "result": bracket["lo"], "rho_vs_default": np.nan},
+    {"indicator": "walls", "choice": "physically uninsulated, period bracket: high (default type uninsulated before 2006)", "value": "", "metric": "share",
+     "result": bracket["hi"], "rho_vs_default": np.nan},
     {"indicator": "single glazing", "choice": "dominant class (certificates with windows)", "value": "default", "metric": "share", "result": nat.glass_single, "rho_vs_default": 1.0},
     {"indicator": "single glazing", "choice": "area-weighted share", "value": "", "metric": "share", "result": area_w, "rho_vs_default": np.nan},
     {"indicator": "single glazing", "choice": "any single-glazed window", "value": "", "metric": "share", "result": any_single, "rho_vs_default": np.nan},
@@ -937,7 +1045,16 @@ facts = {
     "roof_uninsulated_alentejo": round(float(roof_alentejo), 4),
     # "compared with age" maps: share of mapped parishes whose 95% interval is wholly above / below zero
     **{f"resid_{d}_{k}": round(float(((out[f"{k}_resid_lo"] > 0) if d == "above" else (out[f"{k}_resid_hi"] < 0))[out[f"show_{k}_resid_eb"]].mean()), 4)
-       for k in ["glass_single", "roof_uninsulated", "wall_uninsulated_low"] for d in ["above", "below"]},
+       for k in ["glass_single", "roof_uninsulated", "wall_uninsulated_high"] for d in ["above", "below"]},
+    # walls: the certificate's reading and its two parts, and what the walls physically are (section 3b)
+    "wall_default": round(float(nat.wall_ambiguous), 4),
+    "wall_physical_lo": round(bracket["lo"], 4), "wall_physical_hi": round(bracket["hi"], 4),
+    "wall_default_roof_like_min": round(float(mixw.iloc[:, 1].min()), 2), "wall_default_roof_like_max": round(float(mixw.iloc[:, 1].max()), 2),
+    "madeira_wall_default": round(float(mad.wall_ambiguous), 4), "madeira_wall_uninsulated_high": round(float(mad.wall_uninsulated_high), 4),
+    "madeira_wall_explicit_uninsulated_1961_2005": round(madeira_un, 4),
+    "wall_label_contradictions": int(contra.sum()), "wall_label_contradictions_share": round(float(contra.mean()), 4),
+    "glass_coverage_2016_17": round(float(vint.loc["2016–17", "describe windows"]), 4),
+    "glass_coverage_later_min": round(float(vint.drop(index="2016–17")["describe windows"].min()), 4),
     "built": NOW(), "build_id": BUILD_ID, "notebook": "notebooks/q1_q2_insulation.ipynb",
 }
 json.dump(facts, open(OUT / "facts.json", "w"), indent=1, ensure_ascii=False)
@@ -987,11 +1104,11 @@ V.choropleth(fr, G, par.glass_single, par.show_glass);
 # %%
 w = (760 - 3 * 16) / 4
 fr = V.Frame("Paredes, janelas e coberturas desenham mapas parecidos",
-             "Parte dos certificados com cada elemento sem isolamento ou com vidro simples, por freguesia. Paredes: leitura mínima "
-             "(a categoria ambígua conta como isolada). Combinado: pelo menos um dos três.",
+             "Parte dos certificados com cada elemento sem isolamento ou com vidro simples, por freguesia. Paredes: sem isolamento "
+             "considerado no certificado (inclui o tipo de parede por defeito). Combinado: pelo menos um dos três.",
              SRC, body_h=V.map_height(G, w) + 20, legend=V.ramp_legend())
-for i, (col, show, lab) in enumerate([("wall_uninsulated_low", "show_wall", "Paredes"), ("glass_single", "show_glass", "Vidro simples"),
-                                      ("roof_uninsulated", "show_roof", "Coberturas"), ("any_weak_low", "show_any", "Combinado")]):
+for i, (col, show, lab) in enumerate([("wall_uninsulated_high", "show_wall", "Paredes"), ("glass_single", "show_glass", "Vidro simples"),
+                                      ("roof_uninsulated", "show_roof", "Coberturas"), ("any_weak_high", "show_any", "Combinado")]):
     x = i * (w + 16)
     fr.text(x, fr.top + 12, lab, fontproperties=V.F["sans_m"], fontsize=V.SIZE["label"], color=V.INK)
     V.choropleth(fr, G, par[col], par[show], x=x, y=20, w=w, insets=False, lw=0.05)
@@ -1030,7 +1147,8 @@ dd = dist.copy(); dd.loc["Portugal"] = nat; dd["label"] = [DIST_NAME.get(i, i) f
 dd = dd.sort_values("glass_single")
 rows = len(dd); body = rows * 20 + 30
 fr = V.Frame("O interior sul lidera nos três elementos; a Madeira no vidro simples",
-             "Por distrito. Paredes: a barra vai da leitura mínima à máxima (categoria ambígua contada como isolada ou não isolada).",
+             "Por distrito. Paredes: a barra vai das paredes registadas como sem isolamento ao total sem isolamento considerado no "
+             "certificado (inclui o tipo de parede por defeito).",
              SRC, body_h=body,
              legend=V.key_legend([("bar", V.ELEMENT["wall"], "Paredes sem isolamento"), ("dot", V.ELEMENT["glass"], "Vidro simples"),
                                   ("dot", V.ELEMENT["roof"], "Coberturas sem isolamento")]))
@@ -1054,7 +1172,8 @@ ax.get_yticklabels()[list(dd.index).index("Portugal")].set_fontproperties(V.F["s
 pp = per.drop(index="após 2006")
 x = np.arange(len(pp))
 fr = V.Frame("A grande viragem acontece entre 1996 e 2005",
-             "Parte dos certificados com cada problema, por período de construção. Paredes: faixa entre a leitura mínima e a máxima.",
+             "Parte dos certificados com cada problema, por período de construção. Paredes: faixa entre as paredes registadas como "
+             "sem isolamento e o total sem isolamento considerado no certificado.",
              SRC, body_h=300)
 ax = fr.ax(40, 0, 690, 270)
 ax.fill_between(x, pp.wall_uninsulated_low, pp.wall_uninsulated_high, color=V.ELEMENT["wall"], alpha=0.16, lw=0)
@@ -1144,10 +1263,9 @@ fr = V.Frame("Descontada a idade, o problema concentra-se em zonas específicas"
 V.choropleth(fr, G, par.glass_single_resid, par.show_glass, breaks=V.DBREAKS, colors=V.DIVERGING);
 
 # %% [markdown]
-# ### Q2-E · Do the archetype bands hold? Wall construction by period
-# **Answers** the archetype test directly: does the 1981–2005 "cavity wall" band show cavity walls? **Works:** the
-# mismatch is visible at once (double walls only take over from 2006–10). **Weak:** depends on SCE wall labels, which
-# mix "single or double" in one class.
+# ### Q2-E · Do the age groups hold? Wall construction by period
+# **Answers** how wall construction changes across the regulation's age groups (double walls only take over from
+# 2006–10). **Weak:** depends on SCE wall labels; the default type mixes "single or double" in one class.
 
 # %%
 wbp = pd.crosstab(det.period, det.wall_build, normalize="index").reindex(PERIOD_ORDER).drop(index="após 2006")
@@ -1155,13 +1273,14 @@ cats = [("double / cavity", V.ELEMENT["wall"], "Parede dupla"), ("masonry (stone
         ("single, other", "#b9b9b2", "Parede simples"), ("single or double (ambiguous)", "#dcdcd5", "Simples ou dupla (ambígua)")]
 fr = V.Frame("Nos certificados de 1981–2005, a maioria das paredes não diz se é simples ou dupla",
              "Parede predominante por período de construção, parte dos certificados com paredes registadas. "
-             "Faixas de fundo: os quatro arquétipos do estudo.", SRC, body_h=300,
+             "Faixas de fundo: os grupos de idade das regras térmicas.", SRC, body_h=300,
              legend=V.key_legend([("bar", c, l) for _, c, l in cats]))
 ax = fr.ax(40, 20, 690, 250)
 x = np.arange(len(wbp)); bottom = np.zeros(len(wbp))
 for key, col, _ in cats:
     v = wbp[key].values; ax.bar(x, v, bottom=bottom, color=col, width=0.72, edgecolor=V.PAPER, linewidth=1); bottom += v
-spans = [("Alvenaria", 0, 1), ("Betão armado", 2, 3), ("Parede dupla (?)", 4, 7), ("Pós-2006", 8, len(x) - 1)]
+# wbp drops "após 2006": ≤1945, 1946–60 | 1961–70, 1971–80, 1981–90 | 1991–95, 1996–2000, 2001–05 | 2006–10, 2011–13 | 2014–20, 2021+
+spans = [("Antes de 1961", 0, 1), ("1961–1990", 2, 4), ("RCCTE 1990", 5, 7), ("RCCTE 2006", 8, 9), ("REH", 10, len(x) - 1)]
 for i, (name, a, b) in enumerate(spans):
     fr.text(40 + (a - (-0.6)) / (len(x) - 0.4 + 0.6) * 690, fr.top + 12, name, fontproperties=V.F["sans_m"], fontsize=V.SIZE["small"], color=V.INK)
     if i: ax.axvline(a - 0.5, color=V.INK2, lw=0.8)

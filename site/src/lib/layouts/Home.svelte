@@ -59,7 +59,7 @@
   {/if}
 </section>
 
-<MapSwitch {lang} version={data.version ?? ''} facts={data.facts} {vars} options={homes} initial="any_weak_low"
+<MapSwitch {lang} version={data.version ?? ''} facts={data.facts} {vars} options={homes} initial="any_weak_high"
            source={t(lang, 'fig.source', vars)} notes={[t(lang, 'fig.note.azores')]} />
 
 <section class="toc">

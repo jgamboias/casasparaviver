@@ -9,7 +9,7 @@ export const pages = [
   { id: 'home', kind: 'home', pt: '', en: '' },
   { id: 'indicadores', kind: 'indicators', num: 1, pt: 'indicadores', en: 'indicators' },
   // An element's own page: `prefix` is its message prefix, `options` the indicators its map offers.
-  { id: 'paredes', kind: 'indicator', prefix: 'walls', options: ['wall_uninsulated_low', 'wall_uninsulated_high'], pt: 'indicadores/paredes', en: 'indicators/walls' },
+  { id: 'paredes', kind: 'indicator', prefix: 'walls', options: ['wall_uninsulated_high'], pt: 'indicadores/paredes', en: 'indicators/walls' },
   { id: 'vidro-simples', kind: 'indicator', prefix: 'glass', options: ['glass_single'], pt: 'indicadores/vidro-simples', en: 'indicators/single-glazing' },
   { id: 'coberturas', kind: 'indicator', prefix: 'roof', options: ['roof_uninsulated'], pt: 'indicadores/coberturas', en: 'indicators/roofs' },
   { id: 'classes', kind: 'indicator', prefix: 'classes', options: ['classes_poor'], pt: 'indicadores/classes-energeticas', en: 'indicators/energy-classes' },

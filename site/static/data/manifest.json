@@ -1,125 +1,134 @@
 {
  "notebooks": {
   "q1_q2_insulation": {
-   "built": "2026-11-30T15:00:28",
-   "build_id": "20261130T145725",
+   "built": "2026-12-03T02:20:35",
+   "build_id": "20261202T230000",
    "inputs": {
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Paredes.csv": "2d3f5f63c0009cea9e01f782ed5957b9",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Coberturas.csv": "eee37858ff47b29f42e095a5ba4f5256",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
-    "data/raw/ine/ind_0011500.json": "dc8296d4af1016bb912f90b576d60460",
+    "data/raw/ine/ind_0011500.json": "b6ac35164ac08bf1b2c52898c767636f",
     "data/raw/bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg": "66e014038e644574ef2145bd3849fb83",
     "data/raw/bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg": "c4ede89df47a65cee018ec5c17ea6b84"
    },
    "outputs": {
-    "site/static/data/README.md": "a7ff47f39ee7c2caed7cd82c4d7c1cec",
-    "site/static/data/facts.json": "56e111d8d1c0474557345cad4ee8e4fd",
+    "site/static/data/facts.json": "ce59a368fdb8d5505f9a763d27cd083e",
     "site/static/data/figures/q1_distrito.csv": "5611a28985d496f393bf5b46aad3c04e",
-    "site/static/data/figures/q2_archetype.csv": "8b87215a753e081805a87b1e75d84f13",
+    "site/static/data/figures/q1_wall_default_evidence.csv": "e5c71b1163861089a5b053756ad3c95d",
+    "site/static/data/figures/q2_archetype.csv": "d35695b8feca643189b418400ac7e76a",
     "site/static/data/figures/q2_cohort_coverage.csv": "d065b8d50737adbeeb6f13082fc13a92",
     "site/static/data/figures/q2_parish_period_glass.csv": "a12bb3e172c8b2e6e24450639e848ea3",
     "site/static/data/figures/q2_period.csv": "9ed68e1a073642c46b60c566c4c82a02",
-    "site/static/data/figures/q2_wall_explicit.csv": "bce1d7fa40e5a1bc92259b5eb3b07065",
+    "site/static/data/figures/q2_wall_explicit.csv": "a5c2d1d5116894794f995f0c615b350b",
     "site/static/data/figures/q2_within_period.csv": "a7f016cd3e21d5d2019f45a4b6ffd4ff",
-    "site/static/data/figures/sensitivity.csv": "b921b9fad5d903440f0eda4442a07fb4",
-    "site/static/data/municipio_q1q2.csv": "639368446cbb88b1f065a11b7f784ab6",
-    "site/static/data/parish_q1q2.csv": "dc37f8e6e22acf9c2e4dde9734e4bdf2",
-    "site/static/data/parishes.topo.json": "484a9659e8fd547bb13c56de3c5b13db",
-    "data/interim/parishes.geojson": "e50fef99c0035e0bcae5a03892b84b43"
+    "site/static/data/figures/sensitivity.csv": "49c6f9aafe19bb95ba115a14114f19d3",
+    "site/static/data/municipio_q1q2.csv": "126677c5ed7c31aeb42aea7e45395b16",
+    "site/static/data/parish_q1q2.csv": "414266c91e12c7b185ae10709b20bf5b",
+    "site/static/data/parishes.topo.json": "96371c94957362cdb6b1f2b3e5963e53",
+    "data/interim/parishes.geojson": "b2584dd2e4ace4d7322328aeb30973b6"
    },
    "certificates_cache": {
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Paredes.csv": "2d3f5f63c0009cea9e01f782ed5957b9",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Coberturas.csv": "eee37858ff47b29f42e095a5ba4f5256",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
-    "data/raw/ine/ind_0011500.json": "dc8296d4af1016bb912f90b576d60460",
+    "data/raw/ine/ind_0011500.json": "b6ac35164ac08bf1b2c52898c767636f",
     "pipeline/crosswalk_manual.csv": "df6b82668b359ea700c1aeceb0bc7409",
+    "data/raw/regulation/txt/despacho_15793-F_2013.txt": "e0075991f8ba0c678d66393924f94bfb",
+    "data/raw/regulation/txt/manual_sce_consolidado.txt": "903ccf6ebd4605236ba8a4000cd030fb",
     "pipeline/parishes.py": "5c33a52d211929a7f8f9eb3363f95fbb",
     "pipeline/envelope.py": "ba66186c02d6dd448e11f6adc7c1f3da",
-    "pipeline/census.py": "4999a9326dd8ec768417e6bdfccc64f1",
-    "pipeline/certificates.py": "82185d572e19f85d6ce13212d0dc63be"
+    "pipeline/census.py": "04b107d74a52336b8554e77fed6ad6f4",
+    "pipeline/regulation.py": "f51250fa857a9d542fe05d8a0e24a1b3",
+    "pipeline/certificates.py": "61a9cb69cb77ba869e8b968f71412a1f"
    }
   },
   "q3_q5_climate": {
-   "built": "2026-11-30T15:02:19",
-   "build_id": "20261130T145725",
+   "built": "2026-12-03T02:21:47",
+   "build_id": "20261202T230000",
    "inputs": {
-    "data/interim/parishes.geojson": "e50fef99c0035e0bcae5a03892b84b43",
+    "data/interim/parishes.geojson": "b2584dd2e4ace4d7322328aeb30973b6",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
-    "site/static/data/parish_q1q2.csv": "dc37f8e6e22acf9c2e4dde9734e4bdf2",
-    "data/raw/ine/ind_0012748_2021.json": "59a116294ea3243c639b57c1c01276fc"
+    "site/static/data/parish_q1q2.csv": "414266c91e12c7b185ae10709b20bf5b",
+    "data/raw/ine/ind_0012748_2021.json": "6697fd8a7171757ca1e4baaae2797075"
    },
    "outputs": {
-    "site/static/data/facts_q3q5.json": "8d9b85edd7354ff3291067408d3e8018",
+    "site/static/data/facts_q3q5.json": "c3b80468e4ec1c324120a8c8d24833d1",
     "site/static/data/figures/q3_winter_zone.csv": "1686a2e6d7e9b353ba7b381f06d7a93f",
     "site/static/data/figures/q4_roof_zone_period.csv": "f6610f2b465cfff3307767d9f17c1710",
-    "site/static/data/figures/q4_sensitivity.csv": "515ae6b75b38855ee21698685f46905e",
-    "site/static/data/figures/q5_transition.csv": "39480b0e48439f10eecfdcacbce08bd8",
-    "site/static/data/figures/sensitivity.csv": "b8ec32200f5338a6be4cdb496b36bf51",
-    "site/static/data/municipio_q3q5.csv": "6cda985801cd1eef6e72fdb983b2e9ef",
-    "site/static/data/parish_q3q5.csv": "2ed9527f84f37aca82d601aacab6989c"
+    "site/static/data/figures/q4_sensitivity.csv": "6ec1de79122d3a8b0d17f1ff05f4d32c",
+    "site/static/data/figures/q5_transition.csv": "7ae238f1811138f18e31234ff1e3327d",
+    "site/static/data/figures/sensitivity.csv": "831b23f6c22b4adc3e317db1357caa48",
+    "site/static/data/municipio_q3q5.csv": "a6cf3e41eb80c17920e2c2b784df8e02",
+    "site/static/data/parish_q3q5.csv": "1c4db676a1ac032f51a1b7db03d181fd"
    },
    "certificates_cache": {
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Paredes.csv": "2d3f5f63c0009cea9e01f782ed5957b9",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Coberturas.csv": "eee37858ff47b29f42e095a5ba4f5256",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
-    "data/raw/ine/ind_0011500.json": "dc8296d4af1016bb912f90b576d60460",
+    "data/raw/ine/ind_0011500.json": "b6ac35164ac08bf1b2c52898c767636f",
     "pipeline/crosswalk_manual.csv": "df6b82668b359ea700c1aeceb0bc7409",
+    "data/raw/regulation/txt/despacho_15793-F_2013.txt": "e0075991f8ba0c678d66393924f94bfb",
+    "data/raw/regulation/txt/manual_sce_consolidado.txt": "903ccf6ebd4605236ba8a4000cd030fb",
     "pipeline/parishes.py": "5c33a52d211929a7f8f9eb3363f95fbb",
     "pipeline/envelope.py": "ba66186c02d6dd448e11f6adc7c1f3da",
-    "pipeline/census.py": "4999a9326dd8ec768417e6bdfccc64f1",
-    "pipeline/certificates.py": "82185d572e19f85d6ce13212d0dc63be"
+    "pipeline/census.py": "04b107d74a52336b8554e77fed6ad6f4",
+    "pipeline/regulation.py": "f51250fa857a9d542fe05d8a0e24a1b3",
+    "pipeline/certificates.py": "61a9cb69cb77ba869e8b968f71412a1f"
    }
   },
   "q6_q7_people": {
-   "built": "2026-11-30T15:12:28",
-   "build_id": "20261130T145725",
+   "built": "2026-12-03T02:30:01",
+   "build_id": "20261202T230000",
    "inputs": {
-    "data/interim/parishes.geojson": "e50fef99c0035e0bcae5a03892b84b43",
-    "data/raw/ine/ind_0012748_2021.json": "59a116294ea3243c639b57c1c01276fc",
-    "data/raw/ine/ind_0012748.json": "449c268d78d7abfac9bb1a9b95131e60",
-    "data/raw/ine/ind_0011500.json": "dc8296d4af1016bb912f90b576d60460",
-    "data/raw/ine/ind_0011624.json": "3f593ec72f14419d2c0e0ec92ad812f1",
+    "data/interim/parishes.geojson": "b2584dd2e4ace4d7322328aeb30973b6",
+    "data/raw/ine/ind_0012748_2021.json": "6697fd8a7171757ca1e4baaae2797075",
+    "data/raw/ine/ind_0012748.json": "23a14986999349e11453186e83e6b23e",
+    "data/raw/ine/ind_0011500.json": "b6ac35164ac08bf1b2c52898c767636f",
+    "data/raw/ine/ind_0011624.json": "6c071621f9fbc1ce2c51555446e7ca41",
     "data/raw/eurostat/ilc_mdes01.json": "699b935a993bb745e30856f116f615e0",
-    "site/static/data/parish_q1q2.csv": "dc37f8e6e22acf9c2e4dde9734e4bdf2",
-    "site/static/data/parish_q3q5.csv": "2ed9527f84f37aca82d601aacab6989c",
+    "site/static/data/parish_q1q2.csv": "414266c91e12c7b185ae10709b20bf5b",
+    "site/static/data/parish_q3q5.csv": "1c4db676a1ac032f51a1b7db03d181fd",
     "data/raw/bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg": "66e014038e644574ef2145bd3849fb83",
     "data/raw/bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg": "c4ede89df47a65cee018ec5c17ea6b84"
    },
    "outputs": {
-    "site/static/data/facts_q6q7.json": "457b5042aab1fd94a0f1b943d551cb61",
+    "site/static/data/facts_q6q7.json": "3ee6c57f87a6d0ebf4d24554f6cd0a45",
     "site/static/data/figures/q67_spatial.csv": "9263dd5755247a7226bae9850b57eeee",
-    "site/static/data/figures/q6_income_deciles.csv": "c6718ebd60188c577faf284266049e49",
+    "site/static/data/figures/q6_income_deciles.csv": "55ffa488c643a113bb8cac2593d8b4b5",
     "site/static/data/figures/q6_income_quartiles.csv": "564d5f85088a997a52752986238787e0",
-    "site/static/data/figures/q6_levels_income.csv": "cdd9784b90c0941d09b7ffcbe114a7fd",
+    "site/static/data/figures/q6_levels_income.csv": "a1cfc1f74ef065f64aea983b82a51285",
     "site/static/data/figures/q6_upgrades_income.csv": "3b5110b668ac4d3eab275c978b5ef39b",
-    "site/static/data/figures/q7_correlations.csv": "58105e3c5f76b8ad1375d0f01f3e0d67",
-    "site/static/data/figures/q7_representation.csv": "47e14770a9143d12da2298f768c493f1",
-    "site/static/data/figures/sensitivity.csv": "4b7f0821ee1160f8f8d8e7a0ade8ff7f",
+    "site/static/data/figures/q7_correlations.csv": "f2646e78b3a860b9a72e21b924114453",
+    "site/static/data/figures/q7_representation.csv": "b2e6095bd44eae31e4fcb40faad0a34d",
+    "site/static/data/figures/sensitivity.csv": "31ef4f8d41ec14329d0b46115b06070c",
     "site/static/data/municipio_q6q7.csv": "269b26acbde53731d5d25ac13f8d7f75",
-    "site/static/data/parish_q6q7.csv": "cbebd637da5fb53f66bf1048002ad535"
+    "site/static/data/parish_q6q7.csv": "e169a88db03092c01733a8fd9a06afda"
    },
    "certificates_cache": {
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Paredes.csv": "2d3f5f63c0009cea9e01f782ed5957b9",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Coberturas.csv": "eee37858ff47b29f42e095a5ba4f5256",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
-    "data/raw/ine/ind_0011500.json": "dc8296d4af1016bb912f90b576d60460",
+    "data/raw/ine/ind_0011500.json": "b6ac35164ac08bf1b2c52898c767636f",
     "pipeline/crosswalk_manual.csv": "df6b82668b359ea700c1aeceb0bc7409",
+    "data/raw/regulation/txt/despacho_15793-F_2013.txt": "e0075991f8ba0c678d66393924f94bfb",
+    "data/raw/regulation/txt/manual_sce_consolidado.txt": "903ccf6ebd4605236ba8a4000cd030fb",
     "pipeline/parishes.py": "5c33a52d211929a7f8f9eb3363f95fbb",
     "pipeline/envelope.py": "ba66186c02d6dd448e11f6adc7c1f3da",
-    "pipeline/census.py": "4999a9326dd8ec768417e6bdfccc64f1",
-    "pipeline/certificates.py": "82185d572e19f85d6ce13212d0dc63be"
+    "pipeline/census.py": "04b107d74a52336b8554e77fed6ad6f4",
+    "pipeline/regulation.py": "f51250fa857a9d542fe05d8a0e24a1b3",
+    "pipeline/certificates.py": "61a9cb69cb77ba869e8b968f71412a1f"
    }
   },
   "q8_q9_coverage_flow": {
-   "built": "2026-11-30T15:13:18",
-   "build_id": "20261130T145725",
+   "built": "2026-12-03T02:30:28",
+   "build_id": "20261202T230000",
    "inputs": {
-    "data/interim/parishes.geojson": "e50fef99c0035e0bcae5a03892b84b43",
+    "data/interim/parishes.geojson": "b2584dd2e4ace4d7322328aeb30973b6",
     "data/raw/sce/estatisticas/EstatisticasSCE_2014.csv": "b1206747ceff7c8e9b1d6702719652b5",
     "data/raw/sce/estatisticas/EstatisticasSCE_2015.csv": "349d1450db75bca96e349caee52f9bf1",
     "data/raw/sce/estatisticas/EstatisticasSCE_2016.csv": "e479aab42190a8875d397ecaaea732d0",
@@ -141,40 +150,43 @@
     "data/raw/sce/estatisticas/EstatisticasSCE_2026Q1.csv": "dced239f9e06e61d1c9cb4241d4c19ff",
     "data/raw/sce/estatisticas/EstatisticasSCE_2026Q2.csv": "52ac8e25bdc564a85e03aa53ca9148fd",
     "data/raw/sce/estatisticas/EstatisticasSCE_2026Q3.csv": "298a71d1ec6dc5289c2141a5460d1f1c",
-    "data/raw/ine/ind_0012748_2021.json": "59a116294ea3243c639b57c1c01276fc",
-    "site/static/data/parish_q1q2.csv": "dc37f8e6e22acf9c2e4dde9734e4bdf2",
+    "data/raw/ine/ind_0012748_2021.json": "6697fd8a7171757ca1e4baaae2797075",
+    "site/static/data/parish_q1q2.csv": "414266c91e12c7b185ae10709b20bf5b",
     "data/raw/bgri_2021/BGRI21_CONT/BGRI21_CONT.gpkg": "66e014038e644574ef2145bd3849fb83",
     "data/raw/bgri_2021/BGRI21_MAD/BGRI21_MAD.gpkg": "c4ede89df47a65cee018ec5c17ea6b84"
    },
    "outputs": {
-    "site/static/data/facts_q8q9.json": "c7bcd2ca50e7b84840d7b0bdb92622f9",
+    "site/static/data/facts_q8q9.json": "1105aae31d48129820b61d2b37f99c6c",
     "site/static/data/figures/q8_distrito.csv": "f6a499096b7bcd4cc5eef0b2f32d68ae",
     "site/static/data/figures/q8_drivers.csv": "aa42902336f55f82a1b5433d2ae402a4",
-    "site/static/data/figures/q8_selection.csv": "a289b098aa7e9d47db1d404f2259168a",
+    "site/static/data/figures/q8_selection.csv": "8c86d38ee621995e38b6e07004e27f0e",
     "site/static/data/figures/q9_breaks.csv": "657e4800905c9c2d2415f2723e744c1d",
-    "site/static/data/figures/q9_monthly.csv": "32c36c3abf1c67a4225ce18e753b6c1b",
-    "site/static/data/figures/q9_national.csv": "a56640c97ca45b604b983abf7a98a4ac",
-    "site/static/data/figures/sensitivity.csv": "1f5e0c18eec29396f83721a9663f8f31",
+    "site/static/data/figures/q9_monthly.csv": "8e2d497fd4aa41f1d28176c32f18bb91",
+    "site/static/data/figures/q9_national.csv": "4635f24e2a46a457aeca84ae2a1338b7",
+    "site/static/data/figures/sensitivity.csv": "3835b5377cb1d15d757a24f789fa7c5f",
     "site/static/data/municipio_q8.csv": "41ada0e22c13049d2ed7d97cfb6aef03",
-    "site/static/data/municipio_q9.csv": "b76c1bb4f9cd715302e06038cd1c3157",
-    "site/static/data/parish_q8.csv": "27fffc05f9d1b2ca679653fa8301eb2e"
+    "site/static/data/municipio_q9.csv": "eeead863b15c737109807f43b0420026",
+    "site/static/data/parish_q8.csv": "8743a53723a46e3d3caef5d688a7d1f4"
    },
    "certificates_cache": {
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Delhalhe.csv": "3d5248f7f13ff8679689265438d888e7",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Paredes.csv": "2d3f5f63c0009cea9e01f782ed5957b9",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envolventes Coberturas.csv": "eee37858ff47b29f42e095a5ba4f5256",
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
-    "data/raw/ine/ind_0011500.json": "dc8296d4af1016bb912f90b576d60460",
+    "data/raw/ine/ind_0011500.json": "b6ac35164ac08bf1b2c52898c767636f",
     "pipeline/crosswalk_manual.csv": "df6b82668b359ea700c1aeceb0bc7409",
+    "data/raw/regulation/txt/despacho_15793-F_2013.txt": "e0075991f8ba0c678d66393924f94bfb",
+    "data/raw/regulation/txt/manual_sce_consolidado.txt": "903ccf6ebd4605236ba8a4000cd030fb",
     "pipeline/parishes.py": "5c33a52d211929a7f8f9eb3363f95fbb",
     "pipeline/envelope.py": "ba66186c02d6dd448e11f6adc7c1f3da",
-    "pipeline/census.py": "4999a9326dd8ec768417e6bdfccc64f1",
-    "pipeline/certificates.py": "82185d572e19f85d6ce13212d0dc63be"
+    "pipeline/census.py": "04b107d74a52336b8554e77fed6ad6f4",
+    "pipeline/regulation.py": "f51250fa857a9d542fe05d8a0e24a1b3",
+    "pipeline/certificates.py": "61a9cb69cb77ba869e8b968f71412a1f"
    }
   },
   "class_mix": {
-   "built": "2026-12-02T15:52:54",
-   "build_id": "20261130T145725",
+   "built": "2026-12-03T02:30:36",
+   "build_id": "20261202T230000",
    "inputs": {
     "data/raw/sce/estatisticas/EstatisticasSCE_2014.csv": "b1206747ceff7c8e9b1d6702719652b5",
     "data/raw/sce/estatisticas/EstatisticasSCE_2015.csv": "349d1450db75bca96e349caee52f9bf1",
@@ -199,11 +211,11 @@
     "data/raw/sce/estatisticas/EstatisticasSCE_2026Q3.csv": "298a71d1ec6dc5289c2141a5460d1f1c"
    },
    "outputs": {
-    "site/static/data/municipio_classes.csv": "8d566a1d18aae80a9814c10ea0fdb81b",
-    "site/static/data/facts_classes.json": "f10dd0edf5d50c79f0ba52fbeb99245c"
+    "site/static/data/municipio_classes.csv": "409faa4b6a0eaa0767256b932e7c0a16",
+    "site/static/data/facts_classes.json": "bbae3260500908880a8ee6eabe9940fc"
    },
    "period": {
-    "from": "2017-01",
+    "from": "2021-07",
     "to": "2026-09"
    },
    "certificates_cache": {
@@ -213,14 +225,17 @@
     "data/raw/sce/caracteristicas/Características_Edificios_Portugal/Residenciais - Envidraçados.csv": "8eb73b2b1d7cd58f610ce8f1238b10ce",
     "data/raw/ine/ind_0011500.json": "b6ac35164ac08bf1b2c52898c767636f",
     "pipeline/crosswalk_manual.csv": "df6b82668b359ea700c1aeceb0bc7409",
+    "data/raw/regulation/txt/despacho_15793-F_2013.txt": "e0075991f8ba0c678d66393924f94bfb",
+    "data/raw/regulation/txt/manual_sce_consolidado.txt": "903ccf6ebd4605236ba8a4000cd030fb",
     "pipeline/parishes.py": "5c33a52d211929a7f8f9eb3363f95fbb",
     "pipeline/envelope.py": "ba66186c02d6dd448e11f6adc7c1f3da",
-    "pipeline/census.py": "4999a9326dd8ec768417e6bdfccc64f1",
-    "pipeline/certificates.py": "82185d572e19f85d6ce13212d0dc63be"
+    "pipeline/census.py": "04b107d74a52336b8554e77fed6ad6f4",
+    "pipeline/regulation.py": "f51250fa857a9d542fe05d8a0e24a1b3",
+    "pipeline/certificates.py": "61a9cb69cb77ba869e8b968f71412a1f"
    }
   }
  },
- "built": "2026-12-02T15:52:54",
- "build_id": "20261130T145725",
+ "built": "2026-12-03T02:30:36",
+ "build_id": "20261202T230000",
  "sce_release": "2026-02-10"
 }

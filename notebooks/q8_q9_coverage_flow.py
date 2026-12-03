@@ -176,8 +176,12 @@ print("robust drivers:", stable, {d: "+" if rob.loc[d].iloc[0] > 0 else "−" fo
 
 # %%
 bs_all = bg[BANDS].div(bg[BANDS].sum(axis=1), axis=0)
+from pipeline.census import band_weights
+BW = band_weights(det)     # "após 2006" split over the census bands pro rata (see pipeline/census.py)
+def wbands(d):
+    return BW.merge(d.drop(columns=["band"]), left_on="row", right_index=True)
 def selection(d):
-    cb = d.dropna(subset=["code", "band"]).groupby(["code", "band"]).size().unstack().reindex(columns=BANDS).fillna(0)
+    cb = wbands(d.dropna(subset=["code"])).groupby(["code", "band"]).w.sum().unstack().reindex(columns=BANDS).fillna(0)
     cs = cb.div(cb.sum(axis=1), axis=0); b = bs_all.reindex(cs.index)
     return pd.DataFrame({"D": 0.5 * (cs - b).abs().sum(axis=1),
                          "newer_than_stock": cs[BANDS[-2:]].sum(axis=1) - b[BANDS[-2:]].sum(axis=1), "n_sel": cb.sum(axis=1)})
@@ -185,8 +189,8 @@ sel = selection(det)
 sel_h = selection(det[det.Tipo_Edificio.eq("Edifício")])
 sel_h = sel_h[sel_h.n_sel >= MIN_N].drop(columns="n_sel").add_suffix("_houses")
 sel = sel.drop(columns="n_sel").join(sel_h)
-nat_bands = det.dropna(subset=["band"]).band.value_counts(normalize=True).reindex(BANDS)
-nat_bands_h = det[det.Tipo_Edificio.eq("Edifício")].dropna(subset=["band"]).band.value_counts(normalize=True).reindex(BANDS)
+nat_bands = (lambda t: t / t.sum())(wbands(det).groupby("band").w.sum().reindex(BANDS))
+nat_bands_h = (lambda t: t / t.sum())(wbands(det[det.Tipo_Edificio.eq("Edifício")]).groupby("band").w.sum().reindex(BANDS))
 nat_bgri = bg[BANDS].sum() / bg[BANDS].sum().sum()
 print(f"two newest bands: all certificates {nat_bands[BANDS[-2:]].sum():.1%}, whole-building certificates {nat_bands_h[BANDS[-2:]].sum():.1%}, "
       f"census buildings {nat_bgri[BANDS[-2:]].sum():.1%}")
@@ -249,6 +253,14 @@ st["mun_code"] = st.concelho.map(conc)
 print(f"rows {len(st):,} · months {st.month.min()} to {st.month.max()} · concelhos {st.concelho.nunique()} · unmatched {st.mun_code.isna().sum()}")
 hab = st[st.use == "Habitação"]
 display(hab.pivot_table(index="year", columns="doc", values="n", aggfunc="sum").style.format("{:,.0f}"))
+# F14: certificates issued (stats) against those valid in the file. Residential, existing + completed new + completed
+# renovated (not projects), in the 10 years to the last month of the stats. The file gives no snapshot date.
+ISSUED_DOCS = ["Edifícios Existentes", "Edifícios Concluídos Novos", "Edifícios Concluídos Renovados"]
+_last = pd.Period(hab.month.max(), "M"); _first = _last - 119
+issued_10y = int(hab[hab.doc.isin(ISSUED_DOCS) & hab.month.between(str(_first), str(_last))].n.sum())
+issued_all = int(hab[hab.doc.isin(ISSUED_DOCS)].n.sum())
+print(f"issued {_first}–{_last}: {issued_10y:,}; issued in the whole stats file ({hab.month.min()}–{_last}): {issued_all:,}; "
+      f"valid in the certificate file: {len(det):,}. The file holds more valid certificates than were issued: unexplained (ask ADENE).")
 LAST_FULL = int(hab.year.max()) - (0 if hab[hab.year == hab.year.max()].month.str[5:].astype(int).max() == 12 else 1)
 print(f"last full year: {LAST_FULL}; {hab.year.max()} runs to {hab.month.max()}")
 
@@ -259,8 +271,8 @@ print(f"last full year: {LAST_FULL}; {hab.year.max()} runs to {hab.month.max()}"
 # listed as a candidate break; floor area and CO₂ per m² are shown beside it (if the homes changed, they would move).
 
 # %%
-ex = hab[hab.doc == "Edifícios Existentes"]
-exr = hab[hab.doc.isin(["Edifícios Existentes", "Edifícios Concluídos Renovados"])]
+ex = hab[hab.doc == "Edifícios Existentes"].copy()
+exr = hab[hab.doc.isin(["Edifícios Existentes", "Edifícios Concluídos Renovados"])].copy()
 mon = ex.groupby("month").apply(lambda g: pd.Series({"score": (g.n * g.score).sum() / g.n.sum(), "n": g.n.sum(),
                                                      "area": (g.area * g.n).sum() / g.n[g.area.notna()].sum(),
                                                      "co2_per_m2": g.co2[g.area.notna()].sum() / (g.area * g.n).sum() * 1000}), include_groups=False)
@@ -279,20 +291,34 @@ for b_ in breaks.index:
 ax.set_title("Diagnostic: monthly mean class score, existing homes (A+ = 1 … F = 8); dotted: candidate breaks", fontsize=9, loc="left"); plt.tight_layout()
 
 # %% [markdown]
-# The two large steps fall in **January 2016** and **January 2017**. Their timing matches two amendments of the REH
-# rules (Portaria 349-B/2013): Portaria 379-A/2015, with provisions from 1 January 2016 for the reference building, and
-# Portaria 319/2016 of 15 December 2016. In the REH the class comes from the ratio of the home's energy needs to a
-# reference building's, so tightening the reference worsens the class of an unchanged home, which is what the data shows
-# (floor area and CO₂ per m² flat across the step). **The attribution is probable, not confirmed:** the exact tables in
-# the amendments still need reading. The series is therefore split into segments, and trends are computed only inside
-# the last one.
+# **Three rule changes.** In the regulation the class comes from R_Nt = N_tc / N_t: the home's nominal primary energy
+# over that of a *reference version of the same home* (Manual SCE, Eq. 162 and Tabela 108). Tightening the reference
+# lowers N_t and worsens the class of an unchanged home; loosening it does the opposite.
+# - **January 2016: confirmed by the regulation.** Portaria 349-B/2013, Tabela I.01, scheduled tighter reference
+#   U-values from 31 December 2015 (walls in I1 0.50 → 0.40 W/m²·°C, roofs 0.40 → 0.35, windows 2.90 → 2.80). The class
+#   worsens in that month, while floor area and CO₂ per m² stay flat.
+# - **January 2017: probable, not confirmed.** The timing matches Portaria 319/2016 (15 December 2016), whose tables
+#   are not held.
+# - **July 2021: a known rule change, below the detection threshold.** The 2020 regime (DL 101-D/2020, Portaria
+#   138-I/2021, Manual SCE) took effect on 1 July 2021 and set the reference U-values back to their 2013 starting
+#   values (Manual SCE, Tabela 96: walls in I1 0.50); on its own, that improves the class of an unchanged home (the new
+#   regime changed other parts of the calculation too). The monthly step is smaller than the threshold, so it is added
+#   by date, not by detection.
+#
+# The series is split into segments at these dates. National trends are fitted on the monthly series from 2017 with a
+# step at July 2021, and separately inside each of the last two segments; município trends use a step term.
 
 # %%
-SEG_START = 2017
-SEGMENTS = [("2014-01", "2015-12"), ("2016-01", "2016-12"), (f"{SEG_START}-01", hab.month.max())]
+METHOD_BREAKS = [pd.Timestamp("2016-01-01"), pd.Timestamp("2017-01-01"), pd.Timestamp("2021-07-01")]
+assert all(b_ in breaks.index for b_ in METHOD_BREAKS[:2]), "a method break is no longer detected: revisit SEGMENTS"
+CUR = "2021-07"                     # the current rules
+SEG_START = 2017                    # first year after the 2017 change: start of the trend window
+CUR_FIRST_YEAR = 2022               # first full year under the current rules
+SEGMENTS = [("2014-01", "2015-12"), ("2016-01", "2016-12"), ("2017-01", "2021-06"), (CUR, hab.month.max())]
 seg_of = lambda month: next(i for i, (a, b) in enumerate(SEGMENTS) if a <= month <= b)
-METHOD_BREAKS = [pd.Timestamp("2016-01-01"), pd.Timestamp("2017-01-01")]
-assert all(b_ in breaks.index for b_ in METHOD_BREAKS), "a method break is no longer detected: revisit SEGMENTS"
+step_2021 = mon.score["2021-07":"2021-09"].mean() - mon.score["2021-04":"2021-06"].mean()
+print(f"July 2021: monthly change {d.loc['2021-07-01']:+.3f} (threshold {thr:.3f}); mean of July–September minus April–June {step_2021:+.3f}; "
+      f"certificates in June 2021 {int(mon.n['2021-06-01']):,} against a median month of {int(mon.n['2019-01-01':'2021-05-01'].median()):,}")
 others = [b_ for b_ in breaks.index if b_ not in METHOD_BREAKS]
 for b_ in others:   # any other candidate: a level shift, or a dip that recovers?
     before = mon.score[b_ - pd.DateOffset(months=6): b_ - pd.DateOffset(months=3)].mean()
@@ -312,8 +338,9 @@ def mix(df, by):
     return out
 
 nat_mix = mix(ex, "year")
-nat_mix["segment"] = [seg_of(f"{y}-06") for y in nat_mix.index]
-display(nat_mix.style.format("{:.0%}").format("{:.2f}", subset=["mean score"]).format("{:,.0f}", subset=["certificates"]))
+nat_mix["segment"] = [str(seg_of(f"{y}-06")) if y != 2021 else "2–3" for y in nat_mix.index]   # 2021 straddles July 2021
+display(nat_mix.style.format("{:.0%}", subset=[c for c in nat_mix if c not in ("segment", "mean score", "certificates")])
+        .format("{:.2f}", subset=["mean score"]).format("{:,.0f}", subset=["certificates"]))
 nat_mix_r = mix(exr, "year")
 print("with completed renovations, mean score by year:", nat_mix_r["mean score"].round(2).to_dict())
 
@@ -339,22 +366,42 @@ nat_mix["mean floor area"] = ex2.groupby("year").apply(lambda g: (g.area * g.n).
 
 T975 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 9: 2.26, 10: 2.23, 11: 2.20, 12: 2.18}
 
-def national_slope(series, years):
-    """OLS slope on yearly means with a 95% half-width from t(n−2), using the larger of the classical SE and a
-    Newey–West (lag 1) SE, since consecutive years can be correlated."""
-    s = series.loc[years].values; x = np.array(years) - np.mean(years)
-    fit = ols(s, pd.DataFrame({"const": 1.0, "x": x}))
-    e = s - (fit.loc["const", "coef"] + fit.loc["x", "coef"] * x)
-    sxx = (x ** 2).sum()
-    nw = ((x ** 2 * e ** 2).sum() + 2 * 0.5 * (x[1:] * e[1:] * x[:-1] * e[:-1]).sum()) / sxx ** 2
-    se = max(fit.loc["x", "se"], np.sqrt(max(nw, 0)))
-    return fit.loc["x", "coef"], T975[len(years) - 2] * se
+# Monthly series from 2017, raw and standardised to the same floor-area × region mix (monthly cells).
+cell_m = ex2.groupby(["month", "area_band", "region"], observed=True).apply(lambda g: (g.n * g.score).sum() / g.n.sum(), include_groups=False)
+cm_ = cell_m.unstack(["area_band", "region"]).reindex(columns=cellw.index)
+mon["score_std"] = (cm_.mul(cellw, axis=1).sum(axis=1) / cm_.notna().mul(cellw, axis=1).sum(axis=1)).set_axis(pd.to_datetime(cm_.index)).reindex(mon.index)
 
+def wls_hac(y, X, w, lag=12):
+    """Weighted least squares (weights: certificates per month) with a Newey–West (Bartlett, `lag` months) covariance,
+    because consecutive months are correlated. Returns coefficients and standard errors."""
+    sw = np.sqrt(w / w.mean()); Xw = X * sw[:, None]; yw = y * sw
+    beta = np.linalg.lstsq(Xw, yw, rcond=None)[0]
+    u = (Xw * (yw - Xw @ beta)[:, None])
+    S = u.T @ u
+    for L in range(1, lag + 1):
+        G = u[L:].T @ u[:-L]; S += (1 - L / (lag + 1)) * (G + G.T)
+    B = np.linalg.inv(Xw.T @ Xw)
+    return beta, np.sqrt(np.diag(B @ S @ B))
+
+def monthly_trends(col):
+    m = mon.loc[mon.index >= f"{SEG_START}-01-01", [col, "n"]].dropna()
+    t = ((m.index - pd.Timestamp(f"{SEG_START}-01-01")).days / 365.25).values
+    step = (m.index >= pd.Timestamp(f"{CUR}-01")).astype(float)
+    y, w = m[col].values, m.n.values.astype(float)
+    one = np.ones_like(t)
+    out = {}
+    b, se = wls_hac(y, np.column_stack([one, t]), w); out["trend only"] = (b[1], se[1])
+    b, se = wls_hac(y, np.column_stack([one, t, step]), w); out["trend with a step at 2021-07"] = (b[1], se[1]); out["step at 2021-07"] = (b[2], se[2])
+    for lab, keep in [("2017-01 to 2021-06", step == 0), ("2021-07 on", step == 1)]:
+        b, se = wls_hac(y[keep], np.column_stack([one[keep], t[keep]]), w[keep]); out[lab] = (b[1], se[1])
+    return pd.DataFrame(out, index=["coef", "se"]).T.assign(lo=lambda x: x.coef - 1.96 * x.se, hi=lambda x: x.coef + 1.96 * x.se)
+
+trend_raw = monthly_trends("score"); trend_std = monthly_trends("score_std")
+display(pd.concat({"raw": trend_raw, "standardised (floor area, region)": trend_std}).style.format("{:+.4f}")
+        .set_caption(f"national monthly mean class score, {SEG_START}-01 to {hab.month.max()}: slope in class points a year (step: points)"))
+nat_slope_raw = (trend_raw.loc["trend with a step at 2021-07", "coef"], 1.96 * trend_raw.loc["trend with a step at 2021-07", "se"])
+nat_slope_std = (trend_std.loc["trend with a step at 2021-07", "coef"], 1.96 * trend_std.loc["trend with a step at 2021-07", "se"])
 SEG_Y = list(range(SEG_START, LAST_FULL + 1))
-nat_slope_raw = national_slope(nat_mix["mean score"], SEG_Y)
-nat_slope_std = national_slope(nat_mix["mean score (standardised)"], SEG_Y)
-print(f"national slope {SEG_START}–{LAST_FULL}: raw {nat_slope_raw[0]:+.3f} ± {nat_slope_raw[1]:.3f}/yr · "
-      f"standardised {nat_slope_std[0]:+.3f} ± {nat_slope_std[1]:.3f}/yr (95%, t with {len(SEG_Y) - 2} df)")
 nat_mix[["mean score", "mean score (standardised)", "mean floor area", "segment"]].round(2)
 
 # %% [markdown]
@@ -368,29 +415,40 @@ nat_mix[["mean score", "mean score (standardised)", "mean floor area", "segment"
 # Bayes, method of moments) for mapping.
 
 # %%
-def mun_year(df, years):
-    g = df[df.year.isin(years)].dropna(subset=["mun_code"])
+# Trend periods: calendar years, with 2021 split at the July 2021 rule change.
+PER_T = {**{str(y): y + 0.5 for y in range(2014, LAST_FULL + 1) if y != 2021}, "2021H1": 2021.25, "2021H2": 2021.75}
+for _d in (ex, exr):
+    _d["per"] = np.where(_d.year.eq(2021), np.where(_d.month.str[5:].astype(int) <= 6, "2021H1", "2021H2"), _d.year.astype(str))
+SEG_P = [k for k in PER_T if SEG_START <= PER_T[k] < LAST_FULL + 1]
+
+def mun_year(df, years, key="year"):
+    g = df[df[key].isin(years)].dropna(subset=["mun_code"]).rename(columns={key: "_k"}).drop(columns=["year"] if key != "year" else [])
+    g = g.rename(columns={"_k": "year"})
     def agg(x):
         n = x.n.sum(); mu = (x.n * x.score).sum() / n
         var = (x.n * (x.score - mu) ** 2).sum() / max(n - 1, 1)
         return pd.Series({"n": n, "score": mu, "var_mean": var / n, "poor": x.n[x.cls.isin(["E", "F"])].sum() / n})
     return g.groupby(["mun_code", "year"]).apply(agg, include_groups=False).reset_index()
 
-def slopes(df, years, min_year=30):
-    my = mun_year(df, years)
+def slopes(df, pers, min_year=30):
+    """Per município: weighted fit of the period mean score on [1, time, step at July 2021]; the slope is the
+    within-rules trend (the step absorbs the 2021 rule change)."""
+    my = mun_year(df, pers, key="per")
     out = {}
     for m_, d in my.groupby("mun_code"):
-        if len(d) < len(years) or d.n.min() < min_year:
+        if len(d) < len(pers) or d.n.min() < min_year:
             continue
-        x = (d.year - d.year.mean()).values; w = 1 / d.var_mean.values
-        X = np.column_stack([np.ones_like(x), x])
+        tt = d.year.map(PER_T).values
+        x = tt - tt.mean(); w = 1 / d.var_mean.values
+        X = np.column_stack([np.ones_like(x), x, (tt > 2021.5).astype(float)])
         XtWX = X.T @ (X * w[:, None]); beta = np.linalg.solve(XtWX, X.T @ (w * d.score.values))
         se_samp = np.sqrt(np.linalg.inv(XtWX)[1, 1])
-        resid = d.score.values - X @ beta; dfree = len(x) - 2
+        resid = d.score.values - X @ beta; dfree = len(x) - 3
         s2 = (w * resid ** 2).sum() / dfree
         se = max(se_samp, se_samp * np.sqrt(s2))
         out[m_] = {"slope": beta[1], "slope_se_sampling": se_samp, "slope_se": se, "t975": T975.get(dfree, 1.96),
-                   "poor_slope": np.polyfit(x, d.poor.values, 1)[0], "first": d.score.iloc[0], "last": d.score.iloc[-1], "certificates": d.n.sum()}
+                   "step": beta[2], "poor_slope": np.linalg.lstsq(X * np.sqrt(w)[:, None], d.poor.values * np.sqrt(w), rcond=None)[0][1],
+                   "first": d.score.iloc[0], "last": d.score.iloc[-1], "certificates": d.n.sum()}
     s = pd.DataFrame(out).T
     s["slope_lo"] = s.slope - s.t975 * s.slope_se; s["slope_hi"] = s.slope + s.t975 * s.slope_se
     s["trend_class"] = np.select([s.slope_hi < 0, s.slope_lo > 0], ["improving", "worsening"], default="no clear trend")
@@ -401,7 +459,8 @@ def slopes(df, years, min_year=30):
     s.attrs.update(b_nat=b_nat, tau=np.sqrt(tau2))
     return s
 
-sl = slopes(ex, SEG_Y)
+sl = slopes(ex, SEG_P)
+print(f"periods: {SEG_P}; median município step at July 2021 {sl.step.median():+.3f}")
 sl["name"] = sl.index.map(mun_name)
 counts = sl.trend_class.value_counts()
 print(f"municípios kept ({SEG_START}–{LAST_FULL}): {len(sl)} of {st.mun_code.nunique()}")
@@ -421,15 +480,18 @@ display(sl[sl.trend_class == "worsening"].sort_values("slope", ascending=False)[
 
 # %%
 s0, s1 = nat_mix.loc[SEG_START], nat_mix.loc[LAST_FULL]
-br = breaks.loc[METHOD_BREAKS]
+br = breaks.loc[METHOD_BREAKS[:2]]   # the two detected breaks; July 2021 is added by date
 print("\n".join([
-    f"- The series has two method breaks: {br.index[0]:%m/%Y} ({br.iloc[0]:+.2f} class points in one month) and {br.index[1]:%m/%Y} ({br.iloc[1]:+.2f}), "
-    "with floor area and CO₂ per m² flat across them. Their timing matches two amendments of the REH rules (Portaria 379-A/2015 and "
-    "Portaria 319/2016); to be confirmed against the tables. Years on different sides of a break can't be compared.",
+    f"- The series has three rule changes: {br.index[0]:%m/%Y} ({br.iloc[0]:+.2f} class points in one month; tighter reference U-values, "
+    f"Portaria 349-B/2013, Tabela I.01), {br.index[1]:%m/%Y} ({br.iloc[1]:+.2f}; probably Portaria 319/2016, tables not held) and 07/2021 "
+    f"(the 2020 regime; {step_2021:+.2f} between the quarters either side, below the detection threshold). Floor area and CO₂ per m² stay flat "
+    "across them. Years on different sides of a change can't be compared.",
     f"- Within {SEG_START}–{LAST_FULL}: existing homes certified in A+–B- go from {s0['good A+–B-']:.0%} to {s1['good A+–B-']:.0%}, in E–F from "
-    f"{s0['poor E–F']:.0%} to {s1['poor E–F']:.0%}; the mean score moves {nat_slope_raw[0]:+.3f} a year (95% ± {nat_slope_raw[1]:.3f}), "
-    f"{nat_slope_std[0]:+.3f} a year after standardising floor area and region.",
-    f"- By município ({SEG_START}–{LAST_FULL}), most trends can't be told apart from zero: {counts.get('no clear trend', 0)} of {len(sl)} show no clear trend, "
+    f"{s0['poor E–F']:.0%} to {s1['poor E–F']:.0%}. With a step at July 2021, the mean score moves {nat_slope_raw[0]:+.3f} a year "
+    f"(95% ± {nat_slope_raw[1]:.3f}; {nat_slope_std[0]:+.3f} after standardising floor area and region), and the step is "
+    f"{trend_raw.loc['step at 2021-07', 'coef']:+.2f}. Under the current rules alone (from 07/2021): {trend_raw.loc['2021-07 on', 'coef']:+.3f} a year "
+    f"(95% {trend_raw.loc['2021-07 on', 'lo']:+.3f} to {trend_raw.loc['2021-07 on', 'hi']:+.3f}).",
+    f"- By município ({SEG_START}–{LAST_FULL}, with a step at July 2021), most trends can't be told apart from zero: {counts.get('no clear trend', 0)} of {len(sl)} show no clear trend, "
     f"{counts.get('improving', 0)} improve and {counts.get('worsening', 0)} worsen with 95% confidence (about {0.05 * len(sl):.0f} would by chance alone).",
     *[f"- Another large monthly change, {b_:%m/%Y} ({breaks[b_]:+.2f}), follows a temporary dip in the preceding months and is not a level shift."
       for b_ in others],
@@ -494,8 +556,11 @@ log_sensitivity(OUT / "figures/sensitivity.csv", "q8_q9", [
     {"indicator": "coverage", "choice": "numerator with post-2021 homes", "value": "", "metric": "share", "result": len(det) / bg.N_ALOJAMENTOS_FAMILIARES.sum(),
      "rho_vs_default": rho(cv.coverage, cv.coverage_all)},
     *[{"indicator": "coverage drivers", "choice": f"R², {k}", "value": "", "metric": "r2", "result": v, "rho_vs_default": np.nan} for k, v in r2s.items()],
-    {"indicator": "Q9 national trend", "choice": f"raw slope {SEG_START}–{LAST_FULL}", "value": "default", "metric": "slope", "result": nat_slope_raw[0], "rho_vs_default": np.nan},
-    {"indicator": "Q9 national trend", "choice": "standardised for floor area and region", "value": "", "metric": "slope", "result": nat_slope_std[0], "rho_vs_default": np.nan},
+    {"indicator": "Q9 national trend", "choice": f"monthly slope {SEG_START}–{hab.month.max()}, step at 2021-07", "value": "default", "metric": "slope", "result": nat_slope_raw[0], "rho_vs_default": np.nan},
+    {"indicator": "Q9 national trend", "choice": "same, standardised for floor area and region", "value": "", "metric": "slope", "result": nat_slope_std[0], "rho_vs_default": np.nan},
+    {"indicator": "Q9 national trend", "choice": "monthly slope, no step (previous)", "value": "", "metric": "slope", "result": trend_raw.loc["trend only", "coef"], "rho_vs_default": np.nan},
+    {"indicator": "Q9 national trend", "choice": "monthly slope from 2021-07 only", "value": "", "metric": "slope", "result": trend_raw.loc["2021-07 on", "coef"], "rho_vs_default": np.nan},
+    {"indicator": "Q9 national trend", "choice": "monthly slope 2017-01 to 2021-06 only", "value": "", "metric": "slope", "result": trend_raw.loc["2017-01 to 2021-06", "coef"], "rho_vs_default": np.nan},
     {"indicator": "coverage selection", "choice": "newer-than-stock, all certificates (median parish)", "value": "", "metric": "pp", "result": sel.newer_than_stock.median() * 100, "rho_vs_default": np.nan},
     {"indicator": "coverage selection", "choice": "newer-than-stock, whole-building certificates (median parish)", "value": "", "metric": "pp", "result": sel.newer_than_stock_houses.median() * 100, "rho_vs_default": np.nan},
 ])
@@ -516,14 +581,20 @@ facts = {
     "coverage_newer_houses_pp_min": round(float(covq.newer_than_stock_houses.min() * 100), 0),
     "coverage_newer_houses_pp_max": round(float(covq.newer_than_stock_houses.max() * 100), 0),
     "coverage_newer_houses_pp_national": round(float((nat_bands_h[BANDS[-2:]].sum() - nat_bgri[BANDS[-2:]].sum()) * 100), 0),
-    "q9_break_1": f"{br.index[0]:%Y-%m}", "q9_break_2": f"{br.index[1]:%Y-%m}",
-    "q9_segment_start": SEG_START, "q9_last_full_year": LAST_FULL,
+    "certificates_issued_10y": issued_10y, "certificates_issued_from": str(_first), "certificates_issued_to": str(_last),
+    "certificates_valid_file": int(len(det)),
+    "q9_break_1": f"{br.index[0]:%Y-%m}", "q9_break_2": f"{br.index[1]:%Y-%m}", "q9_break_3": CUR,
+    "q9_segment_start": SEG_START, "q9_last_full_year": LAST_FULL, "q9_current_rules_from": CUR, "q9_current_first_year": CUR_FIRST_YEAR,
+    "q9_step_2021": round(float(trend_raw.loc["step at 2021-07", "coef"]), 3),
+    "q9_slope_current": round(float(trend_raw.loc["2021-07 on", "coef"]), 4),
+    "q9_slope_current_lo": round(float(trend_raw.loc["2021-07 on", "lo"]), 4), "q9_slope_current_hi": round(float(trend_raw.loc["2021-07 on", "hi"]), 4),
+    "q9_slope_nostep": round(float(trend_raw.loc["trend only", "coef"]), 4),
     "q9_good_start": round(float(s0["good A+–B-"]), 4), "q9_good_last": round(float(s1["good A+–B-"]), 4),
     "q9_poor_start": round(float(s0["poor E–F"]), 4), "q9_poor_last": round(float(s1["poor E–F"]), 4),
     "q9_slope": round(float(nat_slope_raw[0]), 3), "q9_slope_std": round(float(nat_slope_std[0]), 3),
     "q9_mun_kept": int(len(sl)), "q9_mun_improving": int(counts.get("improving", 0)),
     "q9_mun_worsening": int(counts.get("worsening", 0)), "q9_mun_unclear": int(counts.get("no clear trend", 0)),
-    "q9_mun_chance": int(round(0.05 * len(sl))), "q9_years_per_step": int(round(1 / abs(float(nat_slope_raw[0])))),
+    "q9_mun_chance": int(round(0.05 * len(sl))),
 }
 json.dump(facts, open(OUT / "facts_q8q9.json", "w"), indent=1, ensure_ascii=False)
 update_manifest(ROOT, OUT, "q8_q9_coverage_flow",
@@ -586,16 +657,16 @@ V.style_axis(ax, xgrid=True, ygrid=False)
 # %%
 CLS_COL = ["#10427b", "#406b9b", "#7094ba", "#a2bfda", "#e2e2dc", "#eebc92", "#db9061", "#af2f09"]
 nm = nat_mix.loc[nat_mix.index <= hab.year.max()]
-fr = V.Frame("Depois das mudanças de regras de 2016 e 2017, a classe dos certificados quase não mexe",
+fr = V.Frame("Classes energéticas dos certificados de habitações existentes, por ano",
              f"Parte dos certificados emitidos para habitações existentes em cada ano, por classe energética. {hab.year.max()}: até {hab.month.max()[5:]}/{hab.year.max()}. "
-             "Linhas: mudanças nas regras de cálculo (provavelmente as alterações à Portaria 349-B/2013, a confirmar).",
+             "Linhas: mudanças nas regras de cálculo (2016, 2017 e julho de 2021).",
              SRC9, body_h=260, legend=V.key_legend([("bar", c, l) for c, l in zip(CLS_COL, CLS)]))
 ax = fr.ax(40, 0, 690, 230)
 bottom = np.zeros(len(nm))
 for c, col in zip(CLS, CLS_COL):
     ax.bar(nm.index, nm[c], bottom=bottom, color=col, width=0.75, edgecolor=V.PAPER, linewidth=0.8); bottom += nm[c].values
 for b_ in METHOD_BREAKS:
-    ax.axvline(b_.year - 0.5, color=V.INK, lw=0.8, ls=":")
+    ax.axvline(b_.year - 0.5 + (b_.month - 1) / 12, color=V.INK, lw=0.8, ls=":")
 ax.set_xticks(nm.index, [str(y) for y in nm.index]); ax.set_ylim(0, 1); ax.set_yticks([0, .5, 1], ["0%", "50%", "100%"])
 V.style_axis(ax, ygrid=False)
 
@@ -608,9 +679,9 @@ V.style_axis(ax, ygrid=False)
 mg = G.assign(m=G.index.str[:4], geometry=G.buffer(150)).dissolve("m")   # buffer closes slivers left by simplification
 mg["geometry"] = mg.buffer(-150)
 vals = sl.slope_eb.astype(float).where(sl.trend_class != "no clear trend", 0.0)
-fr = V.Frame("Na maioria dos municípios, a tendência não se distingue de zero",
+fr = V.Frame("Tendência da classe energética por município",
              f"Tendência da classe média dos certificados de habitações existentes, {SEG_START}–{LAST_FULL}, em pontos de classe por ano "
-             "(A+ = 1 … F = 8), estimada com aproximação à tendência nacional. Cinzento: sem tendência clara (intervalo de 95% inclui zero).",
+             "(A+ = 1 … F = 8), descontado o salto das regras de julho de 2021, estimada com aproximação à tendência nacional. Cinzento: sem tendência clara (intervalo de 95% inclui zero).",
              SRC9, body_h=V.map_height(G, 470),
              legend=V.ramp_legend(V.DIVERGING, ["", "−0,25", "−0,15", "−0,05", "+0,05", "+0,15", "+0,25", "/ano"],
                                   hatch_label="Menos de 30 certificados num ano"))
