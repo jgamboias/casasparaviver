@@ -37,15 +37,15 @@ export function load({ params }) {
   if (page.kind === 'home') {
     const row = figure('q9_national.csv').find((r) => +r.year === facts.q8q9.q9_last_full_year);
     out.classes = ['A+', 'A', 'B', 'B-', 'C', 'D', 'E', 'F'].map((c) => ({ c, v: +row[c] }));
-    // the boxes' small graphics: shares by the regulation's age groups, districts, income tenths, the yearly class mix
-    const groups = figure('q2_archetype.csv');
+    // the boxes' small graphics: shares by the regulation's age groups, winter zones (age-standardised), income tenths, the yearly class mix
     out.mini = {
-      groups: groups.map((r) => ({ glass: +r.glass_single, roof: +r.roof_uninsulated })),
-      districts: figure('q1_distrito.csv').filter((r) => r.area !== 'Portugal').map((r) => +r.any_weak_high),
+      groups: figure('q2_archetype.csv').map((r) => ({
+        glass: +r.glass_single, roof: +r.roof_uninsulated, wall_lo: +r.wall_uninsulated_low, wall: +r.wall_uninsulated_high, any: +r.any_weak_high })),
+      zones: ['I1', 'I2', 'I3'].map((z) => ({ zone: z, value: +figure('q3_winter_zone.csv').find((r) => r.zone === `${z} (age-standardised)`).wall_uninsulated_high })),
       deciles: figure('q6_income_deciles.csv').map((r) => +r.old_upgraded_glass),
       years: figure('q9_national.csv')
         .filter((r) => +r.year >= facts.q8q9.q9_segment_start && +r.year <= facts.q8q9.q9_last_full_year)
-        .map((r) => ({ year: r.year, good: +r['good A+–B-'], poor: +r['poor E–F'] }))
+        .map((r) => ({ year: r.year, good: +r['good A+–B-'], poor: +r['poor E–F'], old: +r.year < facts.q8q9.q9_current_first_year }))
     };
   }
   return out;

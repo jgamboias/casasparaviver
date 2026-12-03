@@ -4,37 +4,35 @@
   import ClassChart from '#lib/charts/ClassChart.svelte';
   import Mini from '#lib/charts/Mini.svelte';
   import Rich from '#lib/ui/Rich.svelte';
+  import { SOURCES } from '#lib/about.js';
+  const url = (k) => SOURCES.find(([key]) => key === k)[1];
+  const EUROSTAT = url('about.source.eurostat'), SCE = url('about.source.sce');
   const numbered = pages.filter((p) => p.num).sort((a, b) => a.num - b.num);
   const elements = pages.filter((p) => p.kind === 'indicator');
   let { data, lang, vars } = $props();
   const f = $derived(data.facts);
   const m = $derived(data.mini);
   const groupLabels = $derived(t(lang, 'home.mini.groups').split('|'));
-  const byGroup = (k) => m.groups.map((g, i) => ({ label: groupLabels[i], value: g[k] }));
-  // The five boxes on the homes: each names its subject, shows a small graphic and links to the page that expands it.
+  const byGroup = (k, lo) => m.groups.map((g, i) => ({ label: groupLabels[i], value: g[k], ...(lo ? { lo: g[lo] } : {}) }));
+  const d = $derived(m.deciles);
+  // The five boxes on the homes: each names its subject, asks its question over a small graphic and links to the page that expands it.
   const boxes = $derived([
-    { id: 'paredes', key: 'walls', mini: { kind: 'stack', parts: [
-        { label: t(lang, 'home.mini.wall_low'), value: f.wall_uninsulated_low, cls: 'k1' },
-        { label: t(lang, 'home.mini.wall_default'), value: f.wall_default, cls: 'k2' },
-        { label: t(lang, 'home.mini.wall_ins'), value: 1 - f.wall_uninsulated_high, cls: 'k3' }],
-      range: { lo: f.wall_physical_lo, hi: f.wall_physical_hi, label: t(lang, 'home.mini.wall_range') } } },
+    { id: 'paredes', key: 'walls', mini: { kind: 'cols', rows: byGroup('wall', 'wall_lo'), max: 1, key: [
+        { label: t(lang, 'home.mini.wall_low'), cls: 'k1' }, { label: t(lang, 'home.mini.wall_default'), cls: 'k2' }] } },
     { id: 'vidro-simples', key: 'glass', mini: { kind: 'cols', rows: byGroup('glass'), max: 1 } },
     { id: 'coberturas', key: 'roof', mini: { kind: 'cols', rows: byGroup('roof'), max: 1 } },
-    { id: 'indicadores', key: 'any', mini: { kind: 'dots', values: m.districts, mark: f.any_weak_high } },
-    { id: 'dados', key: 'certs', mini: { kind: 'grid', filled: Math.round(f.q8q9.coverage * 100) } }
+    { id: 'indicadores', key: 'any', mini: { kind: 'cols', rows: byGroup('any'), max: 1 } },
+    { id: 'dados', key: 'certs', mini: { kind: 'pie', value: f.q8q9.coverage, labels: [t(lang, 'home.mini.with_cert'), t(lang, 'home.mini.without_cert')] } }
   ]);
   // One summary per further analysis, each with a link to its page.
   const sums = $derived([
-    { id: 'o-clima', key: 'cold', mini: { kind: 'cols', max: 1, rows: [
-        { label: t(lang, 'home.mini.i1'), value: f.q3q5.i1_std_high }, { label: t(lang, 'home.mini.i23'), value: f.q3q5.i23_std_high }] } },
-    { id: 'o-clima', key: 'heat', mini: { kind: 'stack', parts: [
-        { label: t(lang, 'home.mini.v3'), value: f.q3q5.heat_risk_strict, cls: 'k1' },
-        { label: t(lang, 'home.mini.v2'), value: f.q3q5.heat_risk - f.q3q5.heat_risk_strict, cls: 'k2' },
-        { label: t(lang, 'home.mini.norisk'), value: 1 - f.q3q5.heat_risk, cls: 'k3' }] } },
-    { id: 'as-pessoas', key: 'people', mini: { kind: 'cols', max: 1, rows: m.deciles.map((v, i) => ({ label: String(i + 1), value: v })) } },
-    { id: 'a-mudanca', key: 'change', mini: { kind: 'lines', x: m.years.map((r) => r.year), series: [
-        { name: t(lang, 'change.chart.good'), values: m.years.map((r) => r.good), cls: 'good' },
-        { name: t(lang, 'change.chart.poor'), values: m.years.map((r) => r.poor), cls: 'poor' }] } }
+    { id: 'o-clima', key: 'climate', mini: { kind: 'hbars', max: 1, rows: m.zones.map((z) => ({ label: t(lang, `home.mini.${z.zone}`), value: z.value })) } },
+    { id: 'as-pessoas', key: 'people', mini: { kind: 'hbars', max: Math.max(...d), rows: [
+        { label: t(lang, 'home.mini.d1_8'), lo: Math.min(...d.slice(0, 8)), value: Math.max(...d.slice(0, 8)) },
+        { label: t(lang, 'home.mini.d9'), value: d[8] },
+        { label: t(lang, 'home.mini.d10'), value: d[9], strong: true }] } },
+    { id: 'a-mudanca', key: 'change', mini: { kind: 'years', rows: m.years, marker: t(lang, 'home.mini.rules', vars),
+        key: [t(lang, 'change.chart.good'), t(lang, 'home.mini.mid'), t(lang, 'change.chart.poor')] } }
   ]);
 </script>
 
@@ -46,7 +44,7 @@
     <aside class="context">
       <h2 class="ctx-h">{t(lang, 'home.context.h')}</h2>
       <p><Rich {lang} text={tr(lang, 'home.context', vars)} /></p>
-      <p class="src">{t(lang, 'home.context.source')}</p>
+      <p class="src">{t(lang, 'home.source')}: <a href={EUROSTAT} target="_blank" rel="noopener">{t(lang, 'home.context.source')}</a></p>
     </aside>
   </div>
 </section>
@@ -54,6 +52,7 @@
 {#snippet box(b)}
   <li>
     <h3 class="box-h"><a href={href(b.id, lang)}>{t(lang, `home.box.${b.key}.h`)}</a></h3>
+    <p class="plot-h">{tr(lang, `home.box.${b.key}.q`, vars)}</p>
     <Mini {lang} {...b.mini} />
     <p class="l"><Rich {lang} text={tr(lang, `home.box.${b.key}`, vars)} /></p>
     <a class="more" href={href(b.id, lang)}>{t(lang, 'home.more')}</a>
@@ -74,8 +73,9 @@
   {#if data.classes}
     <div class="chart">
       <h3 class="box-h"><a href={href('classes', lang)}>{t(lang, 'home.box.classes.h')}</a></h3>
-      <ClassChart {lang} rows={data.classes} caption={t(lang, 'home.classes', vars)}
-                  note="{t(lang, 'home.classes', vars)}. {t(lang, 'home.classes.source')}" />
+      <p class="plot-h">{tr(lang, 'home.box.classes.q', vars)}</p>
+      <ClassChart {lang} rows={data.classes} caption={t(lang, 'home.classes', vars)} />
+      <p class="src">{t(lang, 'home.classes', vars)}. {t(lang, 'home.source')}: <a href={SCE} target="_blank" rel="noopener">{t(lang, 'home.classes.source')}</a></p>
       <p class="l"><Rich {lang} text={tr(lang, 'home.box.classes', vars)} /></p>
       <a class="more" href={href('classes', lang)}>{t(lang, 'home.more')}</a>
     </div>
@@ -115,7 +115,9 @@
   .context { border-top: var(--rule); padding-top: var(--space-4); font: 400 1rem/1.5 var(--serif); }
   .context p { margin: 0; }
   .ctx-h { margin: 0 0 var(--space-3); font: 800 1.25rem/1.2 var(--sans); letter-spacing: -0.01em; }
-  .src { margin-top: var(--space-2) !important; font: 400 0.75rem/1.45 var(--sans); color: var(--ink-2); }
+  .src { margin: 0; font: 400 0.75rem/1.45 var(--sans); color: var(--ink-2); }
+  .context .src { margin-top: var(--space-2); }
+  .src a { color: inherit; }
 
   .tiles { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 0; border-top: var(--rule);
            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
@@ -124,6 +126,7 @@
   .box-h { margin: 0; font: 800 1.25rem/1.15 var(--sans); letter-spacing: -0.01em; }
   .box-h a { color: var(--ink); text-decoration: none; }
   .box-h a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .plot-h { margin: 0; font: 700 0.875rem/1.35 var(--sans); color: var(--ink); }
   .l { margin: 0; color: var(--ink-2); font: 400 0.9375rem/1.45 var(--sans); }
   .l :global(strong) { color: var(--ink); font-weight: 800; }
   .more { margin-top: auto; font: 800 0.8125rem/1.2 var(--sans); color: var(--ink); }
