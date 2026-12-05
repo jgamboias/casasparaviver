@@ -491,6 +491,8 @@
   "ind.classes_poor.dist": "Certificates by class",
   "data.file.classes": "energy classes of the certificates for existing homes by municipality, with the number of certificates in each class (July 2021–2026)",
   "home.context.h": "How many people can't keep their home warm?",
+  "soon.h": "Coming soon",
+  "soon.text": "This analysis is being prepared.",
   "home.more": "See the analysis →",
   "home.mini.groups": "Before 1961|1961–1990|1991–2005|2006–2013|2014 on",
   "home.mini.wall_low": "recorded as uninsulated",

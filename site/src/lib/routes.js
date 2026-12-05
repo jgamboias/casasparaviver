@@ -1,6 +1,6 @@
 // THE ROUTE TABLE. One row per page: its id, its Portuguese and English slugs.
 // Every internal link is built from here; a slug is never typed in a component.
-// Only pages that exist are listed (site-proposal.md §1: nothing that isn't ready).
+// Only pages that exist are listed (site-proposal.md §1: nothing that isn't ready); `soon` pages show only a coming-soon notice.
 import { resolve } from '$app/paths';
 
 export const LANGS = ['pt', 'en'];
@@ -13,9 +13,9 @@ export const pages = [
   { id: 'vidro-simples', kind: 'indicator', prefix: 'glass', options: ['glass_single'], pt: 'indicadores/vidro-simples', en: 'indicators/single-glazing' },
   { id: 'coberturas', kind: 'indicator', prefix: 'roof', options: ['roof_uninsulated'], pt: 'indicadores/coberturas', en: 'indicators/roofs' },
   { id: 'classes', kind: 'indicator', prefix: 'classes', options: ['classes_poor'], pt: 'indicadores/classes-energeticas', en: 'indicators/energy-classes' },
-  { id: 'o-clima', kind: 'chapter', chapter: 'climate', num: 2, pt: 'o-clima', en: 'the-climate' },
-  { id: 'as-pessoas', kind: 'chapter', chapter: 'people', num: 3, pt: 'as-pessoas', en: 'the-people' },
-  { id: 'a-mudanca', kind: 'chapter', chapter: 'change', num: 4, pt: 'a-mudanca', en: 'the-change' },
+  { id: 'o-clima', kind: 'chapter', chapter: 'climate', soon: true, num: 2, pt: 'o-clima', en: 'the-climate' },
+  { id: 'as-pessoas', kind: 'chapter', chapter: 'people', soon: true, num: 3, pt: 'as-pessoas', en: 'the-people' },
+  { id: 'a-mudanca', kind: 'chapter', chapter: 'change', soon: true, num: 4, pt: 'a-mudanca', en: 'the-change' },
   { id: 'dados', kind: 'chapter', chapter: 'data', num: 5, pt: 'dados', en: 'data' },
   { id: 'metodo', kind: 'method', pt: 'metodo', en: 'method' },
   { id: 'dicionario', kind: 'dictionary', pt: 'dados/dicionario', en: 'data/dictionary' },

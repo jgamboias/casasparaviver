@@ -14,7 +14,6 @@
   const m = $derived(data.mini);
   const groupLabels = $derived(t(lang, 'home.mini.groups').split('|'));
   const byGroup = (k, lo) => m.groups.map((g, i) => ({ label: groupLabels[i], value: g[k], ...(lo ? { lo: g[lo] } : {}) }));
-  const d = $derived(m.deciles);
   // The five boxes on the homes: each names its subject, asks its question over a small graphic and links to the page that expands it.
   const boxes = $derived([
     { id: 'paredes', key: 'walls', mini: { kind: 'cols', rows: byGroup('wall', 'wall_lo'), max: 1, key: [
@@ -23,16 +22,6 @@
     { id: 'coberturas', key: 'roof', mini: { kind: 'cols', rows: byGroup('roof'), max: 1 } },
     { id: 'indicadores', key: 'any', mini: { kind: 'cols', rows: byGroup('any'), max: 1 } },
     { id: 'dados', key: 'certs', mini: { kind: 'pie', value: f.q8q9.coverage, labels: [t(lang, 'home.mini.with_cert'), t(lang, 'home.mini.without_cert')] } }
-  ]);
-  // One summary per further analysis, each with a link to its page.
-  const sums = $derived([
-    { id: 'o-clima', key: 'climate', mini: { kind: 'hbars', max: 1, rows: m.zones.map((z) => ({ label: t(lang, `home.mini.${z.zone}`), value: z.value })) } },
-    { id: 'as-pessoas', key: 'people', mini: { kind: 'hbars', max: Math.max(...d), rows: [
-        { label: t(lang, 'home.mini.d1_8'), lo: Math.min(...d.slice(0, 8)), value: Math.max(...d.slice(0, 8)) },
-        { label: t(lang, 'home.mini.d9'), value: d[8] },
-        { label: t(lang, 'home.mini.d10'), value: d[9], strong: true }] } },
-    { id: 'a-mudanca', key: 'change', mini: { kind: 'years', rows: m.years, marker: t(lang, 'home.mini.rules', vars),
-        key: [t(lang, 'change.chart.good'), t(lang, 'home.mini.mid'), t(lang, 'change.chart.poor')] } }
   ]);
 </script>
 
@@ -82,12 +71,6 @@
   {/if}
 </section>
 
-<section class="wide sums">
-  <ul class="tiles">
-    {#each sums as b (b.key)}{@render box(b)}{/each}
-  </ul>
-</section>
-
 <section class="toc">
   <div class="wide">
     <h2 class="label-h">{t(lang, 'home.atlas')}</h2>
@@ -130,7 +113,6 @@
   .l { margin: 0; color: var(--ink-2); font: 400 0.9375rem/1.45 var(--sans); }
   .l :global(strong) { color: var(--ink); font-weight: 800; }
   .more { margin-top: auto; font: 800 0.8125rem/1.2 var(--sans); color: var(--ink); }
-  .sums { margin-top: var(--space-7); }
   .chart { display: flex; flex-direction: column; gap: var(--space-3); }
 
   .whatis { display: grid; gap: var(--space-6); margin-top: var(--space-8); }

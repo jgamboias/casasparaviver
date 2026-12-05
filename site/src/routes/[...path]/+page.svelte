@@ -11,6 +11,7 @@
   import Dictionary from '#lib/layouts/Dictionary.svelte';
   import About from '#lib/layouts/About.svelte';
   import Glossary from '#lib/layouts/Glossary.svelte';
+  import Soon from '#lib/layouts/Soon.svelte';
 
   let { data } = $props();
   const lang = $derived(data.lang);
@@ -25,10 +26,10 @@
     home: Home, indicators: Indicators, indicator: Indicator, chapter: Chapter, method: Method, dictionary: Dictionary, about: About,
     glossary: Glossary
   };
-  const Layout = $derived(layouts[data.route.kind]);
+  const Layout = $derived(data.route.soon ? Soon : layouts[data.route.kind]);
   const prefix = $derived(prefixOf(data.route));
   const pageTitle = $derived(`${t(lang, `${prefix}.title`)} · ${t(lang, 'site.name')}`);
-  const description = $derived(t(lang, `${prefix}.standfirst`, vars));
+  const description = $derived(data.route.soon ? t(lang, 'soon.text') : t(lang, `${prefix}.standfirst`, vars));
 </script>
 
 <svelte:head>
