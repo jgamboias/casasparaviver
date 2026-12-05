@@ -3,7 +3,6 @@
   // methods.pt.md (pt), rendered at build time. Decision tables are folded under "Alternatives considered".
   import { t } from '#lib/i18n/index.js';
   import { href } from '#lib/routes.js';
-  import PrevNext from '#lib/ui/PrevNext.svelte';
   let { data, lang, vars } = $props();
 </script>
 
@@ -23,7 +22,6 @@
 
 <article class="col prose">{@html data.html}</article>
 
-<PrevNext {lang} id={data.route.id} />
 
 <style>
   .essential { margin-top: var(--space-5); border: var(--rule); padding: var(--space-4) var(--space-5); line-height: 1.55; }

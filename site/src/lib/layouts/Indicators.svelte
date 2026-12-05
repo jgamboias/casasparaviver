@@ -2,7 +2,6 @@
   import { t, tr } from '#lib/i18n/index.js';
   import Rich from '#lib/ui/Rich.svelte';
   import Q1B from '#lib/figures/Q1B.svelte';
-  import PrevNext from '#lib/ui/PrevNext.svelte';
   let { data, lang, vars } = $props();
 </script>
 
@@ -14,4 +13,3 @@
 
 <Q1B {lang} version={data.version ?? ''} facts={data.facts} {vars} />
 
-<PrevNext {lang} id={data.route.id} />

@@ -62,33 +62,33 @@ export const indicators = [
   resid('roof_uninsulated'),
   // O clima (Q3–Q5)
   { code: 'i23_wall_high', group: 'climate', file: 'q3q5', n: 'n_i23', ...eb('i23_wall_high'), na: 'na_i23', ramp: 'deficit',
-    fact: 'q3q5.i23_wall_uninsulated_high', method: 'q3', certs: true, ...share },
+    fact: 'q3q5.i23_wall_uninsulated_high', method: null, certs: true, ...share },
   { code: 'heat_risk', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_risk'), adjusted: 'map.adjusted.heat', na: 'na_heat_risk',
-    ramp: 'deficit', fact: 'q3q5.heat_risk', method: 'q4', certs: true,
+    ramp: 'deficit', fact: 'q3q5.heat_risk', method: null, certs: true,
     // no parish reaches 60%: breaks of 10 points use all five colours
     fmt: 'pct', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, 1], ends: [0, null], bar: [0, 0.6] },
   { code: 'heat_v2_exposed', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_v2_exposed'), adjusted: 'map.adjusted.heat',
-    show: 'show_heat_risk_eb', na: 'na_heat_v2', ramp: 'deficit', method: 'q5', certs: true,
+    show: 'show_heat_risk_eb', na: 'na_heat_v2', ramp: 'deficit', method: null, certs: true,
     fact: 'q3q5.heat_v2_exposed_share', fmt: 'pct', breaks: [0.05, 0.1, 0.2, 0.3], domain: [0, null] },
   // As pessoas (Q6–Q7)
   { code: 'income_2021', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', reverse: true, fact: 'q6q7.income_pt_2021',
-    method: 'q6', fmt: 'eur', unit: 'ind.income_2021.unit', breaks: [9000, 10500, 12000, 14000], domain: [null, null] },
+    method: null, fmt: 'eur', unit: 'ind.income_2021.unit', breaks: [9000, 10500, 12000, 14000], domain: [null, null] },
   { code: 'over65_share', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', fact: 'q6q7.over65_share',
-    interior: true, method: 'q7', fmt: 'pct', breaks: [0.2, 0.25, 0.3, 0.4], domain: [0, 1] },
+    interior: true, method: null, fmt: 'pct', breaks: [0.2, 0.25, 0.3, 0.4], domain: [0, 1] },
   { code: 'overcrowded_share', group: 'people', file: 'q6q7', n: 'households', show: null, ramp: 'people', fact: 'q6q7.overcrowded_share',
-    method: 'q7', fmt: 'pct', breaks: [0.05, 0.08, 0.11, 0.15], domain: [0, 1] },
+    method: null, fmt: 'pct', breaks: [0.05, 0.08, 0.11, 0.15], domain: [0, 1] },
   // A mudança (Q9): the município's trend class, each parish drawn with its município's colour
   { code: 'trend', group: 'change', level: 'mun', file: 'q9', n: 'n_trend', thinLegend: 'ind.trend.thin_legend', ramp: 'diverging', fact: null,
-    method: 'q9', fmt: 'class', breaks: [-0.5, -0.25, 0.25, 0.5], domain: [-1, 1], slope: ['slope_decade', 'slope_decade_lo', 'slope_decade_hi'],
+    method: null, fmt: 'class', breaks: [-0.5, -0.25, 0.25, 0.5], domain: [-1, 1], slope: ['slope_decade', 'slope_decade_lo', 'slope_decade_hi'],
     categories: [{ v: -1, key: 'ind.trend.cat.better' }, { v: 0, key: 'ind.trend.cat.flat' }, { v: 1, key: 'ind.trend.cat.worse' }] },
   // As casas · Classes energéticas: the class of the certificates for existing homes since 2017, by município
   // (the monthly statistics give the class but not the parish). `dist`: the count columns per class, A+ to F.
   { code: 'classes_poor', group: 'classes', level: 'mun', file: 'classes', col: 'poor', n: 'certificates', show: null, ramp: 'deficit',
     fact: 'classes.poor', fmt: 'pct', breaks: BREAKS, domain: [0, 1], method: null,
     dist: ['cls_Ap', 'cls_A', 'cls_B', 'cls_Bm', 'cls_C', 'cls_D', 'cls_E', 'cls_F'] },
-  // O que os dados veem (Q8)
+  // O que os dados veem (Q3)
   { code: 'coverage', group: 'data', file: 'q8', n: 'dwellings', show: 'show_coverage', thinLegend: 'ind.coverage.thin_legend', ramp: 'coverage',
-    fact: 'q8q9.coverage', interior: true, method: 'q8', fmt: 'per100', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, null] }
+    fact: 'q8q9.coverage', interior: true, method: 'q3', fmt: 'per100', breaks: [0.1, 0.2, 0.3, 0.4], domain: [0, null] }
 ];
 
 export const byCode = Object.fromEntries(indicators.map((i) => [i.code, i]));

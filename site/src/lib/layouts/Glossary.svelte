@@ -1,7 +1,6 @@
 <script>
   // The glossary (E34): every term the pages mark with a dotted underline, in reading order, each with its anchor.
   import { t } from '#lib/i18n/index.js';
-  import PrevNext from '#lib/ui/PrevNext.svelte';
   import { GLOSSARY } from '#lib/glossary.js';
   let { data, lang } = $props();
 </script>
@@ -21,7 +20,6 @@
   </dl>
 </section>
 
-<PrevNext {lang} id={data.route.id} />
 
 <style>
   dl { margin: 0; border-bottom: 2px solid var(--ink); }

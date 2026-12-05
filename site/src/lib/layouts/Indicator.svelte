@@ -8,7 +8,6 @@
   import Bars from '#lib/charts/Bars.svelte';
   import ClassChart from '#lib/charts/ClassChart.svelte';
   import Rich from '#lib/ui/Rich.svelte';
-  import PrevNext from '#lib/ui/PrevNext.svelte';
   let { data, lang, vars } = $props();
   const rows = ['counts', 'denominator', 'coverage', 'min', 'source'];
   const P = $derived(data.route.prefix);
@@ -68,7 +67,6 @@
   </div>
 </section>
 
-<PrevNext {lang} id={data.route.id} />
 
 <style>
   .why h2 { margin-bottom: var(--space-3); }

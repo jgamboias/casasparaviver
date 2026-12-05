@@ -104,13 +104,15 @@
 
   .tiles { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 0; border-top: var(--rule);
            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-  .tiles li { padding: var(--space-4) var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-3);
-              border-bottom: 1px solid var(--grid); }
+  /* each box spans five shared rows (title, question, graphic, text, link), so these line up across the boxes of a row */
+  .tiles li { padding: var(--space-4) var(--space-4) var(--space-5); display: grid; grid-row: span 5; grid-template-rows: subgrid;
+              row-gap: var(--space-3); align-content: start; border-bottom: 1px solid var(--grid); }
   .box-h { margin: 0; font: 800 1.25rem/1.15 var(--sans); letter-spacing: -0.01em; }
   .box-h a { color: var(--ink); text-decoration: none; }
   .box-h a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .plot-h { margin: 0; font: 700 0.875rem/1.35 var(--sans); color: var(--ink); }
   .l { margin: 0; color: var(--ink-2); font: 400 0.9375rem/1.45 var(--sans); }
+  .tiles .more { margin-top: 0; align-self: end; justify-self: start; }
   .l :global(strong) { color: var(--ink); font-weight: 800; }
   .more { margin-top: auto; font: 800 0.8125rem/1.2 var(--sans); color: var(--ink); }
   .chart { display: flex; flex-direction: column; gap: var(--space-3); }

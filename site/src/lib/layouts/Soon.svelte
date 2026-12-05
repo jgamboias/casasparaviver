@@ -2,7 +2,6 @@
   // A page whose analysis is not published yet: its kicker and title, and a coming-soon notice.
   import { t } from '#lib/i18n/index.js';
   import { prefixOf } from '#lib/routes.js';
-  import PrevNext from '#lib/ui/PrevNext.svelte';
   let { data, lang } = $props();
   const p = $derived(prefixOf(data.route));
 </script>
@@ -12,12 +11,11 @@
   <h1>{t(lang, `${p}.title`)}</h1>
 </header>
 
-<section class="col soon">
+<section class="col"><div class="soon">
   <h2 class="label-h">{t(lang, 'soon.h')}</h2>
   <p>{t(lang, 'soon.text')}</p>
-</section>
+</div></section>
 
-<PrevNext {lang} id={data.route.id} />
 
 <style>
   .soon { border-top: var(--rule); padding-top: var(--space-4); }

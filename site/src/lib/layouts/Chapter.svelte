@@ -11,7 +11,6 @@
   import Figure from '#lib/viz/Figure.svelte';
   import Lines from '#lib/charts/Lines.svelte';
   import Rich from '#lib/ui/Rich.svelte';
-  import PrevNext from '#lib/ui/PrevNext.svelte';
   let { data, lang, vars } = $props();
   const c = $derived(data.route.chapter);
   const points = $derived(Array.from({ length: +t(lang, `${c}.points`) }, (_, i) => tr(lang, `${c}.point.${i + 1}`, vars)));
@@ -101,7 +100,6 @@
   {/if}
 </section>
 
-<PrevNext {lang} id={data.route.id} />
 
 <style>
   .zones { background: var(--surface-tint); padding: var(--space-4) var(--space-5); font-size: 1rem; line-height: 1.55; }

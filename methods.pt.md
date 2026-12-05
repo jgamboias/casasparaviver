@@ -1,14 +1,12 @@
 # Como o atlas responde às suas perguntas
 
-Esta página explica como se responde a cada pergunta do atlas. As nove perguntas, e onde está cada uma no atlas:
+Esta página explica como se responde a cada pergunta do atlas. As perguntas, e onde está cada uma no atlas:
 
 | Pergunta | Onde está no atlas |
 |---|---|
 | P1. Onde estão as casas mal isoladas? · P2. Quanto explica a idade das casas? | 1 As casas (e as páginas das paredes, janelas e coberturas) |
-| P3. As casas das zonas mais frias estão mais isoladas? · P4. Onde estão as casas em risco de sobreaquecimento? · P5. E se os verões subirem uma classe? | 2 O clima |
-| P6. O rendimento conta na renovação das casas? · P7. Quem está exposto? | 3 As pessoas |
-| P9. As casas certificadas de novo estão a melhorar? | 4 A mudança |
-| P8. Até onde se pode confiar nos certificados? | 5 O que os dados veem |
+| Classes energéticas | 1 As casas (página das classes energéticas) |
+| P3. Até onde se pode confiar nos certificados? | 5 O que os dados veem |
 
 Cada pergunta começa com um resumo curto em palavras simples. O pormenor vem a seguir, e as alternativas consideradas estão recolhidas em «Alternativas consideradas».
 
@@ -29,7 +27,6 @@ Todos os números são da versão `20261202T230000`. Os ficheiros de código est
 > **Palavras usadas aqui**
 > - **Certificado**: um certificado energético (Sistema de Certificação Energética, SCE, gerido pela ADENE) de uma casa ou de um edifício inteiro. «Casas» quer sempre dizer casas *certificadas*, e as contagens são de certificados.
 > - **Freguesia, município, distrito**: os três níveis administrativos usados. O atlas usa as 2936 freguesias de Portugal continental e da Madeira (limites de 2013), em 289 municípios (278 no continente, 11 na Madeira). O continente tem 18 distritos; a Madeira e o Porto Santo contam como mais dois.
-> - **Zonas climáticas**: o regulamento dos edifícios põe cada lugar numa zona de inverno, de I1 (mais amena) a I3 (mais fria), e numa zona de verão, de V1 (mais amena) a V3 (mais quente). A zona depende do lugar e da altitude.
 > - **Percentagem**: de todos os certificados de uma freguesia que descrevem um elemento (por exemplo, as janelas), quantos em cada 100 têm uma dada característica (por exemplo, vidro simples).
 > - **Estimativa ajustada**: a percentagem de uma freguesia, protegida do acaso. Nas freguesias com poucos certificados é puxada para a percentagem do município, para que o acaso não crie extremos (ver «Freguesias pequenas», abaixo).
 > - **Margem de incerteza (intervalo de 95%)**: o intervalo onde o valor verdadeiro muito provavelmente está, dado o número de certificados.
@@ -46,10 +43,10 @@ Todos os números são da versão `20261202T230000`. Os ficheiros de código est
   - o período de construção;
   - a zona climática.
 
-  Só há certificados de casas vendidas, arrendadas, construídas ou renovadas, ou certificadas por vontade própria. **Não são um recenseamento das casas.** A pergunta P8 mede que parte do parque cobrem.
+  Só há certificados de casas vendidas, arrendadas, construídas ou renovadas, ou certificadas por vontade própria. **Não são um recenseamento das casas.** A pergunta P3 mede que parte do parque cobrem.
 - **Censos 2021 (INE, subsecções estatísticas).** Por pequena área: alojamentos, residentes, idades e edifícios por período de construção.
-- **Quadros do INE.** Rendimento médio por contribuinte (2021 e 2024), sobrelotação e divisões por pessoa.
-- **Estatísticas mensais de certificados (ADENE).** Certificados emitidos por mês, município e classe energética, 2014–2026. Usadas só na pergunta P9.
+- **Quadros do INE.** Rendimento médio por contribuinte (2021 e 2024).
+- **Estatísticas mensais de certificados (ADENE).** Certificados emitidos por mês, município e classe energética, 2014–2026. Usadas só nas classes energéticas e na pergunta P3.
 
 ### De um certificado a uma freguesia
 
@@ -87,11 +84,11 @@ Os pavimentos, a ventilação e a estanquidade ao ar, e as pontes térmicas tamb
 **A ideia.** Uma freguesia com 20 certificados dá uma percentagem muito instável: o valor verdadeiro pode estar cerca de 20 pontos acima ou abaixo, o suficiente para mudar duas classes de cor no mapa. Por isso cada mapa feito a partir de certificados mostra uma **estimativa ajustada** em vez da percentagem observada.
 
 - A estimativa é uma média ponderada da percentagem da própria freguesia e da do seu município.
-- A percentagem do município pesa como se fossem cerca de 15 a 25 certificados a mais (cerca de 50 nos mapas de calor).
+- A percentagem do município pesa como se fossem cerca de 15 a 25 certificados a mais.
 - Uma freguesia com 20 certificados fica, por isso, mais ou menos a meio caminho entre a sua percentagem e a do município. Uma com 2000 muda cerca de 1%.
 - Tecnicamente, é um modelo beta-binomial de Bayes empírico («shrinkage»).
 
-Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são ajustados.
+Os mapas que não vêm de certificados (cobertura) não são ajustados.
 
 **Pormenores.**
 
@@ -111,9 +108,8 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 | Pergunta | Método seguido | Alternativas |
 |---|---|---|
 | **A. Os certificados da própria freguesia devem contar no valor para onde ela é puxada?** *Em aberto.* | Sim, a freguesia é incluída. Onde uma freguesia tem a maior parte dos certificados de um município, o seu alvo é sobretudo a sua própria percentagem. | **Deixar a freguesia de fora**: o alvo passa a ser a percentagem do município sem essa freguesia (nos municípios com 3 ou mais freguesias). Os valores mudam pouco: 0,04 pontos na mediana e no máximo cerca de 2 pontos no mapa do vidro. As maiores mudanças são em freguesias médias que têm metade ou mais dos certificados de um município pequeno. As vizinhas pequenas de uma freguesia dominante quase não mudam: sem elas próprias, o alvo continua a ser sobretudo a freguesia dominante. |
-| **B. Que alvo se usa quando o distrito tem menos de 3 freguesias com dados?** *Em aberto.* | A percentagem nacional. Hoje isto afeta uma freguesia num mapa: Bacelo e Senhora da Saúde (Évora), em «Se a V2 aquecer». É a única freguesia do seu distrito com casas avaliáveis na zona de verão V2. A sua estimativa é 0,05% (intervalo 0,03–0,07%); a percentagem observada é 0,17% (1 de 573 casas avaliáveis). | (1) Usar a percentagem da própria freguesia: o valor passa a 0,17%, o que quebra a regra de que uma freguesia nunca é puxada para si própria. (2) Usar um distrito vizinho: precisa de uma regra para escolher qual. (3) Marcar a freguesia como «não se aplica»: deixa em branco uma freguesia que tem dados. |
-| **C. Quanta incerteza se admite na percentagem do município?** *Em aberto.* | A percentagem do município é recalculada muitas vezes a partir das suas freguesias, sorteadas de novo. Com poucas freguesias, isso faz a percentagem parecer menos incerta do que é: com 3 freguesias, cerca de um quinto menos. Por isso a dispersão é aumentada por √(G/(G−1)), em que G é o número de freguesias com dados no município (ou no distrito, quando é esse o alvo). Só alarga os intervalos nos municípios com poucas freguesias; o efeito nos mapas é pequeno. | Retirar este aumento e aceitar intervalos um pouco mais estreitos nos municípios com poucas freguesias. |
-| **D. Com que frequência se testa o método?** *Em aberto.* | Uma verificação da calibração, para o vidro simples. | **Uma verificação por mapa** feito a partir de certificados: paredes, coberturas, elemento fraco, paredes nas zonas frias e os três mapas de calor. Verifica que os intervalos são honestos *se o modelo estiver certo*; não pode mostrar que o modelo está errado para um indicador. O problema dos mapas de calor (pergunta P4) era deste segundo tipo, e foi detetado comparando as estimativas com os limites das zonas. |
+| **B. Quanta incerteza se admite na percentagem do município?** *Em aberto.* | A percentagem do município é recalculada muitas vezes a partir das suas freguesias, sorteadas de novo. Com poucas freguesias, isso faz a percentagem parecer menos incerta do que é: com 3 freguesias, cerca de um quinto menos. Por isso a dispersão é aumentada por √(G/(G−1)), em que G é o número de freguesias com dados no município (ou no distrito, quando é esse o alvo). Só alarga os intervalos nos municípios com poucas freguesias; o efeito nos mapas é pequeno. | Retirar este aumento e aceitar intervalos um pouco mais estreitos nos municípios com poucas freguesias. |
+| **C. Com que frequência se testa o método?** *Em aberto.* | Uma verificação da calibração, para o vidro simples. | **Uma verificação por mapa** feito a partir de certificados: paredes, coberturas e elemento fraco. Verifica que os intervalos são honestos *se o modelo estiver certo*; não pode mostrar que o modelo está errado para um indicador. |
 
 :::
 
@@ -216,170 +212,7 @@ Os mapas que não vêm de certificados (rendimento, idade, cobertura) não são 
 
 ---
 
-## P3. As casas das zonas mais frias estão mais isoladas?
-
-**Em resumo.** Comparámos as paredes nas zonas de inverno mais frio com as da zona amena, em casas da mesma idade. As paredes estão sem isolamento quase tantas vezes nas zonas frias como na zona amena. Os certificados só dizem se há isolamento, não quanto, por isso não mostram se as casas das zonas frias têm mais.
-
-**O que se mede.** Paredes sem isolamento nos certificados da zona de inverno I3, a mais fria. Junta-se também I2 + I3, porque a I3 tem só 2,7% dos certificados (45 969).
-
-**Como, e porquê.**
-
-1. **O parque adaptou-se ao frio?** Comparam-se as percentagens por zona de inverno. As taxas de cada zona são reponderadas para a mesma mistura nacional de períodos de construção, para que o parque mais antigo do interior não comande a comparação. A Madeira fica de fora porque os seus peritos usam o tipo de parede por defeito de outra forma.
-   - Paredes sem isolamento no certificado: 74% em I2 + I3, contra 76% em I1 (registadas explicitamente sem isolamento: 20% contra 19%).
-   - **O que a pergunta pode querer dizer.** As regras do regulamento por zona são *níveis* de isolamento para edifícios novos e renovados (valores de U, mais exigentes em I2 e I3), e antes de 1991 não havia nenhuma. Um tipo sim/não não vê isolamento mais espesso. O que pode mostrar é se as paredes estão *tantas vezes sem isolamento*, o que conta nas casas em que o isolamento, se existe, foi posto pelos donos. Por isso a comparação repete-se dentro dos grupos de idade do regulamento, cada um reponderado pela sua própria mistura de períodos:
-     - construídas antes de 1991: 93% em I2 + I3 contra 96% em I1;
-     - construídas em 1991–2005: 81% contra 84%.
-   - Resposta: no continente, as paredes estão sem isolamento quase tantas vezes nas zonas frias como na zona amena, em todos os grupos de idade.
-2. **Por freguesia.** O mapa mostra a percentagem de paredes sem isolamento no certificado nos certificados das zonas I2 ou I3, ajustada como os mapas da pergunta 1.
-   - A I3 sozinha tem poucos certificados para um mapa: 298 freguesias têm 30 ou mais.
-   - As freguesias sem certificados nas zonas frias são **«não se aplica»** e ficam em branco, o que é diferente de «poucos dados».
-
-**Nota.** Se um dia se acrescentar um mapa só da I3, deve ser feito como os mapas de calor (pergunta P4), porque aí a zona limitaria o valor.
-
-**Limites.** Uma freguesia pode ter duas zonas, por causa da altitude.
-
----
-
-## P4. Onde estão as casas em risco de sobreaquecimento?
-
-**Em resumo.** Uma casa conta como em risco de sobreaquecimento quando junta cobertura sem isolamento, janelas que recebem mais sol de verão do que as de metade das casas do mesmo tipo e uma zona de verão quente. Só se pode avaliar nos certificados que descrevem a cobertura e para onde estão viradas as janelas, sobretudo moradias e últimos andares. O resultado depende muito do que conta como «mais sol de verão».
-
-**O que se mede.** Um certificado está **em risco** quando se juntam as três coisas:
-
-- a cobertura principal não tem isolamento;
-- a **exposição solar de verão** das suas janelas é igual ou superior à mediana do seu tipo de edifício (5780 kWh de junho a setembro nas moradias, 4120 kWh nos apartamentos);
-- está numa zona de verão quente: V2 ou V3 (só V3, na versão estrita).
-
-O risco só se pode avaliar quando estão descritas a cobertura e janelas orientadas: 22% dos certificados, sobretudo moradias e últimos andares. Destes, 28% estão em risco no país, e 12% na V3.
-
-**Como, e porquê.**
-
-1. **A exposição solar de verão segue o regulamento.** O regulamento dá a energia solar que uma janela recebe de junho a setembro, por região NUTS III e orientação (Despacho 15793-F/2013, Tabela 05; os mesmos valores no Manual SCE, Tabela 10). No continente: vãos horizontais (claraboias) 785–865 kWh/m²; nascente, sudeste, sudoeste e poente 475–515; sul só 405–425, porque o sol alto do verão bate muito inclinado numa fachada a sul; norte 220–225. A exposição de cada certificado é a soma, por orientação, da área de vidro vezes o valor da sua região (`pipeline/regulation.py`; a NUTS III de cada município vem do Manual SCE, Tabela 116). As sombras e o tipo de vidro não contam: o ficheiro não os traz de forma utilizável, por isso isto é exposição, não ganho de calor.
-   - A regra anterior somava só o vidro a sul, sudoeste e poente. Deixava de fora nascente, sudeste e claraboias e dava ao sul o maior peso, o contrário do regulamento. Fica como verificação: 28,4% em risco, ordenação das freguesias com ρ 0,80 face à nova regra.
-2. **O «mais sol de verão» depende do tipo de edifício.** As moradias têm mais vidro do que os apartamentos, por isso um limiar nacional único apanharia sobretudo moradias. As janelas sem orientação são tratadas escalando a exposição orientada para o total de vidro do certificado.
-3. **Sensibilidade.** As freguesias com muitas coberturas sem isolamento (antigas, rurais) costumam ter janelas pequenas. As freguesias com mais vidro exposto (recentes) costumam ter a cobertura isolada (ρ −0,84).
-   - Um critério que exige as duas coisas apanha as freguesias do meio, e pequenas mudanças no limiar mudam quais.
-   - Em oito variantes do limiar, a percentagem nacional vai de 18% a 30%, e as ordenações das freguesias concordam com a principal com ρ de 0,74 a 0,93 (0,17 na regra «metade de todo o vidro virado a sul ou poente»).
-4. **Por freguesia, respeitando a zona climática.** A zona é dada pelo lugar e pela altitude, não pelo acaso, por isso uma freguesia cujas casas avaliáveis estão todas na zona amena V1 não pode ter risco. A percentagem é por isso dividida em duas:
-   - (parte das casas avaliáveis em V2/V3) × (parte em risco entre elas);
-   - só a segunda parte é ajustada para o município, e a parte da zona é a observada;
-   - nenhuma freguesia pode mostrar mais risco do que a sua mistura de zonas permite;
-   - as freguesias com todas as casas avaliáveis na V1 (por exemplo Folgosinho e Sabugueiro) são **«não se aplica»**.
-
-::: details Alternativas consideradas
-
-| | Método seguido | Alternativas |
-|---|---|---|
-| Medida e limiar | Exposição solar de verão, mediana do tipo de edifício | Exposição: mediana nacional, terço superior por tipo. Área a sul, sudoeste e poente: mediana por tipo (a regra anterior), mediana nacional (bruta ou escalada), terço superior, «metade de todo o vidro virado a sul ou poente». *Mantidas como verificação.* |
-| Freguesias com muito poucos certificados na zona. *Em aberto.* | Quando uma freguesia tem um só certificado na zona e a taxa do seu município está perto de 0% ou de 100%, a distribuição da estimativa é tão assimétrica que a sua média (o valor publicado) fica fora do seu próprio intervalo de 95%. O intervalo é **alargado para conter a estimativa**. Freguesias afetadas: 3 visíveis em «Se a V2 aquecer», e 6 na versão estrita (que não tem mapa); todos os valores abaixo de 0,25%. Quatro freguesias da versão estrita, todas em Vila Nova de Gaia, têm um intervalo de largura zero. | (1) Publicar a **mediana** em vez da média como estimativa, para todas as freguesias. A mediana está sempre dentro do intervalo, mas todos os valores mudariam um pouco, e as estimativas deixariam de somar exatamente as contagens de certificados. (2) Esconder as freguesias com poucos certificados na zona: com um limiar de 5, desapareceriam 120 das 1563 freguesias agora visíveis em «Se a V2 aquecer». (3) Aliviar a regra do atlas «estimativa dentro do seu intervalo»: o atlas mostraria então uma estimativa fora do seu próprio intervalo nestas freguesias. |
-
-:::
-
-**Limites.**
-
-- O critério descreve só moradias e últimos andares.
-- As sombras não são utilizáveis nos dados.
-- O critério é sensível ao seu limiar.
-
----
-
-## P5. E se os verões subirem uma classe?
-
-**Em resumo.** Passámos cada casa para a zona de verão seguinte e voltámos a contar. É um exercício sobre as zonas de hoje, não uma previsão do clima.
-
-**O que se mede.** A zona de verão de cada certificado sobe uma classe (V1→V2, V2→V3; a V3 fica V3), e recalcula-se o critério da pergunta P4.
-
-**No que dá.** Subir todas as zonas uma classe transforma a V2 em V3. Por isso as casas que passariam a contar como «em risco na zona mais quente» são exatamente as casas em risco hoje na V2: 59 119 certificados, que se juntariam aos 46 539 já em risco na V3. Na definição mais larga (V2 ou V3), só podem entrar casas que hoje estão na V1: 898 certificados. O atlas apresenta-o assim: um exercício sobre as zonas de hoje, não uma previsão.
-
-**Tamanho do exercício.** As zonas de verão são faixas da temperatura exterior média da estação de arrefecimento (Manual SCE, Tabela 8): V1 até 20 °C, V2 de 20 a 22 °C, V3 acima de 22 °C. Passar as casas da V2 para a V3 equivale por isso a um aquecimento de até cerca de 2 °C.
-
-::: details Alternativas consideradas
-
-| Método seguido | Alternativas |
-|---|---|
-| Subir uma classe as zonas de hoje | Um cenário de aquecimento real: mudar as temperaturas de verão de referência do regulamento (+1 °C, +2 °C, por região e altitude) e medir a distância de cada lugar a cada limiar. *Posto de parte:* as temperaturas de referência e as suas correções de altitude já estão disponíveis (Despacho 15793-F/2013), mas o ficheiro não dá a altitude de cada casa, por isso não se pode reconstruir a temperatura do seu lugar. |
-
-:::
-
-**Limites.** A V3 não tem classe acima, por isso os sítios mais quentes não podem piorar neste exercício.
-
----
-
-## P6. O rendimento conta na renovação das casas?
-
-**Em resumo.** Comparámos o rendimento das freguesias com o número de elementos fracos das casas e com o número de casas antigas melhoradas. As freguesias mais ricas têm quase tantos elementos fracos como as mais pobres, mas mais casas antigas com um elemento melhorado (um máximo).
-
-**O que se mede.** O rendimento médio por contribuinte da freguesia (2021) face a duas coisas:
-
-- o **nível** de elementos fracos;
-- as **melhorias das casas antigas**: casas anteriores a 1961 com um elemento melhorado, que é o que quer dizer «ser arranjada».
-
-**Como, e porquê.**
-
-1. **Correlações de ordens**, no país e dentro de cada distrito. A versão dentro do distrito retira os contrastes norte/sul e litoral/interior. Os intervalos vêm de sortear municípios inteiros, porque as freguesias vizinhas se parecem.
-   - Os níveis quase não seguem o rendimento: vidro simples −0,08.
-   - As melhorias seguem: janelas +0,22, paredes +0,25, coberturas +0,47.
-2. **Uma regressão** das melhorias das janelas sobre o rendimento.
-   - Compara freguesias do mesmo distrito e de densidade semelhante.
-   - Usa as 593 freguesias com pelo menos 30 certificados anteriores a 1961 com janelas.
-   - **Pesos.** As grandes freguesias urbanas têm muitos certificados. Pesadas pelo número de certificados, as 21 freguesias de Lisboa tinham um terço do peso. Por isso nenhuma freguesia conta mais do que a freguesia no percentil 95 do número de certificados.
-   - **Resultado.** Mais 10% de rendimento andam com cerca de mais 2 pontos percentuais de casas antigas com janelas melhoradas, por exemplo 36% em vez de 34% (intervalo de 95% de 1,0 a 2,4). Com outros pesos dá entre 1,3 e 2,1 pontos. O sentido mantém-se em todas as versões; o tamanho depende de quanto pesam as cidades.
-3. **Décimos de rendimento dos residentes.** As freguesias são ordenadas pelo rendimento e cortadas em dez grupos com a mesma população, juntando todos os seus certificados.
-   - As melhorias das janelas ficam em 29–35% nos oito décimos mais pobres, e chegam a 38% e 50% nos dois mais ricos.
-   - As melhorias das coberturas vão de 13% a 30% (37% no nono décimo).
-4. **Exceções.** Freguesias ricas com vidro fraco (144) e freguesias pobres com bom vidro (62). Uma freguesia só conta quando todo o seu intervalo está no seu terço de vidro.
-5. **Residentes em freguesias com muito vidro simples, por quarto de rendimento** (do mais baixo ao mais alto): 30%, 32%, 47% e 24%, com intervalos.
-
-::: details Alternativas consideradas
-
-| | Método seguido | Alternativas |
-|---|---|---|
-| Pesos da regressão. *Em aberto.* | Número de certificados, limitado ao percentil 95. As versões sem pesos, com raiz quadrada, sem limite e sem Lisboa ficam como verificação. | Fazer de outro peso o principal, ou dar só o intervalo de resultados. |
-| Ver quanto lugares isolados mexem no resultado. *Em aberto.* | Nesta regressão: a parte do peso do maior município, o resultado sem ele, e o valor do meio dos resultados sorteados. | Mostrar também as 10 freguesias que, sozinhas, mais mexem no resultado (distância de Cook), nesta regressão e no modelo de cobertura da pergunta P8, e o modelo da pergunta P8 sem o seu maior município. |
-| Ressalva no texto do atlas | «São máximos: só cerca de metade destes certificados descreve as janelas, e cerca de 40% a cobertura, e as casas antigas que as descrevem podem ser justamente as que foram renovadas.» A parte da cobertura (39,9% dos certificados anteriores a 1961 descrevem a cobertura) é um número publicado. | A versão anterior falava só das janelas. *Substituída.* |
-
-:::
-
-**Limites.**
-
-- São coincidências no território, não prova de que sejam as mesmas pessoas a viver nestas casas.
-- O rendimento é uma média por contribuinte, não por família; a mediana está em segredo estatístico na maioria das freguesias.
-- As percentagens de melhoria são máximos.
-- Os certificados também são exigidos para programas de financiamento de obras de eficiência energética e para benefícios fiscais (Decreto-Lei n.º 101-D/2020, art. 18.º, n.º 1, alíneas f) e g)). Parte das melhorias pode ser de obras apoiadas, que exigem dinheiro adiantado e papelada, e não de obras privadas.
-
----
-
-## P7. Quem está exposto?
-
-**Em resumo.** Verificámos se as pessoas mais velhas e as famílias em casas sobrelotadas vivem sobretudo nas freguesias com as casas mais fracas. Vivem lá quase na mesma proporção que o resto da população, talvez um pouco mais.
-
-**O que se mede.** As pessoas com 65 ou mais anos, e os agregados sobrelotados, concentram-se onde as casas estão mais mal isoladas (frio) ou têm mais risco de sobreaquecer (calor)?
-
-**Como, e porquê.**
-
-1. **Correlações de ordens** de cada camada da população com cada indicador, no país e dentro do distrito. Os residentes mais velhos vivem em edifícios mais velhos: a percentagem de pessoas com 65 ou mais anos tem ρ 0,60 com o vidro simples *esperado pela idade dos edifícios*, contra 0,46 com o observado.
-2. **Mais ou menos representados no quinto mais alto.** As freguesias são ordenadas pela estimativa ajustada, para que as pequenas não encham o topo.
-   - O quinto de freguesias com mais vidro simples estimado tem 18,5% de todos os residentes e 19,9% das pessoas com mais de 65 anos. A razão é 1,08 (intervalo de 95% de 1,00 a 1,17): quase o mesmo, ou um pouco mais.
-   - Agregados sobrelotados: razão 1,14.
-   - No risco de calor, as pessoas com mais de 65 anos distribuem-se como as outras: razão 0,98.
-3. **Mapas de duas variáveis** (terços × terços): 65+ × risco de calor, e rendimento × vidro simples.
-
-::: details Alternativas consideradas
-
-| Método seguido | Alternativas |
-|---|---|
-| Quinto mais alto das freguesias visíveis, ordenadas pelas estimativas | Outros cortes (décimo mais alto, terço mais alto). *Em aberto.* Ordenar pelas percentagens observadas. *Posto de parte:* era o método anterior, e as freguesias pequenas enchiam o topo. |
-
-:::
-
-**Limites.**
-
-- São coincidências no território, não prova de que sejam as mesmas pessoas a viver nas casas menos isoladas.
-- As freguesias vizinhas são parecidas (uma verificação espacial confirma-o com força), por isso os intervalos vêm de sortear municípios inteiros.
-
----
-
-## P8. Até onde se pode confiar nos certificados?
+## P3. Até onde se pode confiar nos certificados?
 
 **Em resumo.** Comparámos o número de certificados com o número de casas dos Censos, freguesia a freguesia, e a idade das casas certificadas com a de todas as casas. Os certificados chegam a cerca de um quarto das casas, mais nas zonas com mais arrendamento, mais construção recente e mais rendimento, e mostram mais casas recentes do que as que existem; por isso os números do atlas tendem a ser otimistas.
 
@@ -403,7 +236,7 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 | Método seguido | Alternativas |
 |---|---|
 | Idade do parque dos Censos por edifícios, comparada com certificados de edifícios inteiros | Idade do parque por **alojamentos** (os alojamentos de cada pequena área repartidos pelos períodos dos seus edifícios), comparada com todos os certificados. Retira a ressalva da unidade, mas é também uma aproximação: supõe que os alojamentos se repartem por igual pelos edifícios de uma pequena área. *Em aberto.* |
-| Quanto lugares isolados mexem no modelo: não mostrado para este modelo | Ver pergunta P6. *Em aberto.* |
+| Quanto lugares isolados mexem no modelo: não mostrado para este modelo | Mostrar a parte do peso do maior município, o resultado sem ele, e as 10 freguesias que, sozinhas, mais mexem no resultado (distância de Cook). *Em aberto.* |
 
 :::
 
@@ -418,45 +251,23 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 
 ---
 
-## P9. As casas certificadas de novo estão a melhorar?
+## Classes energéticas
 
-**Em resumo.** Seguimos a classe energética dos certificados emitidos em cada ano para casas já existentes. As regras de cálculo mudaram três vezes, a última em julho de 2021. Descontando isso, a classe média melhorou cerca de 0,018 classes por ano desde 2017; só com as regras atuais, a mudança não se distingue de zero. A maior parte dos municípios não mostra uma tendência clara.
+**Em resumo.** A página das classes energéticas e o gráfico das classes na página inicial mostram a classe energética dos certificados emitidos para casas já existentes desde julho de 2021, quando entraram em vigor as regras de cálculo atuais.
 
-**O que se mede.** A mistura de classes energéticas dos certificados emitidos em cada ano para **casas existentes**, 2014–2026, no país e por município. As classes valem A+ = 1 … F = 8. É o **fluxo** de novos certificados, não o parque.
+**O que se mede.** A mistura de classes energéticas dos certificados emitidos para **casas existentes**, no país e por município, a partir das estatísticas mensais da ADENE: 700 981 certificados de julho de 2021 a setembro de 2026. A página inicial mostra o último ano completo (2025). É o **fluxo** de novos certificados, não o parque.
 
-**Como, e porquê.**
+**Porquê só desde julho de 2021.** A classe vem da razão entre a energia da casa e a de uma *versão de referência da mesma casa* (Manual SCE, Eq. 162 e Tabela 108). Uma referência mais exigente piora a classe de uma casa igual; uma menos exigente melhora-a. As regras mudaram três vezes desde 2014:
 
-1. **Mudanças de regras na série.** A classe vem da razão entre a energia da casa e a de uma *versão de referência da mesma casa* (Manual SCE, Eq. 162 e Tabela 108). Uma referência mais exigente piora a classe de uma casa igual; uma menos exigente melhora-a.
-   - **Janeiro de 2016, confirmada.** A classe média mensal salta +0,64 enquanto a área e o CO₂ por m² não mudam. A Portaria 349-B/2013, Tabela I.01, marcou valores de U de referência mais exigentes a partir de 31 de dezembro de 2015 (paredes na zona I1 0,50 → 0,40 W/m²·°C, coberturas 0,40 → 0,35, janelas 2,90 → 2,80).
-   - **Janeiro de 2017, provável.** Uma descida de 0,19 num mês; a data coincide com a Portaria 319/2016, cujos quadros não estão disponíveis.
-   - **Julho de 2021, conhecida.** O regime de 2020 (Decreto-Lei n.º 101-D/2020, Portaria 138-I/2021, Manual SCE) entrou em vigor a 1 de julho de 2021 e repôs os valores de U de referência de 2013 (Manual SCE, Tabela 96: paredes em I1 0,50). A classe média melhora cerca de 0,09 entre os trimestres de um e outro lado. A mudança mensal (−0,15) fica abaixo do limiar de deteção, por isso é acrescentada pela data. Junho de 2021 tem também uma corrida aos certificados (15 445, contra cerca de 10 000 num mês normal).
-   - Uma grande mudança mensal em novembro de 2023 vem depois de uma descida temporária e não é uma mudança de nível.
-2. **Tendência no país**, sobre a classe média mensal desde janeiro de 2017, pesada pelos certificados de cada mês, com uma incerteza que conta com a semelhança entre meses vizinhos.
-   - Entre 2017 e 2025, os certificados nas classes boas (A+ a B-) passaram de 10% para 13%, e os das classes fracas (E–F) de 33% para 30%.
-   - Com um salto em julho de 2021, a tendência é −0,018 classes por ano (95% ± 0,009) e o salto é −0,07. Sem o salto seria −0,028: a mudança de regras levava cerca de um terço do valor anterior («uma classe em cerca de 37 anos», agora retirado).
-   - Só com as regras atuais (julho de 2021 a setembro de 2026): −0,013 por ano, intervalo de 95% de −0,027 a +0,002, que inclui o zero. De janeiro de 2017 a junho de 2021: −0,026.
-   - Tendo em conta o tamanho menor das casas certificadas nos últimos anos, e a região: −0,014 por ano.
-3. **Por município.** Uma tendência linear ponderada da classe média de 2017, 2018, 2019, 2020, das duas metades de 2021 e de 2022 a 2025, com um salto em julho de 2021.
-   - A sua incerteza é a maior de duas estimativas: uma pelos tamanhos das amostras, outra pela dispersão de período para período.
-   - Os municípios precisam de pelo menos 30 certificados em todos os períodos: 215 cumprem.
-   - Um município só está «a melhorar» ou «a piorar» quando o seu intervalo de 95% exclui o zero: 19 a melhorar, 8 a piorar, 188 sem tendência clara. Cerca de 11 seriam assinalados só por acaso.
-   - O mapa mostra a classe de cada município (a melhorar, a piorar, sem tendência clara). A tendência ajustada para a nacional está no ficheiro de dados (`slope_eb`), e o salto em `step`.
-4. **A página das classes energéticas** usa só os certificados emitidos desde julho de 2021, com as regras atuais: 700 981 certificados de casas existentes até setembro de 2026.
+- **Janeiro de 2016, confirmada.** A classe média mensal salta +0,64 enquanto a área e o CO₂ por m² não mudam. A Portaria 349-B/2013, Tabela I.01, marcou valores de U de referência mais exigentes a partir de 31 de dezembro de 2015 (paredes na zona I1 0,50 → 0,40 W/m²·°C, coberturas 0,40 → 0,35, janelas 2,90 → 2,80).
+- **Janeiro de 2017, provável.** Uma descida de 0,19 num mês; a data coincide com a Portaria 319/2016, cujos quadros não estão disponíveis.
+- **Julho de 2021, conhecida.** O regime de 2020 (Decreto-Lei n.º 101-D/2020, Portaria 138-I/2021, Manual SCE) entrou em vigor a 1 de julho de 2021 e repôs os valores de U de referência de 2013 (Manual SCE, Tabela 96: paredes em I1 0,50). A classe média melhora cerca de 0,09 entre os trimestres de um e outro lado. Junho de 2021 tem também uma corrida aos certificados (15 445, contra cerca de 10 000 num mês normal).
 
-::: details Alternativas consideradas
-
-| Método seguido | Alternativas |
-|---|---|
-| Tendência linear ponderada da classe média, com incerteza conservadora | Um **modelo ordinal**, que trata as classes como categorias ordenadas em vez de números de 1 a 8; é o modelo habitual para contagens por classe. Precisa de bastante código novo. As frases sobre o país mudariam pouco; o mapa por município teria tendências mais bem fundadas. *Em aberto.* |
-
-:::
+Os certificados de antes de julho de 2021 foram classificados com outras regras, por isso não se juntam aos de depois.
 
 **Limites.**
 
 - É um fluxo, não o parque; a mistura de casas que mudam de mãos varia de ano para ano.
-- A causa da quebra de janeiro de 2017 ainda tem de ser confirmada na Portaria 319/2016.
-- O regime de julho de 2021 mudou também outras partes do cálculo, por isso o salto é o efeito somado de todas.
-- 2026 está incompleto.
 - A classe é relativa e nominal: compara a casa com uma versão de referência de si mesma, aquecida a 18 °C todo o dia durante toda a estação; as casas sem aquecimento são classificadas como se fossem aquecidas com aquecedores elétricos. Não é a energia que a família gasta.
 
 ---
@@ -465,7 +276,7 @@ O risco só se pode avaliar quando estão descritas a cobertura e janelas orient
 
 | Tema | Ficheiro |
 |---|---|
-| Todos os números desta página | os quatro notebooks: [q1_q2_insulation](https://github.com/jgamboias/casasparaviver/blob/main/notebooks/q1_q2_insulation.py), [q3_q5_climate](https://github.com/jgamboias/casasparaviver/blob/main/notebooks/q3_q5_climate.py), [q6_q7_people](https://github.com/jgamboias/casasparaviver/blob/main/notebooks/q6_q7_people.py), [q8_q9_coverage_flow](https://github.com/jgamboias/casasparaviver/blob/main/notebooks/q8_q9_coverage_flow.py) |
+| Todos os números desta página | os notebooks: [q1_q2_insulation](https://github.com/jgamboias/casasparaviver/blob/main/notebooks/q1_q2_insulation.py), [q8_q9_coverage_flow](https://github.com/jgamboias/casasparaviver/blob/main/notebooks/q8_q9_coverage_flow.py), e [scripts/class_mix.py](https://github.com/jgamboias/casasparaviver/blob/main/scripts/class_mix.py) para as classes energéticas |
 | Todos os números citados no atlas | [site/static/data/](https://github.com/jgamboias/casasparaviver/tree/main/site/static/data) (`facts*.json`) |
 | Associação dos certificados às freguesias | [pipeline/parishes.py](https://github.com/jgamboias/casasparaviver/blob/main/pipeline/parishes.py), [pipeline/crosswalk_manual.csv](https://github.com/jgamboias/casasparaviver/blob/main/pipeline/crosswalk_manual.csv) |
 | Classes dos elementos | [pipeline/envelope.py](https://github.com/jgamboias/casasparaviver/blob/main/pipeline/envelope.py) |

@@ -29,13 +29,6 @@ export const prefixOf = (page) =>
   ({ home: 'home', indicators: 'indicators', method: 'method', dictionary: 'dict', glossary: 'gloss', about: 'about' })[page.kind] ??
   page.chapter;
 
-/** Reading order for the previous/next links at the foot of each page. */
-export const ORDER = ['indicadores', 'paredes', 'vidro-simples', 'coberturas', 'classes', 'o-clima', 'as-pessoas', 'a-mudanca', 'dados', 'metodo'];
-export function neighbours(id) {
-  const i = ORDER.indexOf(id);
-  return i < 0 ? [null, null] : [ORDER[i - 1] ?? null, ORDER[i + 1] ?? null];
-}
-
 const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
 
 /** Path without base, with trailing slash: 'en/indicators/single-glazing/'. */
