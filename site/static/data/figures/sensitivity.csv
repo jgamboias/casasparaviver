@@ -1,0 +1,56 @@
+build_id,notebook,indicator,choice,value,metric,result,rho_vs_default
+20261202T230000,q3_q5,overheating risk,"high glazing exposure: solar exposure, type median (default)",default,share,0.2790976569722904,1.0
+20261202T230000,q3_q5,overheating risk,"high glazing exposure: solar exposure, national median",,share,0.2981826346514515,0.9338540922933724
+20261202T230000,q3_q5,overheating risk,"high glazing exposure: solar exposure, top tercile by type",,share,0.183944845074887,0.9151100663641242
+20261202T230000,q3_q5,overheating risk,"high glazing exposure: S/SW/W area, type median (previous default)",,share,0.2841957894180733,0.8000934719633886
+20261202T230000,q3_q5,overheating risk,"high glazing exposure: S/SW/W area, national median",,share,0.2946033758617957,0.7598420663824464
+20261202T230000,q3_q5,overheating risk,"high glazing exposure: S/SW/W area, national median raw",,share,0.2987135800512455,0.7396202008562441
+20261202T230000,q3_q5,overheating risk,"high glazing exposure: S/SW/W area, top tercile",,share,0.2034286921837441,0.7968176313599612
+20261202T230000,q3_q5,overheating risk,high glazing exposure: half of glazing faces S/SW/W,,share,0.2525424624243865,0.1686979495660595
+20261202T230000,q3_q5,cold-zone walls (I2+I3),"comparison: crude I2+I3, not credited with insulation",,share,0.6968230919397055,
+20261202T230000,q3_q5,cold-zone walls (I2+I3),"comparison: age-standardised I2+I3, not credited with insulation",,share,0.7362340038833546,
+20261202T230000,q8_q9,coverage,numerator without post-2021 homes,default,share,0.2765611663501094,1.0
+20261202T230000,q8_q9,coverage,numerator with post-2021 homes,,share,0.2920058503805938,0.9966102878495086
+20261202T230000,q8_q9,coverage drivers,"R², weighted",,r2,0.7098520078568886,
+20261202T230000,q8_q9,coverage drivers,"R², unweighted",,r2,0.6434789102224823,
+20261202T230000,q8_q9,coverage drivers,"R², weighted + distrito FE",,r2,0.7924725811797708,
+20261202T230000,q8_q9,Q9 national trend,"monthly slope 2017–2026-09, step at 2021-07",default,slope,-0.0175885602619686,
+20261202T230000,q8_q9,Q9 national trend,"same, standardised for floor area and region",,slope,-0.0140008520918633,
+20261202T230000,q8_q9,Q9 national trend,"monthly slope, no step (previous)",,slope,-0.02808503842756,
+20261202T230000,q8_q9,Q9 national trend,monthly slope from 2021-07 only,,slope,-0.0128068412190668,
+20261202T230000,q8_q9,Q9 national trend,monthly slope 2017-01 to 2021-06 only,,slope,-0.0256410746654398,
+20261202T230000,q8_q9,coverage selection,"newer-than-stock, all certificates (median parish)",,pp,13.84177841936068,
+20261202T230000,q8_q9,coverage selection,"newer-than-stock, whole-building certificates (median parish)",,pp,10.858251092453475,
+20261202T230000,q1_q2,walls,"not credited with insulation (default type = uninsulated, as in the certificate)",default,share,0.7517107053717116,1.0
+20261202T230000,q1_q2,walls,recorded explicitly as uninsulated (default type = insulated),,share,0.2050196325831108,0.6536052262489284
+20261202T230000,q1_q2,walls,explicit classes only,,share,0.4522735385872967,0.893374076241013
+20261202T230000,q1_q2,walls,"physically uninsulated, period bracket: low (default type uninsulated before 1991 only)",,share,0.4879938414020308,
+20261202T230000,q1_q2,walls,"physically uninsulated, period bracket: high (default type uninsulated before 2006)",,share,0.7213744508475988,
+20261202T230000,q1_q2,single glazing,dominant class (certificates with windows),default,share,0.4439719747532101,1.0
+20261202T230000,q1_q2,single glazing,area-weighted share,,share,0.4440200925661419,
+20261202T230000,q1_q2,single glazing,any single-glazed window,,share,0.4675820037030859,
+20261202T230000,q1_q2,single glazing,missing windows imputed by parish × period,,share,0.4468013827522732,0.9807288335647244
+20261202T230000,q1_q2,single glazing,stock-weighted (BGRI buildings by band),,share,0.5685461969468991,0.8271862276211693
+20261202T230000,q1_q2,single glazing,certificates with a census band (like-for-like base),,share,0.479124912456649,
+20261202T230000,q1_q2,single glazing,"stock-weighted (BGRI dwellings by band, subsection allocation)",,share,0.5648615651601641,
+20261202T230000,q1_q2,single glazing,raked to BGRI band × building size,,share,0.5686306192126386,0.7605209355063967
+20261202T230000,q1_q2,single glazing,shrunk toward município (EB),,share,0.4439719747532101,0.990625176269224
+20261202T230000,q1_q2,single glazing,display floor (parishes shown),15,count,2605.0,
+20261202T230000,q1_q2,single glazing,display floor (parishes shown),30,count,2220.0,
+20261202T230000,q1_q2,single glazing,display floor (parishes shown),60,count,1709.0,
+20261202T230000,q1_q2,single glazing,EB shown from MIN_N_EB = 15 vs raw from 30: parishes gained,15 vs 30,count,385.0,
+20261202T230000,q6_q7,income vs single glazing,national Spearman,default,spearman,-0.07736130741071429,
+20261202T230000,q6_q7,income vs single glazing,within-distrito Spearman,,spearman,-0.19548154571689627,
+20261202T230000,q6_q7,income vs old-home window upgrades,national Spearman,,spearman,0.22316117490552398,
+20261202T230000,q6_q7,income vs old-home window upgrades,within-distrito Spearman,,spearman,0.1863692899895339,
+20261202T230000,q6_q7,worst-fifth ranking (glazing),"over-65 ratio, ranked on shrunk values",default,ratio,1.0777254463115453,
+20261202T230000,q6_q7,"income slope, old_upgraded_glass (points per +10% income)",WLS weights: capped at P95 (default),default,slope,1.9869393970478846,
+20261202T230000,q6_q7,"income slope, old_upgraded_glass (points per +10% income)",WLS weights: weighted by n,,slope,2.1222184751046704,
+20261202T230000,q6_q7,"income slope, old_upgraded_glass (points per +10% income)",WLS weights: weighted by √n,,slope,1.8279928650891664,
+20261202T230000,q6_q7,"income slope, old_upgraded_glass (points per +10% income)",WLS weights: unweighted,,slope,1.3455710090283577,
+20261202T230000,q6_q7,"income slope, old_upgraded_glass (points per +10% income)",WLS weights: without Lisboa (default weights),,slope,1.5755433059680357,
+20261202T230000,q6_q7,"income slope, old_upgraded_roof (points per +10% income)",WLS weights: capped at P95 (default),default,slope,1.525723445235504,
+20261202T230000,q6_q7,"income slope, old_upgraded_roof (points per +10% income)",WLS weights: weighted by n,,slope,1.3811731961181088,
+20261202T230000,q6_q7,"income slope, old_upgraded_roof (points per +10% income)",WLS weights: weighted by √n,,slope,1.5399420771472248,
+20261202T230000,q6_q7,"income slope, old_upgraded_roof (points per +10% income)",WLS weights: unweighted,,slope,1.4824638259454284,
+20261202T230000,q6_q7,"income slope, old_upgraded_roof (points per +10% income)",WLS weights: without Lisboa (default weights),,slope,1.6776677527079893,

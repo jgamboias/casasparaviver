@@ -1,0 +1,23 @@
+{
+ "built": "2026-12-03T02:30:35",
+ "build_id": "20261202T230000",
+ "script": "scripts/class_mix.py",
+ "from": "2021-07",
+ "to": "2026-09",
+ "certificates": 700981,
+ "municipios": 289,
+ "good": 0.1438,
+ "poor": 0.3018,
+ "mean_class": 5.71,
+ "mun_poor_min": 0.1292,
+ "mun_poor_max": 0.8556,
+ "mun_min_certificates": 90,
+ "n_Ap": 10355,
+ "n_A": 22707,
+ "n_B": 24200,
+ "n_Bm": 43564,
+ "n_C": 190170,
+ "n_D": 198447,
+ "n_E": 130640,
+ "n_F": 80898
+}

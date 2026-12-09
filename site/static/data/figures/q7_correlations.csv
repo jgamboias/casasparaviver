@@ -1,0 +1,9 @@
+scope,layer,glass_single,any_weak_high,i23_wall_high,heat_risk,glass_single_expected,glass_single_resid
+national,overcrowded_share,-0.155,-0.219,-0.334,0.032,-0.287,0.045
+national,under1_room_share,-0.091,-0.166,-0.266,-0.056,-0.23,0.094
+national,over65_share,0.458,0.482,0.54,-0.18,0.602,0.107
+national,income_2021,-0.077,-0.024,-0.089,0.33,-0.073,-0.073
+within_distrito,overcrowded_share,-0.051,-0.051,-0.083,0.092,-0.118,0.029
+within_distrito,under1_room_share,0.033,0.005,-0.013,-0.036,-0.057,0.105
+within_distrito,over65_share,0.415,0.35,0.37,-0.238,0.503,0.141
+within_distrito,income_2021,-0.195,-0.171,-0.176,0.335,-0.181,-0.144

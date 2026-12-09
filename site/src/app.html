@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="%lang%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
+    <script>
+      try {
+        var t = localStorage.getItem('theme');
+      } catch (e) {}
+      // light unless the reader chose dark on this device
+      document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+      document.documentElement.classList.add('js');
+    </script>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-reload>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+archetype,type,indicator,n,share,lo,hi,flat_share
+1 before 1961,house,any_weak_high,92220,0.9568,0.9555,0.9581,0.5158
+2 1961–1990 (no thermal rules),house,any_weak_high,177462,0.9663,0.9655,0.9672,0.6995
+3 1991–2005 (RCCTE 1990),house,any_weak_high,128920,0.8702,0.8683,0.872,0.7737
+4 2006–2013 (RCCTE 2006),house,any_weak_high,23271,0.5267,0.5203,0.5331,0.7187
+"5 2014 on (REH, SCE)",house,any_weak_high,68098,0.052,0.0504,0.0537,0.6083
+1 before 1961,house,glass_single,51422,0.7002,0.6962,0.7041,0.5158
+2 1961–1990 (no thermal rules),house,glass_single,140969,0.7054,0.703,0.7078,0.6995
+3 1991–2005 (RCCTE 1990),house,glass_single,102270,0.3318,0.3289,0.3347,0.7737
+4 2006–2013 (RCCTE 2006),house,glass_single,15274,0.0676,0.0638,0.0717,0.7187
+"5 2014 on (REH, SCE)",house,glass_single,56229,0.0093,0.0086,0.0101,0.6083
+1 before 1961,house,wall_uninsulated_high,92185,0.9509,0.9495,0.9523,0.5158
+2 1961–1990 (no thermal rules),house,wall_uninsulated_high,177426,0.9526,0.9516,0.9535,0.6995
+3 1991–2005 (RCCTE 1990),house,wall_uninsulated_high,128863,0.8181,0.816,0.8202,0.7737
+4 2006–2013 (RCCTE 2006),house,wall_uninsulated_high,23263,0.4298,0.4235,0.4362,0.7187
+"5 2014 on (REH, SCE)",house,wall_uninsulated_high,68057,0.0393,0.0379,0.0408,0.6083
+1 before 1961,house,roof_uninsulated,50222,0.8425,0.8393,0.8457,0.5158
+2 1961–1990 (no thermal rules),house,roof_uninsulated,71104,0.8794,0.877,0.8818,0.6995
+3 1991–2005 (RCCTE 1990),house,roof_uninsulated,65414,0.8,0.7969,0.803,0.7737
+4 2006–2013 (RCCTE 2006),house,roof_uninsulated,14804,0.4746,0.4666,0.4827,0.7187
+"5 2014 on (REH, SCE)",house,roof_uninsulated,50631,0.0242,0.0229,0.0255,0.6083
+1 before 1961,flat_broad,any_weak_high,98144,0.8999,0.898,0.9018,0.5158
+2 1961–1990 (no thermal rules),flat_broad,any_weak_high,412449,0.9739,0.9734,0.9743,0.6995
+3 1991–2005 (RCCTE 1990),flat_broad,any_weak_high,440751,0.8691,0.8681,0.8701,0.7737
+4 2006–2013 (RCCTE 2006),flat_broad,any_weak_high,59470,0.4146,0.4107,0.4186,0.7187
+"5 2014 on (REH, SCE)",flat_broad,any_weak_high,105463,0.0533,0.0519,0.0546,0.6083
+1 before 1961,flat_broad,glass_single,48309,0.5784,0.574,0.5828,0.5158
+2 1961–1990 (no thermal rules),flat_broad,glass_single,339019,0.7326,0.7311,0.7341,0.6995
+3 1991–2005 (RCCTE 1990),flat_broad,glass_single,357525,0.3603,0.3588,0.3619,0.7737
+4 2006–2013 (RCCTE 2006),flat_broad,glass_single,40825,0.0518,0.0497,0.054,0.7187
+"5 2014 on (REH, SCE)",flat_broad,glass_single,80493,0.0083,0.0077,0.0089,0.6083
+1 before 1961,flat_broad,wall_uninsulated_high,97988,0.8965,0.8946,0.8984,0.5158
+2 1961–1990 (no thermal rules),flat_broad,wall_uninsulated_high,409603,0.9644,0.9638,0.9649,0.6995
+3 1991–2005 (RCCTE 1990),flat_broad,wall_uninsulated_high,439964,0.8385,0.8374,0.8396,0.7737
+4 2006–2013 (RCCTE 2006),flat_broad,wall_uninsulated_high,59390,0.365,0.3612,0.3689,0.7187
+"5 2014 on (REH, SCE)",flat_broad,wall_uninsulated_high,105053,0.0446,0.0434,0.0459,0.6083
+1 before 1961,flat_broad,roof_uninsulated,25706,0.6988,0.6931,0.7044,0.5158
+2 1961–1990 (no thermal rules),flat_broad,roof_uninsulated,64616,0.8889,0.8865,0.8913,0.6995
+3 1991–2005 (RCCTE 1990),flat_broad,roof_uninsulated,83210,0.797,0.7943,0.7998,0.7737
+4 2006–2013 (RCCTE 2006),flat_broad,roof_uninsulated,17257,0.4102,0.4029,0.4176,0.7187
+"5 2014 on (REH, SCE)",flat_broad,roof_uninsulated,38217,0.0276,0.026,0.0293,0.6083
+1 before 1961,flat_strict,any_weak_high,76277,0.8876,0.8853,0.8898,0.5158
+2 1961–1990 (no thermal rules),flat_strict,any_weak_high,361427,0.975,0.9745,0.9755,0.6995
+3 1991–2005 (RCCTE 1990),flat_strict,any_weak_high,400901,0.8679,0.8669,0.869,0.7737
+4 2006–2013 (RCCTE 2006),flat_strict,any_weak_high,52121,0.395,0.3909,0.3992,0.7187
+"5 2014 on (REH, SCE)",flat_strict,any_weak_high,92580,0.0503,0.0489,0.0518,0.6083
+1 before 1961,flat_strict,glass_single,37209,0.5506,0.5455,0.5556,0.5158
+2 1961–1990 (no thermal rules),flat_strict,glass_single,299682,0.7344,0.7328,0.7359,0.6995
+3 1991–2005 (RCCTE 1990),flat_strict,glass_single,325871,0.359,0.3574,0.3606,0.7737
+4 2006–2013 (RCCTE 2006),flat_strict,glass_single,35811,0.0448,0.0427,0.047,0.7187
+"5 2014 on (REH, SCE)",flat_strict,glass_single,70228,0.0074,0.0068,0.008,0.6083
+1 before 1961,flat_strict,wall_uninsulated_high,76132,0.8848,0.8826,0.8871,0.5158
+2 1961–1990 (no thermal rules),flat_strict,wall_uninsulated_high,358608,0.9654,0.9648,0.966,0.6995
+3 1991–2005 (RCCTE 1990),flat_strict,wall_uninsulated_high,400136,0.8379,0.8368,0.8391,0.7737
+4 2006–2013 (RCCTE 2006),flat_strict,wall_uninsulated_high,52046,0.3499,0.3458,0.354,0.7187
+"5 2014 on (REH, SCE)",flat_strict,wall_uninsulated_high,92185,0.042,0.0407,0.0433,0.6083
+1 before 1961,flat_strict,roof_uninsulated,17902,0.6552,0.6482,0.6622,0.5158
+2 1961–1990 (no thermal rules),flat_strict,roof_uninsulated,51964,0.8908,0.8881,0.8934,0.6995
+3 1991–2005 (RCCTE 1990),flat_strict,roof_uninsulated,70033,0.7962,0.7932,0.7992,0.7737
+4 2006–2013 (RCCTE 2006),flat_strict,roof_uninsulated,13660,0.3936,0.3854,0.4018,0.7187
+"5 2014 on (REH, SCE)",flat_strict,roof_uninsulated,29153,0.0291,0.0272,0.0311,0.6083

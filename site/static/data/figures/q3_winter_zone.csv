@@ -1,0 +1,11 @@
+zone,n,wall_uninsulated_low,wall_uninsulated_high,glass_single,roof_uninsulated
+I1,1240077.0,0.1978,0.7697,0.4569,0.6344
+I2,390670.0,0.1784,0.6938,0.3944,0.5504
+I3,45951.0,0.2262,0.7229,0.412,0.6065
+Mainland,1676698.0,0.194,0.7507,0.441,0.6132
+Madeira (all I1),34894.0,0.732,0.8005,0.5928,0.6965
+I1 (age-standardised),,0.1942,0.7555,0.4424,0.6158
+I2 (age-standardised),,0.193,0.7356,0.44,0.6054
+I3 (age-standardised),,0.2197,0.741,0.4195,0.6159
+I1 (age-standardised),,0.1942,0.7555,0.4424,0.6158
+I2+I3 (age-standardised),,0.1959,0.7362,0.4373,0.6065
