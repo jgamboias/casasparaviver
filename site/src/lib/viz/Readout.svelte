@@ -21,7 +21,7 @@
     if (!code || !geo || !vals || !vals.p[code]) return null;
     const p = geo.parishes.find((x) => x.code === code);
     const [v, n, show, ciLo, ciHi, na, raw, homes] = vals.p[code];
-    return { ...p, v, n, show, ciLo, ciHi, na, raw, homes, munShare: vals.mun?.[code.slice(0, 4)], pt: vals.pt, slope: vals.slope?.[code.slice(0, 4)], dist: vals.dist?.[code.slice(0, 4)] };
+    return { ...p, v, n, show, ciLo, ciHi, na, raw, homes, munShare: vals.mun?.[code.slice(0, 4)], pt: vals.pt, slope: vals.slope?.[code.slice(0, 4)], classDist: vals.dist?.[code.slice(0, 4)] };
   });
   const fmt = (x) => value(lang, indicator, x);
   const nTxt = (n) => int(lang, n);
@@ -60,14 +60,15 @@
     </div>
     {#if info.show && munLevel}
       <div class="value" aria-live="polite">{fmt(info.v)}</div>
+      {#if indicator.what}<div class="what">{t(lang, `ind.${indicator.code}.what`)}</div>{/if}
       {#if info.slope}<div class="n">{t(lang, 'map.trend.slope', { v: signed(info.slope[0]), lo: signed(info.slope[1]), hi: signed(info.slope[2]) })}</div>{/if}
       {#if info.pt != null}<div class="n">{t(lang, 'map.pt', { pt: fmt(info.pt) })}</div>{/if}
       <div class="n">{t(lang, `ind.${indicator.code}.n`, { n: nTxt(info.n) })}</div>
-      {#if info.dist}
-        {@const total = info.dist.reduce((a, b) => a + b, 0)}
+      {#if info.classDist}
+        {@const total = info.classDist.reduce((a, b) => a + b, 0)}
         <div class="dist">
           <div class="label">{t(lang, `ind.${indicator.code}.dist`)}</div>
-          <ClassChart {lang} compact rows={CLASSES.map((c, i) => ({ c, v: info.dist[i] / total, n: info.dist[i] }))}
+          <ClassChart {lang} compact rows={CLASSES.map((c, i) => ({ c, v: info.classDist[i] / total, n: info.classDist[i] }))}
                       caption={t(lang, `ind.${indicator.code}.dist`)} />
         </div>
       {/if}
@@ -127,7 +128,7 @@
     {/if}
     </div>
   {:else}
-    <p class="empty"><span class="mouse">{t(lang, 'map.readout.empty')}</span><span class="touch">{t(lang, 'map.readout.touch')}</span></p>
+    <p class="empty"><span class="mouse">{t(lang, munLevel ? 'map.readout.empty.mun' : 'map.readout.empty')}</span><span class="touch">{t(lang, 'map.readout.touch')}</span></p>
   {/if}
 </div>
 
@@ -144,6 +145,7 @@
   .name { font: 850 1.5rem/1.05 var(--sans); letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
   .where { margin-top: 4px; }
   button { background: none; border: 0; cursor: pointer; width: 44px; height: 40px; font: 800 1rem var(--sans); color: var(--paper); }
+  .what { font: 700 0.9375rem/1.35 var(--sans); color: var(--ink); margin-top: var(--space-1); }
   .value { font: 900 var(--fs-figure)/1 var(--sans); letter-spacing: -0.04em; color: var(--ink); margin-top: var(--space-3); font-variant-numeric: tabular-nums; }
   .unit { font: 500 0.875rem var(--sans); letter-spacing: 0; color: var(--ink-2); }
   .pp, .homes { color: var(--ink); margin-top: 4px; }

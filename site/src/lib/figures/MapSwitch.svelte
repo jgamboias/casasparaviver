@@ -51,9 +51,29 @@
   });
 
   const base = $derived(options.find((o) => o.code === code));
+  // Indicators with `count` also switch to a count view: a circle per parish, sized by the number of people.
+  const views = $derived(base.resid ? ['value', 'resid'] : base.count ? ['value', 'count'] : null);
+  const counting = $derived(view === 'count' && base.count);
+  $effect(() => { if (!views?.includes(view)) view = 'value'; });
   const ind = $derived(view === 'resid' && base.resid ? byCode[base.resid] : base);
-  const title = $derived(t(lang, `ind.${ind.code}.title`, vars));
-  const sub = $derived(tr(lang, `ind.${ind.code}.sub`, vars));
+  const msg = $derived(counting ? `ind.${ind.code}.count` : `ind.${ind.code}`);
+  const title = $derived(t(lang, `${msg}.title`, vars));
+  const sub = $derived(tr(lang, `${msg}.sub`, vars));
+  // Count view legend: three circle sizes, scaled like the map's (the largest parish has radius RMAX).
+  let top = $state(null);
+  $effect(() => {
+    if (!counting) return;
+    let live = true;
+    loadValues(ind.code, version).then((v) => {
+      if (live) top = Math.max(...Object.values(v.p).map(([x, n, show]) => (show ? x * n : 0)));
+    });
+    return () => (live = false);
+  });
+  let mapPx = $state(600);
+  // radius on screen of a parish with k people (the map draws RMAX = 9 viewBox units for the largest, on a 600-unit width)
+  const rPx = (k) => 9 * (mapPx / 600) * Math.sqrt(k / top);
+  const legendSizes = $derived(top ? [1000, 5000, 10000].filter((k) => k <= top) : []);
+  const legendH = $derived(legendSizes.length ? 2 * rPx(legendSizes.at(-1)) + 4 : 0);
   const name = $derived(t(lang, `ind.${ind.code}.long`));
 
   // Parishes hatched for too few certificates, counted for the current indicator (D7).
@@ -73,8 +93,9 @@
       : ind.code === 'coverage' ? [t(lang, 'fig.note.thin.coverage', { count: int(lang, thin) })]
       : [t(lang, 'fig.note.thin', { count: int(lang, thin), min_n: ind.col?.endsWith('_eb') ? facts.min_n_eb : facts.min_n })]
   );
-  const footNotes = $derived([
-    ...thinNote,
+  // visible: the note about this map's hatched parishes; folded under "Notes": the caveats every map shares
+  const footNotes = $derived(thinNote);
+  const moreNotes = $derived([
     ...(ind.adjusted ? [t(lang, ind.adjusted)] : []),
     ...(ind.interior ? [t(lang, 'fig.note.interior')] : []),
     ...(ind.certs ? [t(lang, 'fig.note.certs')] : []),
@@ -91,7 +112,7 @@
 </script>
 
 <div bind:this={wrap}>
-<Figure {lang} {title} lede={ind.lede ? t(lang, ind.lede, vars) : null} ramp={ind.ramp} {source} notes={footNotes} bind:open
+<Figure {lang} {title} lede={ind.lede ? t(lang, ind.lede, vars) : null} ramp={ind.ramp} {source} notes={footNotes} more={moreNotes} bind:open
         download={csvUrl(version, ind.file)} downloadName={downloadName(ind.file, lang)}
         method={ind.method ? href('metodo', lang, `#${ind.method}`) : null}>
   {#snippet subtitle()}<Rich {lang} text={sub} />{/snippet}
@@ -100,11 +121,11 @@
       <div class="search-top"><MapSearch {lang} {version} onpick={pick} mun={ind.level === 'mun'} /></div>
       <div class="pick">
         {#if options.length > 1}<IndicatorSelect {lang} {options} bind:value={code} />{/if}
-        {#if base.resid}
+        {#if views}
           <div class="views" role="group" aria-labelledby="{uid}-v">
             <span id="{uid}-v" class="vl">{t(lang, 'view.label')}</span>
             <span class="seg">
-              {#each ['value', 'resid'] as v (v)}
+              {#each views as v (v)}
                 <button type="button" class:on={view === v} aria-pressed={view === v} onclick={() => (view = v)}>{t(lang, `view.${v}`)}</button>
               {/each}
             </span>
@@ -118,19 +139,39 @@
   {#snippet table()}{#key ind.code}<ParishTable {lang} indicator={ind} {version} onpick={pick} />{/key}{/snippet}
   <p class="tapnote">{t(lang, 'map.readout.touch')}</p>
   <div class="layout">
-    <div class="mapcell" style:max-width="calc(80svh * {600 / page.data.mapH})">
-      <Choropleth {lang} indicator={ind} {version} {link} label={t(lang, 'map.label', { name })}
-                  alt={t(lang, 'fig.map.alt', { title, sub: t(lang, `ind.${ind.code}.sub`, vars) })} />
+    <div class="mapcell" bind:clientWidth={mapPx} style:max-width="calc(80svh * {600 / page.data.mapH})">
+      <Choropleth {lang} indicator={ind} {version} {link} label={t(lang, 'map.label', { name })} circles={counting}
+                  alt={t(lang, 'fig.map.alt', { title, sub: t(lang, `${msg}.sub`, vars) })} />
       <div class="zoom"><ZoomButtons {lang} {link} /></div>
     </div>
     <aside class="side" class:sheet={link.state.selected}><Readout {lang} indicator={ind} {version} {link} /></aside>
-    <div class="legendcell"><Legend {lang} {version} indicator={ind} {link} minN={ind.col?.endsWith('_eb') ? facts.min_n_eb : facts.min_n} /></div>
+    <div class="legendcell">
+      {#if counting}
+        <div class="clegend">
+          <p class="caption">{t(lang, `${msg}.legend`)}</p>
+          <div class="crow">
+            {#each legendSizes as k (k)}
+              <span class="citem">
+                <svg width={2 * rPx(k) + 2} height={legendH} aria-hidden="true"><circle cx={rPx(k) + 1} cy={legendH - rPx(k) - 1} r={rPx(k)} /></svg>
+                {int(lang, k)}
+              </span>
+            {/each}
+          </div>
+        </div>
+      {:else}
+        <Legend {lang} {version} indicator={ind} {link} minN={ind.col?.endsWith('_eb') ? facts.min_n_eb : facts.min_n} />
+      {/if}
+    </div>
     <div class="search-side"><MapSearch {lang} {version} onpick={pick} mun={ind.level === 'mun'} /></div>
   </div>
 </Figure>
 </div>
 
 <style>
+  .clegend .caption { margin: 0 0 var(--space-2); font: 700 0.875rem/1.3 var(--sans); }
+  .crow { display: flex; align-items: flex-end; gap: var(--space-4); font: 600 0.8125rem var(--sans); font-variant-numeric: tabular-nums; }
+  .citem { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+  .clegend circle { fill: color-mix(in oklab, var(--r5) 55%, transparent); stroke: var(--r5); stroke-width: 1px; }
   .ctl { display: flex; flex-direction: column; gap: var(--space-3); }
   .pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }
   .views { display: none; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); font: 600 0.875rem var(--sans); }
@@ -157,13 +198,16 @@
   .side { grid-area: side; }
   .legendcell { grid-area: legend; align-self: start; }
   .mapcell { position: relative; width: 100%; margin-inline: auto; }
-  .zoom { position: absolute; top: 8px; right: 8px; }
+  /* top-left: open sea in the map's frame, clear of the mainland */
+  .zoom { position: absolute; top: 8px; left: 8px; }
   .side { display: none; }
   :global(.js) .side { display: block; }
   .tapnote { display: none; margin: 0 0 var(--space-2); font: 400 0.8125rem var(--sans); color: var(--ink-2); }
   /* Phones: an instruction above the map, zoom buttons in a row under it, and the readout as a bottom sheet. */
   @media (max-width: 759px) {
     :global(.js) .tapnote { display: block; }
+    /* phones: the map takes the full width (taller), not a width capped by the screen height */
+    .mapcell { max-width: none !important; }
     .zoom { position: static; display: flex; justify-content: flex-end; margin-top: var(--space-2); }
     .zoom :global(.zoom) { flex-direction: row; }
     :global(.js) .side { display: none; }

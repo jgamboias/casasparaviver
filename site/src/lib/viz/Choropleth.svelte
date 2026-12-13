@@ -19,7 +19,8 @@
     mode = 'narrative', // 'narrative' | 'app'
     label, // accessible name of the figure
     alt, // text for the static image
-    small = false // small multiple: thinner borders, no labels
+    small = false, // small multiple: thinner borders, no labels
+    circles = false // count view: one circle per parish, area ∝ value × n (people, not shares); parishes left blank
   } = $props();
 
   const uid = $props.id();
@@ -30,6 +31,7 @@
   let tr = $state({ k: 1, x: 0, y: 0 });
   let settled = $state(1); // k at the end of the last zoom (labels, hatch)
   let hover = $state(null); // { code, x, y }
+  let mouse = $state(false); // focused by pointer: no focus frame (keyboard focus keeps it)
   let hint = $state(null);
   let widthPx = $state(600);
   let zoomer, sel, hintTimer;
@@ -52,7 +54,19 @@
   // Large maps stop at 80 % of the viewport height, so the whole country fits on screen.
   const maxWidth = $derived(small ? null : `calc(80svh * ${600 / H})`);
 
+  // Count view: the largest parish gets a circle of radius RMAX (viewBox units at full view; circles keep their screen
+  // size when zooming, so the legend stays true); areas proportional to the count.
+  const RMAX = 9;
+  const counts = $derived.by(() => {
+    if (!circles || !geo || !vals) return [];
+    const rows = geo.parishes.map((p) => { const [v, n, show] = vals.p[p.code]; return { code: p.code, c: p.c, k: show ? v * n : 0 }; })
+      .filter((r) => r.k > 0);
+    const top = Math.max(...rows.map((r) => r.k));
+    return rows.map((r) => ({ ...r, r: RMAX * Math.sqrt(r.k / top) })).sort((a, b) => b.k - a.k); // small circles on top
+  });
+
   function cls(code) {
+    if (circles) return 'p base';
     const [v, , show, , , na] = vals.p[code];
     return show ? `p b${colour(indicator, v)}` : na ? 'p na' : 'p thin';
   }
@@ -238,14 +252,14 @@
   const tipData = $derived(hover && vals && byCode ? tip(hover.code) : null);
 </script>
 
-<div class="map ramp-{indicator.ramp}" class:small class:app={mode === 'app'} bind:this={wrap}
+<div class="map ramp-{indicator.ramp}" class:munlvl={munLevel} class:small class:app={mode === 'app'} bind:this={wrap}
      style:aspect-ratio={aspect} style:max-width={maxWidth}>
   {#if !geo || !vals}
     <img src={staticMap(indicator.code, version)} {alt} width="600" height={page.data.mapH} />
   {:else}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
     <svg bind:this={svg} viewBox="0 0 {geo.W} {geo.H}" role="application" aria-roledescription="map" aria-label={label}
-         tabindex="0" {onkeydown} {ontouchmove}
+         tabindex="0" class:mouse onpointerdown={() => (mouse = true)} onkeydown={(e) => { mouse = false; onkeydown(e); }} {ontouchmove}
          class="zk{settled >= 8 ? 4 : settled >= 4 ? 3 : settled >= 2 ? 2 : 1}"
          data-bin={link.state.bin ?? undefined}>
       <defs>
@@ -262,6 +276,11 @@
             <path d={p.d} class={cls(p.code)} data-code={p.code} />
           {/each}
         </g>
+        {#if circles}
+          <g class="circles" aria-hidden="true">
+            {#each counts as k (k.code)}<circle cx={k.c[0]} cy={k.c[1]} r={k.r / settled} />{/each}
+          </g>
+        {/if}
         <path class="mun" d={geo.munMesh} />
         <path class="dist" d={geo.districtMesh} />
         <rect class="frame" x={box[0][0]} y={box[0][1]} width={box[1][0] - box[0][0]} height={box[1][1] - box[0][1]} />
@@ -287,7 +306,8 @@
       </div>
     {/if}
 
-    {#if tipData}
+    <!-- no hover label over the selected parish: the side panel already shows it -->
+    {#if tipData && hover.code !== link?.state.selected}
       <div class="tooltip" role="presentation"
            style:left="{hover.x > hover.w - 260 ? hover.x - 252 : hover.x + 12}px"
            style:top="{hover.y > hover.h - 140 ? hover.y - 120 : hover.y + 12}px">
@@ -313,6 +333,7 @@
   .app svg { touch-action: none; }
   svg:active { cursor: grabbing; }
   svg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  svg.mouse:focus-visible { outline: none; }
 
   .parishes :global(path) {
     stroke: var(--parish-border); stroke-width: 0.4px; vector-effect: non-scaling-stroke;
@@ -320,6 +341,8 @@
   }
   .parishes :global(path.thin) { fill: var(--hatch-fill); }
   .parishes :global(path.na) { fill: var(--paper); }
+  .parishes :global(path.base) { fill: var(--surface-tint); }
+  .circles circle { fill: color-mix(in oklab, var(--r5) 55%, transparent); stroke: var(--r5); stroke-width: 0.6px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .nd { fill: var(--nodata); }
   .hl { stroke: var(--hatch); }
   @media (max-width: 640px) { .parishes :global(path) { stroke-width: 0.25px; } }
@@ -329,6 +352,13 @@
 
   .mun { fill: none; stroke: var(--mun-border); stroke-width: 0.5px; vector-effect: non-scaling-stroke; display: none; pointer-events: none; }
   .zk2 .mun, .zk3 .mun, .zk4 .mun { display: inline; }
+  /* a map by município: each parish takes its município's colour and an outline of the same colour (no seams), so only
+     the município borders show */
+  .munlvl .parishes :global(path.b0) { stroke: var(--r1); } .munlvl .parishes :global(path.b1) { stroke: var(--r2); }
+  .munlvl .parishes :global(path.b2) { stroke: var(--r3); } .munlvl .parishes :global(path.b3) { stroke: var(--r4); }
+  .munlvl .parishes :global(path.b4) { stroke: var(--r5); }
+  .munlvl .parishes :global(path.thin), .munlvl .parishes :global(path.na) { stroke: none; }
+  .munlvl .mun { display: inline; }
   .dist { fill: none; stroke: var(--district-border); stroke-width: 0.7px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .small .dist { stroke-width: 0.5px; }
   .frame { fill: none; stroke: var(--axis); stroke-width: 0.75px; vector-effect: non-scaling-stroke; pointer-events: none; }

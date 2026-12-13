@@ -100,7 +100,8 @@ export function prepare(topo) {
     name: f.properties.name,
     mun: f.properties.mun,
     dist: f.properties.dist,
-    d: path(f.geometry)
+    d: path(f.geometry),
+    c: path.centroid(f.geometry) // centre, for proportional circles
   }));
 
   const munBounds = (codes) => {
