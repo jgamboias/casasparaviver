@@ -564,8 +564,9 @@ display(mk.style.format("{:+.1%}").format("{:,.0f}", subset=["municípios"]).for
 #   (August–November) and after (April–July) − 1. Weeks are placed in the month of their Thursday, and counts are taken
 #   per week, because a four-month period can hold 17 or 18 weeks. Pooled over the five winters 2021/22 to 2025/26;
 #   95% interval from the spread between winters (t with 4 degrees of freedom on the log scale).
-# - **Heat**: deaths in ISO weeks 28–29 of 2022 (11–24 July, the July 2022 heatwave) against the same weeks of 2021,
-#   2023, 2024 and 2025; 95% interval from Poisson noise and the spread of the four other years.
+# - **Heat**: deaths in ISO weeks 28–29 of 2022 (11–24 July, the July 2022 heatwave) against the same weeks of every
+#   other year with both weeks in the data (2021 and 2023 to 2026); 95% interval from Poisson noise and the spread of
+#   those years.
 # - **Association**: across the 25 regions, Spearman of EWM with the share of homes lived in with a weak element and with
 #   the E/F share, and a least-squares fit with income per taxpayer (log, 2021) and the share of certificates in the
 #   colder winter zones (I2, I3) as controls, HC1 standard errors. 25 regions is few: intervals are wide.
@@ -614,8 +615,10 @@ def ewm_pooled(w):
 
 HEAT_WEEKS = [28, 29]
 def heat_excess(w):
-    h = w[w.iso_week.isin(HEAT_WEEKS)].groupby("iso_year").deaths65.sum()
-    base = h.drop(2022).reindex([2021, 2023, 2024, 2025]).dropna()
+    hw = w[w.iso_week.isin(HEAT_WEEKS)]
+    full = hw.groupby("iso_year").iso_week.nunique().eq(len(HEAT_WEEKS))     # years with both weeks published
+    h = hw.groupby("iso_year").deaths65.sum()[full]
+    base = h.drop(2022)
     obs, b = h.get(2022, np.nan), base.mean()
     se = np.sqrt(1 / obs + base.var(ddof=1) / len(base) / b ** 2)
     return {"heat_excess": obs / b - 1, "heat_lo": np.exp(np.log(obs / b) - 1.96 * se) - 1, "heat_hi": np.exp(np.log(obs / b) + 1.96 * se) - 1,
@@ -636,7 +639,7 @@ reg["income_2021"] = (_p.income_2021 * _p.N_INDIVIDUOS).groupby(_p.reg).sum() / 
 _z = q35.assign(reg=q35.mun_code.map(mun_reg), n_=q1.n)
 reg["cold_zone"] = (_z.share_i2i3 * _z.n_).groupby(_z.reg).sum() / _z.n_[_z.share_i2i3.notna()].groupby(_z.reg).sum()
 reg["over65_share"] = _p.N_INDIVIDUOS_65_OU_MAIS.groupby(_p.reg).sum() / _p.N_INDIVIDUOS.groupby(_p.reg).sum()
-reg = reg.apply(pd.to_numeric, errors="ignore")
+reg = reg.apply(lambda s: s if s.name == "name" else pd.to_numeric(s))   # every column but the region name is numeric
 display(reg.sort_values("ewm").style.format({c: "{:.1%}" for c in ["ewm", "ewm_lo", "ewm_hi", "heat_excess", "heat_lo", "heat_hi", "weak_homes", "poor", "cold_zone", "over65_share"]}))
 
 rng_r = np.random.default_rng(20261209)
@@ -653,6 +656,54 @@ for x in ["weak_homes", "poor"]:
                           "points per +10 points": f.coef * 10, "low": (f.coef - 1.96 * f.se_hc1) * 10, "high": (f.coef + 1.96 * f.se_hc1) * 10}
 health = pd.DataFrame(health).T
 health.style.format("{:+.2f}")
+
+# %% [markdown]
+# ### 3g. For the people page: who lives in each income tenth, deaths by period, the Eurostat series
+#
+# - **People by income tenth**: the same ten groups of equal residents as 2c. For each: the share of residents aged 65+,
+#   the share of homes lived in that are rented (BGRI), the share of households in overcrowded homes (INE 0011500),
+#   certificates per 100 residents (how well the certificates see each tenth), and single glazing in homes lived in
+#   (the estimate of `parish_q1q2.csv`, summed over the parishes that have one; `homes_glass_cover` is the share of the
+#   tenth's homes lived in that those parishes hold).
+# - **Where people aged 65+ live**: the share of them in parishes where under a quarter of residents are 65+, and the
+#   parishes where 40% or more are, with the share of people aged 65+ they hold.
+# - **Deaths by period**: excess winter deaths by winter (national, 65+), deaths in weeks 28–29 by year, and deaths per
+#   week in April–July by year (the period after each winter, part of the EWM baseline). The 2021/22 winter is compared
+#   with an April–July 2022 that held a COVID-19 wave (Omicron BA.5, May–June) and the July heatwave.
+# - **Eurostat ilc_mdes01**: people unable to keep their home adequately warm, Portugal and EU-27, every year published.
+
+# %%
+_d = all_.join(dd[["decile"]], how="inner")
+people_dec = _d.groupby("decile").apply(lambda g: pd.Series({
+    "parishes": len(g), "residents": g.N_INDIVIDUOS.sum(),
+    "over65_share": g.N_INDIVIDUOS_65_OU_MAIS.sum() / g.N_INDIVIDUOS.sum(),
+    "rented_share": g.N_RHABITUAL_ARRENDADOS.sum() / g.N_ALOJAMENTOS_FAM_CLASS_RHABITUAL.sum(),
+    "overcrowded_share": g.overcrowded.sum() / g.households.sum(),
+    "certs_per_100": 100 * g.n.sum() / g.N_INDIVIDUOS.sum(),
+    "homes_glass_single": g.homes_glass_single.sum() / g.homes_rh[g.homes_glass_single.notna()].sum(),
+    "homes_glass_cover": g.homes_rh[g.homes_glass_single.notna()].sum() / g.homes_rh.sum()}), include_groups=False)
+people_dec = people_dec.join(dec[["glass_single", "old_upgraded_glass", "old_upgraded_roof"]])
+assert people_dec.residents.sum() == dd.N_INDIVIDUOS.sum()
+display(people_dec.style.format("{:.1%}").format("{:,.0f}", subset=["parishes", "residents"]).format("{:.1f}", subset=["certs_per_100"]))
+
+_o = age.N_INDIVIDUOS_65_OU_MAIS / age.N_INDIVIDUOS
+over65_in_young = age.N_INDIVIDUOS_65_OU_MAIS[_o < 0.25].sum() / age.N_INDIVIDUOS_65_OU_MAIS.sum()
+old_parishes = int((_o >= 0.4).sum())
+over65_in_old = age.N_INDIVIDUOS_65_OU_MAIS[_o >= 0.4].sum() / age.N_INDIVIDUOS_65_OU_MAIS.sum()
+print(f"65+: {over65_in_young:.1%} live in parishes under 25% aged 65+; {old_parishes} parishes are ≥ 40% aged 65+ and hold {over65_in_old:.1%} of them")
+
+_nat = wk.groupby(["monday", "month", "year", "iso_year", "iso_week"], as_index=False).deaths65.sum()
+ewm_winters = ewm_by_winter(_nat).set_index("winter")
+_hw = _nat[_nat.iso_week.isin(HEAT_WEEKS)]
+heat_years = _hw.groupby("iso_year").agg(deaths65=("deaths65", "sum"), weeks=("iso_week", "nunique"))
+heat_years = heat_years[heat_years.weeks == len(HEAT_WEEKS)].deaths65.rename_axis("year")
+spring = _nat[_nat.month.between(4, 7)].groupby("year").agg(deaths=("deaths65", "sum"), weeks=("monday", "nunique"))
+spring = (spring.deaths / spring.weeks)[spring.weeks >= 16].rename("deaths_per_week_apr_jul")
+display(ewm_winters.style.format({"ewm": "{:.1%}"})); display(heat_years.to_frame()); display(spring.round(0).to_frame())
+
+eurostat_cold = pd.DataFrame({"PT": pd.Series(cold["PT"]), "EU27": pd.Series(cold["EU27_2020"])}).dropna().sort_index() / 100
+eurostat_cold = eurostat_cold.rename_axis("year")
+eurostat_cold.tail()
 
 # %% [markdown]
 # ### Q7 findings (computed)
@@ -770,6 +821,10 @@ pd.concat([up, model.drop(columns="parishes")], axis=1).round(4).rename_axis("in
 dec.round(4).to_csv(OUT / "figures/q6_income_deciles.csv")
 quart.round(4).to_csv(OUT / "figures/q6_income_quartiles.csv")
 rep.round(4).rename_axis("indicator").to_csv(OUT / "figures/q7_representation.csv")
+people_dec.round(4).to_csv(OUT / "figures/q6_tenths_people.csv")
+ewm_winters.round(4).to_csv(OUT / "figures/q7_ewm_winters.csv")
+pd.DataFrame({"deaths65": heat_years}).join(spring.round(1)).to_csv(OUT / "figures/q7_heat_years.csv")
+eurostat_cold.round(4).to_csv(OUT / "figures/q7_eurostat_cold.csv")
 pd.concat({"national": corr, "within_distrito": corr_within}).round(3).rename_axis(["scope", "layer"]).to_csv(OUT / "figures/q7_correlations.csv")
 pd.DataFrame(spatial).T.round(4).rename_axis("pair").to_csv(OUT / "figures/q67_spatial.csv")
 log_sensitivity(OUT / "figures/sensitivity.csv", "q6_q7", [
@@ -815,6 +870,20 @@ facts = {
     "eurostat_cold_pt": round(cold["PT"][cold_year] / 100, 4), "eurostat_cold_eu": round(cold["EU27_2020"][cold_year] / 100, 4),
     "eurostat_cold_year": int(cold_year), "eurostat_cold_rank": int(cold_rank), "eurostat_cold_countries": int(len(cold_members)),
     "income_median_parish_2021": int(round(float(ppl.income_2021.median()))),
+    "eurostat_cold_first_year": int(eurostat_cold.index.min()),
+    # where people aged 65+ live, and who lives in each income tenth (3g)
+    "over65_in_young_parishes": round(float(over65_in_young), 4), "old_parishes": old_parishes, "over65_in_old_parishes": round(float(over65_in_old), 4),
+    "tenth_parishes_poorest": int(people_dec.parishes.iloc[0]), "tenth_parishes_richest": int(people_dec.parishes.iloc[-1]),
+    **{f"tenth_{k}_{e}": round(float(people_dec[k].iloc[i]), 4) for k in ["over65_share", "rented_share", "overcrowded_share", "homes_glass_single"]
+       for e, i in [("poorest", 0), ("richest", -1)]},
+    "tenth_over65_share_d6_10_min": round(float(people_dec.over65_share.loc[6:10].min()), 4),
+    "tenth_over65_share_d6_10_max": round(float(people_dec.over65_share.loc[6:10].max()), 4),
+    "tenth_overcrowded_max": round(float(people_dec.overcrowded_share.max()), 4), "tenth_overcrowded_max_decile": int(people_dec.overcrowded_share.idxmax()),
+    "tenth_homes_glass_d1_8_min": round(float(people_dec.homes_glass_single.loc[1:8].min()), 4),
+    "tenth_homes_glass_d1_8_max": round(float(people_dec.homes_glass_single.loc[1:8].max()), 4),
+    "tenth_homes_glass_d9": round(float(people_dec.homes_glass_single.loc[9]), 4),
+    "tenth_homes_glass_cover_poorest": round(float(people_dec.homes_glass_cover.iloc[0]), 4),
+    "tenth_certs_per_100_poorest": round(float(people_dec.certs_per_100.iloc[0]), 1), "tenth_certs_per_100_richest": round(float(people_dec.certs_per_100.iloc[-1]), 1),
     # renters or owners (3d)
     "rented_share": round(rented_pt, 4),
     **{f"rho_rented_{k}{s_}": round(float(rent_tbl.loc[k, c]), 2) for k in ["glass_single", "any_weak_high"]
@@ -834,6 +903,13 @@ facts = {
     "health_regions": len(reg), "ewm_winters": int(nat_h["winters"]),
     "ewm_pt": round(float(nat_h["ewm"]), 4), "ewm_pt_lo": round(float(nat_h["ewm_lo"]), 4), "ewm_pt_hi": round(float(nat_h["ewm_hi"]), 4),
     "ewm_min": round(float(reg["ewm"].min()), 4), "ewm_max": round(float(reg["ewm"].max()), 4),
+    "heat_deaths_2022": int(nat_h["heat_deaths_2022"]), "heat_first_year": int(heat_years.index.min()), "heat_last_year": int(heat_years.index.max()),
+    "heat_base_min": int(heat_years.drop(2022).min()), "heat_base_max": int(heat_years.drop(2022).max()),
+    "ewm_winter_min": round(float(ewm_winters["ewm"].min()), 4), "ewm_winter_max": round(float(ewm_winters["ewm"].max()), 4),
+    "ewm_winter_first": round(float(ewm_winters["ewm"].iloc[0]), 4), "ewm_first_winter": ewm_winters.index[0],
+    "ewm_regions_overlap": int(((reg.ewm_lo <= nat_h["ewm"]) & (reg.ewm_hi >= nat_h["ewm"])).sum()),
+    "spring_2022_per_week": int(round(float(spring.loc[2022]))), "spring_other_min": int(round(float(spring.drop(2022).min()))),
+    "spring_other_max": int(round(float(spring.drop(2022).max()))),
     "heat_pt": round(float(nat_h["heat_excess"]), 4), "heat_pt_lo": round(float(nat_h["heat_lo"]), 4), "heat_pt_hi": round(float(nat_h["heat_hi"]), 4),
     **{f"rho_{y}_{x}{s_}": round(float(health.loc[(x, y), c]), 2) for x in ["weak_homes", "poor"] for y in ["ewm", "heat_excess"]
        for s_, c in [("", "Spearman"), ("_lo", "rho low"), ("_hi", "rho high")]},

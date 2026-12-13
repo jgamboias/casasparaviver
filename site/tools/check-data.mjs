@@ -36,7 +36,7 @@ for (const lang of ['pt', 'en']) {
       // filled by components: map values, figure titles, file sizes and dates, chart notes, and the About page
       // (author, year, url, build id, build date)
       const known = name in vars || ['n', 'name', 'lo', 'hi', 'mun', 'pt', 'min_n', 'count', 'release', 'built', 'raw',
-        'title', 'sub', 'size', 'build_id', 'author', 'year', 'url', 'built_date', 'date', 'min', 'max', 'v', 'file'].includes(name);
+        'title', 'sub', 'size', 'build_id', 'author', 'year', 'url', 'built_date', 'date', 'min', 'max', 'v', 'file', 'cold_rank_ord'].includes(name);
       if (!known) errors.push(`${lang}.json "${key}": placeholder {${name}} has no fact`);
     }
   }
