@@ -14,13 +14,15 @@
   const m = $derived(data.mini);
   const groupLabels = $derived(t(lang, 'home.mini.groups').split('|'));
   const byGroup = (k, lo) => m.groups.map((g, i) => ({ label: groupLabels[i], value: g[k], ...(lo ? { lo: g[lo] } : {}) }));
-  // The five boxes on the homes: each names its subject, asks its question over a small graphic and links to the page that expands it.
+  // The boxes on the homes and on income: each names its subject, asks its question over a small graphic and links to the page that expands it.
   const boxes = $derived([
+    { id: 'indicadores', key: 'any', mini: { kind: 'cols', rows: byGroup('any'), max: 1 } },
     { id: 'paredes', key: 'walls', mini: { kind: 'cols', rows: byGroup('wall', 'wall_lo'), max: 1, key: [
         { label: t(lang, 'home.mini.wall_low'), cls: 'k1' }, { label: t(lang, 'home.mini.wall_default'), cls: 'k2' }] } },
     { id: 'vidro-simples', key: 'glass', mini: { kind: 'cols', rows: byGroup('glass'), max: 1 } },
     { id: 'coberturas', key: 'roof', mini: { kind: 'cols', rows: byGroup('roof'), max: 1 } },
-    { id: 'indicadores', key: 'any', mini: { kind: 'cols', rows: byGroup('any'), max: 1 } },
+    { id: 'rendimentos', key: 'income', mini: { kind: 'cols', max: 1, ends: [t(lang, 'home.mini.poorest'), t(lang, 'home.mini.richest')],
+        rows: m.tenths.map((v, i) => ({ label: String(i + 1), value: v, quiet: i > 0 && i < m.tenths.length - 1 })) } },
     { id: 'dados', key: 'certs', mini: { kind: 'pie', value: f.q8q9.coverage, labels: [t(lang, 'home.mini.with_cert'), t(lang, 'home.mini.without_cert')] } }
   ]);
 </script>
@@ -34,6 +36,7 @@
       <h2 class="ctx-h">{t(lang, 'home.context.h')}</h2>
       <p><Rich {lang} text={tr(lang, 'home.context', vars)} /></p>
       <p class="src">{t(lang, 'home.source')}: <a href={EUROSTAT} target="_blank" rel="noopener">{t(lang, 'home.context.source')}</a></p>
+      <a class="more" href={href('as-pessoas', lang, '#warm')} aria-label="{t(lang, 'home.more')}: {t(lang, 'people.warm.h')}">{t(lang, 'home.more')}</a>
     </aside>
   </div>
 </section>
@@ -44,11 +47,12 @@
     <p class="plot-h">{tr(lang, `home.box.${b.key}.q`, vars)}</p>
     <Mini {lang} {...b.mini} />
     <p class="l"><Rich {lang} text={tr(lang, `home.box.${b.key}`, vars)} /></p>
-    <a class="more" href={href(b.id, lang)}>{t(lang, 'home.more')}</a>
+    <a class="more" href={href(b.id, lang)} aria-label="{t(lang, 'home.more')}: {t(lang, `home.box.${b.key}.h`)}">{t(lang, 'home.more')}</a>
   </li>
 {/snippet}
 
 <section class="wide">
+  <h2 class="visually-hidden">{t(lang, 'home.tiles.h')}</h2>
   <ul class="tiles">
     {#each boxes as b (b.key)}{@render box(b)}{/each}
   </ul>
@@ -66,19 +70,25 @@
       <ClassChart {lang} rows={data.classes} caption={t(lang, 'home.classes', vars)} />
       <p class="src">{t(lang, 'home.classes', vars)}. {t(lang, 'home.source')}: <a href={SCE} target="_blank" rel="noopener">{t(lang, 'home.classes.source')}</a></p>
       <p class="l"><Rich {lang} text={tr(lang, 'home.box.classes', vars)} /></p>
-      <a class="more" href={href('classes', lang)}>{t(lang, 'home.more')}</a>
+      <a class="more" href={href('classes', lang)} aria-label="{t(lang, 'home.more')}: {t(lang, 'home.box.classes.h')}">{t(lang, 'home.more')}</a>
     </div>
   {/if}
 </section>
 
-<section class="toc">
+<nav class="toc" aria-label={t(lang, 'nav.index')}>
   <div class="wide">
-    <h2 class="label-h">{t(lang, 'home.atlas')}</h2>
     <ol>
       {#each numbered as p (p.id)}
         <li>
-          <a class="chapter" href={href(p.id, lang)}><span class="num">{p.num}</span><span class="name">{t(lang, `${prefixOf(p)}.kicker`)}</span></a>
+          {#if p.soon}
+            <span class="chapter soon"><span class="num">{p.num}</span><span class="name">{t(lang, `${prefixOf(p)}.kicker`)}</span><span class="badge">{t(lang, 'nav.soon')}</span></span>
+          {:else}
+            <a class="chapter" href={href(p.id, lang)}><span class="num">{p.num}</span><span class="name">{t(lang, `${prefixOf(p)}.kicker`)}</span></a>
+          {/if}
           <p class="q">{t(lang, `${prefixOf(p)}.card`)}</p>
+          {#if p.id === 'rendimentos'}
+            <p class="sub"><a href={href('arrendamento', lang)}>{t(lang, 'nav.rent')}</a></p>
+          {/if}
           {#if p.id === 'indicadores'}
             <p class="sub">
               {#each elements as e, i (e.id)}{#if i}{' · '}{/if}<a href={href(e.id, lang)}>{t(lang, `${prefixOf(e)}.kicker`).split(' · ').pop()}</a>{/each}
@@ -88,7 +98,7 @@
       {/each}
     </ol>
   </div>
-</section>
+</nav>
 
 <style>
   .hero { padding-top: var(--space-7); }
@@ -100,10 +110,13 @@
   .ctx-h { margin: 0 0 var(--space-3); font: 800 1.25rem/1.2 var(--sans); letter-spacing: -0.01em; }
   .src { margin: 0; font: 400 0.75rem/1.45 var(--sans); color: var(--ink-2); }
   .context .src { margin-top: var(--space-2); }
+  .context .more { display: inline-block; margin-top: var(--space-3); }
   .src a { color: inherit; }
 
   .tiles { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 0; border-top: var(--rule);
            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  /* six boxes: two rows of three on wide screens, so none is left alone on a row */
+  @media (min-width: 960px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   /* each box spans five shared rows (title, question, graphic, text, link), so these line up across the boxes of a row */
   .tiles li { padding: var(--space-4) var(--space-4) var(--space-5); display: grid; grid-row: span 5; grid-template-rows: subgrid;
               row-gap: var(--space-3); align-content: start; border-bottom: 1px solid var(--grid); }
@@ -124,10 +137,13 @@
   .chart { border-top: var(--rule); padding-top: var(--space-4); }
 
   .toc { background: var(--band); color: var(--band-ink); margin-top: var(--space-9); padding-block: var(--space-7); }
-  .toc .label-h { margin-bottom: var(--space-5); }
   ol { list-style: none; margin: 0; padding: 0; display: grid; }
   @media (min-width: 640px) { ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1100px) { ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .chapter.soon { color: var(--band-ink-2); }
+  .badge { font: 800 0.75rem/1.2 var(--sans); text-transform: uppercase; letter-spacing: 0.04em; }
+  /* the index band runs straight into the footer band, with a rule between them instead of a white strip */
+  :global(body:has(.toc) .site-footer) { margin-top: 0; border-top: 1px solid var(--band-rule); }
   li { border-left: 1px solid var(--band-rule); padding: var(--space-4) var(--space-5) var(--space-5); }
   .chapter { display: flex; flex-direction: column; gap: var(--space-3); text-decoration: none; color: var(--band-ink); }
   .chapter .num { font: 900 var(--fs-figure)/1 var(--sans); letter-spacing: -0.04em; }

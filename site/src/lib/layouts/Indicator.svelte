@@ -5,12 +5,16 @@
   import { byCode } from '#lib/indicators.js';
   import MapSwitch from '#lib/figures/MapSwitch.svelte';
   import Figure from '#lib/viz/Figure.svelte';
+  import { href, pages, prefixOf } from '#lib/routes.js';
   import Bars from '#lib/charts/Bars.svelte';
   import ClassChart from '#lib/charts/ClassChart.svelte';
   import Rich from '#lib/ui/Rich.svelte';
+  import Kicker from '#lib/ui/Kicker.svelte';
   let { data, lang, vars } = $props();
   const rows = ['counts', 'denominator', 'coverage', 'min', 'source'];
   const P = $derived(data.route.prefix);
+  // the other element pages of the same chapter, listed at the end of the page
+  const others = $derived(pages.filter((p) => p.parent === data.route.parent && p.kind === 'indicator' && p.id !== data.route.id));
   const options = $derived(data.route.options.map((c) => byCode[c]));
   // label of a definition row: shared, except the coverage row which names the element
   // (the classes page is by município, so its 'few data' row has its own label)
@@ -29,7 +33,7 @@
 </script>
 
 <header class="col page-head">
-  <p class="kicker">{t(lang, `${P}.kicker`)}</p>
+  <Kicker {lang} text={t(lang, `${P}.kicker`)} parent={data.route.parent} />
   <h1>{t(lang, `${P}.title`)}</h1>
   <p class="standfirst"><Rich {lang} text={tr(lang, `${P}.standfirst`, vars)} /></p>
 </header>
@@ -40,7 +44,7 @@
 </section>
 
 {#if classRows}
-  <Figure {lang} title={t(lang, 'classes.chart.title')} subtitle={t(lang, 'classes.chart.sub', vars)} wide={false} {source}>
+  <Figure {lang} title={t(lang, 'classes.chart.title')} subtitle={t(lang, 'classes.chart.sub', vars)} wide={false} {source} method={href('metodo', lang, '#classes')}>
     <ClassChart {lang} rows={classRows} caption={t(lang, 'classes.chart.title')} />
   </Figure>
 {/if}
@@ -50,7 +54,7 @@
 
 {#if bars.length}
   <Figure {lang} title={t(lang, 'glass.chart.title')} subtitle={t(lang, 'glass.chart.sub')} ramp="deficit" wide={false}
-          source={t(lang, 'fig.source.sce', vars)} notes={[t(lang, 'glass.chart.note', cov)]}>
+          source={t(lang, 'fig.source.sce', vars)} notes={[t(lang, 'glass.chart.note', cov)]} method={href('metodo', lang, '#q2')}>
     <Bars {lang} rows={bars} />
   </Figure>
 {/if}
@@ -67,9 +71,19 @@
   </div>
 </section>
 
+<nav class="col others" aria-labelledby="others-h">
+  <h2 id="others-h" class="label-h">{t(lang, 'nav.others')}</h2>
+  <p>
+    {#each others as o, i (o.id)}{#if i}<span aria-hidden="true">{' · '}</span>{/if}<a href={href(o.id, lang)}>{t(lang, `${prefixOf(o)}.kicker`).split(' · ').pop()}</a>{/each}
+    <span aria-hidden="true">{' · '}</span><a href={href(data.route.parent, lang)}>{t(lang, 'indicators.kicker')}</a>
+  </p>
+</nav>
+
 
 <style>
   .why h2 { margin-bottom: var(--space-3); }
+  .others { margin-top: var(--space-7); }
+  .others p { margin: 0; font: 800 1rem/1.6 var(--sans); }
   .definition { margin-top: var(--space-7); max-width: 52rem; }
   dl { margin: 0; display: grid; grid-template-columns: minmax(9rem, 14rem) 1fr; border-bottom: 2px solid var(--ink); }
   dt, dd { border-top: 2px solid var(--ink); padding: var(--space-3) 0; }

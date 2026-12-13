@@ -3,8 +3,10 @@
   // method, dictionary, glossary and about.
   import { href, pages, prefixOf } from '#lib/routes.js';
   import { t } from '#lib/i18n/index.js';
-  let { lang, current } = $props();
-  const indPages = pages.filter((p) => p.kind === 'indicator');
+  // chapters: false leaves out the numbered list (the homepage footer, where the "O atlas" index already lists them)
+  let { lang, current, chapters = true } = $props();
+  // sub-pages listed under their chapter (the element pages under "As casas", renting under "Os rendimentos")
+  const subs = (id) => pages.filter((p) => p.parent === id && p.kind !== 'dictionary');
   const numbered = pages.filter((p) => p.num).sort((a, b) => a.num - b.num);
   const extra = [
     ['dados', 'nav.downloads', '#downloads'],
@@ -16,13 +18,18 @@
   const cur = (id) => (current === id ? 'page' : undefined);
 </script>
 
+{#if chapters}
 <ol class="atlas">
   {#each numbered as p (p.id)}
     <li>
-      <a href={href(p.id, lang)} aria-current={cur(p.id)}><span class="num">{p.num}</span>{t(lang, `${prefixOf(p)}.kicker`)}</a>
-      {#if p.id === 'indicadores'}
+      {#if p.soon}
+        <span class="soon"><span class="num">{p.num}</span>{t(lang, `${prefixOf(p)}.kicker`)} <small>{t(lang, 'nav.soon')}</small></span>
+      {:else}
+        <a href={href(p.id, lang)} aria-current={cur(p.id)}><span class="num">{p.num}</span>{t(lang, `${prefixOf(p)}.kicker`)}</a>
+      {/if}
+      {#if subs(p.id).length}
         <ol>
-          {#each indPages as i (i.id)}
+          {#each subs(p.id) as i (i.id)}
             <li><a href={href(i.id, lang)} aria-current={cur(i.id)}>{t(lang, `${prefixOf(i)}.kicker`).split(' · ').pop()}</a></li>
           {/each}
         </ol>
@@ -30,6 +37,7 @@
     </li>
   {/each}
 </ol>
+{/if}
 <ul class="extra">
   {#each extra as [id, key, hash] (key)}
     <li><a href={href(id, lang, hash)} aria-current={hash ? undefined : cur(id)}>{t(lang, key)}</a></li>
@@ -45,4 +53,6 @@
   a:hover { text-decoration: underline; }
   a[aria-current] { font-weight: 800; box-shadow: inset 4px 0 0 var(--ink); padding-left: var(--space-3); }
   .num { font-variant-numeric: tabular-nums; font-weight: 800; width: 20px; }
+  .soon { display: flex; align-items: center; gap: var(--space-2); padding: 8px 0; color: var(--ink-2); }
+  .soon small { font-size: 0.75rem; }
 </style>

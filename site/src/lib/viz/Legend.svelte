@@ -52,14 +52,14 @@
         {#each [0, 1, 2, 3, 4] as b (b)}
           <div class="row">
             <button type="button" class="arrow b{cls(b)}" style:--i={b} aria-pressed={pressed(cls(b))} onclick={() => toggle(cls(b))}>{range(b)}</button>
-            {#if ptBin === cls(b)}<span class="pt">◂ {t(lang, 'map.legend.pt')} {value(lang, indicator, vals.pt)}</span>{/if}
+            {#if ptBin === cls(b)}<span class="pt">◂ {t(lang, 'map.legend.pt')}: {value(lang, indicator, vals.pt, { short: true })}</span>{/if}
           </div>
         {/each}
       </div>
     {/if}
     {#if link}
       <p class="help" aria-live="polite">
-        {#if sel != null}{counts[sel] ? t(lang, 'map.legend.count', { n: int(lang, counts[sel]) }) : t(lang, 'map.legend.none')}{:else}{t(lang, 'map.legend.help')}{/if}
+        {#if sel != null}{counts[sel] ? t(lang, 'map.legend.count', { n: int(lang, counts[sel]) }) : t(lang, 'map.legend.none')}{:else}{t(lang, indicator.level === 'mun' ? 'map.legend.help.mun' : 'map.legend.help')}{/if}
       </p>
     {/if}
   </div>
@@ -89,12 +89,11 @@
   .caption { margin: 0 0 var(--space-2); color: var(--ink); font: 800 0.8125rem/1.3 var(--sans); letter-spacing: 0.05em; text-transform: uppercase; }
   .arrows { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .row { display: flex; align-items: center; gap: var(--space-2); }
-  /* A label arrow per class: longer for each class, the range written inside. */
+  /* A plain swatch per class, the range written inside: the arrow shape is kept for energy classes only. */
   .arrow {
     all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center;
-    min-width: calc(76px + var(--i) * 22px); min-height: 26px; padding: 2px calc(var(--arrow) + 8px) 2px 8px;
+    min-width: 112px; min-height: 26px; padding: 2px 8px;
     font: 800 0.8125rem/1.1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap;
-    clip-path: polygon(0 0, calc(100% - var(--arrow)) 0, 100% 50%, calc(100% - var(--arrow)) 100%, 0 100%);
   }
   @media (pointer: coarse) { .arrow { min-height: 36px; } }
   .arrow.b0 { background: var(--r1); color: var(--t1); } .arrow.b1 { background: var(--r2); color: var(--t2); }
@@ -102,7 +101,7 @@
   .arrow.b4 { background: var(--r5); color: var(--t5); }
   .arrow[aria-pressed='true'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .arrows:has([aria-pressed='true']) .arrow:not([aria-pressed='true']) { opacity: 0.35; }
-  .arrow:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; clip-path: none; }
+  .arrow:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .pt { font: 800 0.8125rem/1.2 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
   .arrow { flex: none; }
   .help { margin: var(--space-2) 0 0; font-size: 0.75rem; font-weight: 400; display: none; }

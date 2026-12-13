@@ -1,14 +1,15 @@
 <script>
   // The figure frame shared by every figure. `subtitle` is text or a snippet; `lede` is a note
-  // that belongs right under the title (e.g. why walls have two readings).
+  // that belongs right under the title (e.g. why walls have two readings). `notes` stay visible under the source;
+  // `more` (standing caveats shared by many figures) fold under "Notes (n)".
   import { t } from '#lib/i18n/index.js';
   let {
-    lang, title, subtitle, lede = null, source, notes = [], download, downloadName, method, controls, legend, howto, table, children,
-    wide = true, ramp, open = $bindable(false)
+    lang, title, subtitle, lede = null, source, notes = [], more = [], download, downloadName, method, controls, legend, howto, table, children,
+    wide = true, ramp, id = null, open = $bindable(false)
   } = $props();
 </script>
 
-<figure class="figure {wide ? 'wide' : 'col'} {ramp ? `ramp-${ramp}` : ''}">
+<figure class="figure {wide ? 'wide' : 'col'} {ramp ? `ramp-${ramp}` : ''}" {id}>
   <figcaption class="head">
     <h2 class="title">{title}</h2>
     {#if subtitle}<p class="subtitle">{#if typeof subtitle === 'function'}{@render subtitle()}{:else}{subtitle}{/if}</p>{/if}
@@ -26,15 +27,22 @@
   <div class="foot">
     <p class="source">{source}</p>
     {#each notes as n (n)}<p class="note">{n}</p>{/each}
+    {#if more.length}
+      <details class="more-notes">
+        <summary>{t(lang, 'fig.notes', { n: more.length })}</summary>
+        {#each more as n (n)}<p class="note">{n}</p>{/each}
+      </details>
+    {/if}
+    <!-- the keyboard order is the order on screen: download, method, then the table -->
     <p class="links">
+      {#if download}<a href={download} download={downloadName ?? ''}>{t(lang, 'fig.download')}</a>{/if}
+      {#if method}<a href={method} aria-label="{t(lang, 'fig.method')}: {title}">{t(lang, 'fig.method')}</a>{/if}
       {#if table}
         <details class="data" bind:open>
           <summary>{t(lang, 'fig.data')}</summary>
           {#if open}{@render table()}{/if}
         </details>
       {/if}
-      {#if download}<a href={download} download={downloadName ?? ''}>{t(lang, 'fig.download')}</a>{/if}
-      {#if method}<a href={method}>{t(lang, 'fig.method')}</a>{/if}
     </p>
   </div>
 </figure>
@@ -56,12 +64,15 @@
   .foot { margin-top: var(--space-4); font: 400 0.75rem/1.5 var(--sans); color: var(--ink-2); max-width: 64rem; }
   .foot p { margin: 0 0 var(--space-1); }
   .links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-3) !important; font: 800 0.8125rem var(--sans); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); }
-  .links a { text-decoration: none; }
-  .links a:hover { text-decoration: underline; }
+  .links a { text-decoration: underline; text-underline-offset: 3px; }
+  .links a:hover { text-decoration-thickness: 2px; }
+  .more-notes { margin: 0 0 var(--space-1); }
+  /* every folding section in a figure has the same summary style */
+  .more-notes summary { cursor: pointer; width: max-content; font: 800 0.8125rem var(--sans); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); }
+  .more-notes .note { margin-top: var(--space-1); }
   .links a[download]::before { content: '↓ '; }
-  .data { flex-basis: 100%; order: 2; display: none; }
+  .data { flex-basis: 100%; display: none; }
   :global(.js) .data { display: block; }
-  .data[open] { order: 0; }
   .data summary { cursor: pointer; width: max-content; }
   .data > :global(:not(summary)) { text-transform: none; letter-spacing: normal; font-weight: 400; }
 </style>

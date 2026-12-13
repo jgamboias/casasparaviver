@@ -6,9 +6,12 @@
   import AtlasMenu from './AtlasMenu.svelte';
   import Logo from './Logo.svelte';
   import { EMAIL } from '#lib/about.js';
+  import { page } from '$app/state';
   let { lang, route, manifest } = $props();
   const release = $derived(date(lang, manifest.sce_release, { day: false }));
   const built = $derived(date(lang, manifest.built));
+  // the two ADENE sources: the certificates file (release month) and the monthly statistics of the energy classes (last month)
+  const classesTo = $derived(page.data.facts?.classes?.to ? date(lang, `${page.data.facts.classes.to}-15`, { day: false }) : '');
 </script>
 
 <footer class="site-footer">
@@ -16,7 +19,7 @@
     <div class="about">
       <a class="home" href={href('home', lang)}><Logo name={t(lang, 'site.name')} inverse small /></a>
       <p class="data">{t(lang, 'site.tagline')}</p>
-      <p class="data">{t(lang, 'footer.data', { release, built })}</p>
+      <p class="data">{t(lang, 'footer.data', { release, built, classes_to: classesTo })}</p>
       <p class="data links">
         <a href={href('dados', lang, '#downloads')}>{t(lang, 'footer.datalink')}</a> ·
         <a href={href('sobre', lang)}>{t(lang, 'about.kicker')}</a> ·
@@ -27,7 +30,7 @@
       <p class="data">{t(lang, 'footer.licence')}</p>
       <div class="tools"><LangSwitch {lang} {route} /><ThemeToggle {lang} /></div>
     </div>
-    <nav aria-label={t(lang, 'nav.atlas')}><AtlasMenu {lang} current={route?.id} /></nav>
+    <nav aria-label={t(lang, 'nav.index')} class:short={route?.id === 'home'}><AtlasMenu {lang} current={route?.id} chapters={route?.id !== 'home'} /></nav>
   </div>
 </footer>
 
@@ -47,5 +50,7 @@
   @media (min-width: 640px) {
     nav { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: start; }
     nav :global(.extra) { border-top: 0 !important; margin-top: 0 !important; padding-top: 0 !important; }
+    /* homepage: only the five links are left, so their column sits at the right edge */
+    nav.short { display: block; justify-self: end; }
   }
 </style>

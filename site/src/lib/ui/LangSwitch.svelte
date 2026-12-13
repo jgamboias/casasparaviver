@@ -17,12 +17,13 @@
       <a lang={l} hreflang={l} href={href(id, other) + search} aria-label={l === 'en' ? 'English' : 'Português'}
          onclick={(e) => (e.currentTarget.href = href(id, other) + location.search)}>{l.toUpperCase()}</a>
     {/if}
-    {#if l === 'pt'}<span aria-hidden="true"> · </span>{/if}
+    {#if l === 'pt'}<span aria-hidden="true">·</span>{/if}
   {/each}
 </span>
 
 <style>
-  .switch { font: 500 0.8125rem var(--sans); white-space: nowrap; }
-  b { font-weight: 700; }
-  a { display: inline-block; padding: var(--space-2) 2px; }
+  /* the same gap on both sides of the dot, whichever language is current */
+  .switch { display: inline-flex; align-items: center; gap: 6px; font: 500 0.8125rem var(--sans); white-space: nowrap; }
+  b { font-weight: 700; padding: var(--space-2) 0; }
+  a { display: inline-block; padding: var(--space-2) 0; }
 </style>

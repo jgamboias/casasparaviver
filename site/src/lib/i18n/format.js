@@ -29,7 +29,9 @@ export const FACT_FORMATS = [
   [/_pp_|_pp$/, (lang, v) => int(lang, v)],                                  // already in percentage points
   [/_m2_/, (lang, v) => num(lang, v, 1)],                                    // areas
   [/_mn$/, (lang, v) => num(lang, v, 2)],                                    // counts of homes in millions (2,29 milhões)
-  [/in_worst|zone_share_/, (lang, v) => pct(lang, v, 1)]                     // shares compared side by side / small shares
+  [/in_worst|zone_share_/, (lang, v) => pct(lang, v, 1)],                     // shares compared side by side / small shares
+  // a total given with its parts in the same sentence: one decimal, so the parts add up (20,5% + 54,7% = 75,2%)
+  [/^(wall_uninsulated_low|wall_uninsulated_high|wall_default|classes_poor|classes_good)$/, (lang, v) => pct(lang, v, 1)]
 ];
 
 // A share within 5 points of 0 or 1 gets one decimal, so 0.9983 doesn't print as "100%" nor 0.004 as "0%".

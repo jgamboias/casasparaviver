@@ -20,8 +20,15 @@
   const vars = $derived({
     ...factVars(lang, data.facts),
     release: date(lang, manifest.sce_release, { day: false }),
-    built_date: date(lang, manifest.built)
+    built_date: date(lang, manifest.built),
+    cold_rank_ord: ordinal(data.facts.q6q7?.eurostat_cold_rank)
   });
+  // English ordinal of a rank (1st, 2nd, 3rd, 4th, 11th, 21st…), for "the 5th-highest share"
+  function ordinal(n) {
+    if (n == null) return '';
+    const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th';
+    return `${n}${s}`;
+  }
   const layouts = {
     home: Home, indicators: Indicators, indicator: Indicator, chapter: Chapter, method: Method, dictionary: Dictionary, about: About,
     glossary: Glossary
@@ -29,7 +36,8 @@
   const Layout = $derived(data.route.soon ? Soon : layouts[data.route.kind]);
   const prefix = $derived(prefixOf(data.route));
   const pageTitle = $derived(`${t(lang, `${prefix}.title`)} · ${t(lang, 'site.name')}`);
-  const description = $derived(data.route.soon ? t(lang, 'soon.text') : t(lang, `${prefix}.standfirst`, vars));
+  // a short description of each page (about 155 characters) for search results and link previews
+  const description = $derived(data.route.soon ? t(lang, 'soon.text') : t(lang, `${prefix}.description`, vars));
 </script>
 
 <svelte:head>
