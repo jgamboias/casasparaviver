@@ -1,5 +1,5 @@
 // A small Markdown renderer for the method page (build time only). It covers what methods.md uses:
-// headings (with ids), paragraphs, nested lists, tables, block quotes, rules, **bold**, *italic*, `code`, [links](url),
+// headings (with ids; `{#id}` sets one), paragraphs, nested lists, tables, block quotes, rules, **bold**, *italic*, `code`, [links](url),
 // and `::: details Summary` … `:::` blocks.
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -45,8 +45,10 @@ export function markdown(src) {
     if (!l.trim()) { i++; continue; }
     let m;
     if ((m = l.match(/^(#{1,4})\s+(.*)$/))) {
-      const n = m[1].length;
-      out.push(`<h${n} id="${slug(m[2])}">${inline(m[2])}</h${n}>`);
+      // an explicit id, "## Heading {#id}", keeps the same anchor in both languages
+      const n = m[1].length, own = m[2].match(/^(.*?)\s*\{#([\w-]+)\}\s*$/);
+      const text = own ? own[1] : m[2];
+      out.push(`<h${n} id="${own ? own[2] : slug(text)}">${inline(text)}</h${n}>`);
       i++;
     } else if ((m = l.match(/^:::\s*details\s+(.*)$/))) {
       // ::: details Summary … ::: → a collapsed block (the method's decision tables)

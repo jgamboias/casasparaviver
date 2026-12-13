@@ -46,7 +46,9 @@ const resid = (base) => ({
 //   page     the indicator's own page (route id)          resid   its "compared with age" view
 //   method   anchor on the method page                    certs   counted in certificates (shows fig.note.certs)
 //   lede     note shown under the map title (message key)  reverse darker = lower value
+//   what     the readout writes ind.<code>.what under the value (what the percentage is of)
 //   interior its title compares the inland districts (shows fig.note.interior)   unit  message after the readout value
+//   count    the map also has a count view: a circle per parish sized by value × n (ind.<code>.count.* messages)
 
 export const indicators = [
   // As casas (Q1)
@@ -72,17 +74,17 @@ export const indicators = [
   { code: 'heat_v2_exposed', group: 'climate', file: 'q3q5', n: 'n_heat_risk', ...eb('heat_v2_exposed'), adjusted: 'map.adjusted.heat',
     show: 'show_heat_risk_eb', na: 'na_heat_v2', ramp: 'deficit', method: null, certs: true,
     fact: 'q3q5.heat_v2_exposed_share', fmt: 'pct', breaks: [0.05, 0.1, 0.2, 0.3], domain: [0, null] },
-  // As pessoas (Q6–Q7)
-  { code: 'income_2021', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', reverse: true, fact: 'q6q7.income_pt_2021',
-    method: null, fmt: 'eur', unit: 'ind.income_2021.unit', breaks: [9000, 10500, 12000, 14000], domain: [null, null] },
+  // Os rendimentos and As pessoas (Q6–Q7)
+  { code: 'income_2021', group: 'income', file: 'q6q7', n: 'residents', show: null, ramp: 'people', reverse: true, fact: 'q6q7.income_pt_2021',
+    method: 'people', fmt: 'eur', unit: 'ind.income_2021.unit', breaks: [9000, 10500, 12000, 14000], domain: [null, null] },
   { code: 'over65_share', group: 'people', file: 'q6q7', n: 'residents', show: null, ramp: 'people', fact: 'q6q7.over65_share',
-    interior: true, method: null, fmt: 'pct', breaks: [0.2, 0.25, 0.3, 0.4], domain: [0, 1] },
+    interior: true, count: true, method: 'people', fmt: 'pct', breaks: [0.2, 0.25, 0.3, 0.4], domain: [0, 1] },
   { code: 'overcrowded_share', group: 'people', file: 'q6q7', n: 'households', show: null, ramp: 'people', fact: 'q6q7.overcrowded_share',
-    method: null, fmt: 'pct', breaks: [0.05, 0.08, 0.11, 0.15], domain: [0, 1] },
-  // As pessoas · winter deaths: each município drawn with its NUTS III region's value (INE publishes deaths by month
-  // only down to NUTS III)
-  { code: 'ewm', group: 'people', level: 'mun', file: 'health', col: 'ewm', n: 'deaths_65_winter', show: null, ramp: 'people', fact: 'q6q7.ewm_pt',
-    method: null, fmt: 'pct', breaks: [0.18, 0.21, 0.24, 0.26], domain: [-1, null], ends: [0.1, 0.3], bar: [0, 0.4] },
+    method: 'people', fmt: 'pct', breaks: [0.05, 0.08, 0.11, 0.15], domain: [0, 1] },
+  // Winter deaths: each município drawn with its NUTS III region's value (INE publishes deaths by month only down to
+  // NUTS III). Not in a map switch: the climate page shows the regions as a chart with their intervals instead.
+  { code: 'ewm', group: 'health', level: 'mun', file: 'health', col: 'ewm', n: 'deaths_65_winter', show: null, ramp: 'people', fact: 'q6q7.ewm_pt',
+    method: 'people', fmt: 'pct', breaks: [0.18, 0.21, 0.24, 0.26], domain: [-1, null], ends: [0.1, 0.3], bar: [0, 0.4] },
   // A mudança (Q9): the município's trend class, each parish drawn with its município's colour
   { code: 'trend', group: 'change', level: 'mun', file: 'q9', n: 'n_trend', thinLegend: 'ind.trend.thin_legend', ramp: 'diverging', fact: null,
     method: null, fmt: 'class', breaks: [-0.5, -0.25, 0.25, 0.5], domain: [-1, 1], slope: ['slope_decade', 'slope_decade_lo', 'slope_decade_hi'],
@@ -90,7 +92,7 @@ export const indicators = [
   // As casas · Classes energéticas: the class of the certificates for existing homes since 2017, by município
   // (the monthly statistics give the class but not the parish). `dist`: the count columns per class, A+ to F.
   { code: 'classes_poor', group: 'classes', level: 'mun', file: 'classes', col: 'poor', n: 'certificates', show: null, ramp: 'deficit',
-    fact: 'classes.poor', fmt: 'pct', breaks: BREAKS, domain: [0, 1], method: null,
+    fact: 'classes.poor', fmt: 'pct', breaks: BREAKS, domain: [0, 1], method: 'classes', what: true,
     dist: ['cls_Ap', 'cls_A', 'cls_B', 'cls_Bm', 'cls_C', 'cls_D', 'cls_E', 'cls_F'] },
   // O que os dados veem (Q3)
   { code: 'coverage', group: 'data', file: 'q8', n: 'dwellings', show: 'show_coverage', thinLegend: 'ind.coverage.thin_legend', ramp: 'coverage',

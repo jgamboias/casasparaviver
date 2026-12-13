@@ -1,8 +1,9 @@
 <script>
   // A framing chapter: heading, (climate: what the zones are), the chapter's map (one indicator at a time), a small
-  // chart where the finding is a relationship or a trend, the computed findings, and (data) the downloads.
+  // chart where the finding is a relationship or a trend, the computed findings, (data) the downloads and (climate)
+  // the winter deaths. The people, income and renting pages have their own layouts.
   // Every number in the text comes from the facts files (no hand-typed numbers).
-  import { t, tr, date, pct } from '#lib/i18n/index.js';
+  import { t, tr, date } from '#lib/i18n/index.js';
   import { inGroup } from '#lib/indicators.js';
   import { csvUrl, downloadName, DOWNLOADS } from '#lib/viz/mapdata.js';
   import { href } from '#lib/routes.js';
@@ -10,23 +11,18 @@
   import MapSwitch from '#lib/figures/MapSwitch.svelte';
   import Figure from '#lib/viz/Figure.svelte';
   import Lines from '#lib/charts/Lines.svelte';
-  import Scatter from '#lib/charts/Scatter.svelte';
+  import People from '#lib/layouts/People.svelte';
+  import Income from '#lib/layouts/Income.svelte';
+  import Rent from '#lib/layouts/Rent.svelte';
+  import WinterDeaths from '#lib/figures/WinterDeaths.svelte';
   import Rich from '#lib/ui/Rich.svelte';
+  import OnPage from '#lib/ui/OnPage.svelte';
   let { data, lang, vars } = $props();
   const c = $derived(data.route.chapter);
   const points = $derived(Array.from({ length: +t(lang, `${c}.points`) }, (_, i) => tr(lang, `${c}.point.${i + 1}`, vars)));
-  const RAMP = { people: 'people', change: 'diverging' };
+  const RAMP = { change: 'diverging' };
   const INITIAL = { climate: 'heat_risk' };
-  const azores = $derived(t(lang, c === 'people' ? 'fig.note.azores.people' : 'fig.note.azores'));
-  // Winter deaths of people aged 65 or more, by NUTS III region, against homes lived in with a weak element
-  // (figures/q7_health_nuts3.csv); the extremes named
-  const health = $derived.by(() => {
-    const rows = (data.health ?? []).map((r) => ({ x: +r.weak_homes, y: +r.ewm, label: r.name }));
-    if (!rows.length) return [];
-    const ys = rows.map((r) => r.y), lo = Math.min(...ys), hi = Math.max(...ys);
-    return rows.map((r) => ({ ...r, show: r.y === lo || r.y === hi }));
-  });
-  const pc = (v) => pct(lang, v);
+  const azores = $derived(t(lang, 'fig.note.azores'));
   const size = (bytes) =>
     bytes >= 1e6
       ? `${(bytes / 1e6).toLocaleString(lang === 'en' ? 'en-GB' : 'pt-PT', { maximumFractionDigits: 1 })} MB`
@@ -35,15 +31,6 @@
   // Small charts from the published figure tables
   const chart = $derived.by(() => {
     const rows = data.chart ?? [];
-    if (c === 'people')
-      return {
-        x: rows.map((r) => r.decile),
-        series: [
-          { name: t(lang, 'people.chart.glass'), values: rows.map((r) => +r.glass_single), cls: 'a' },
-          { name: t(lang, 'people.chart.upgraded'), values: rows.map((r) => +r.old_upgraded_glass), cls: 'b' }
-        ],
-        axis: t(lang, 'people.chart.axis'), dashBefore: 0
-      };
     if (c === 'change') {
       // solid from the first full year under the current rules (July 2021); earlier years were rated under other rules
       const last = data.facts.q8q9.q9_last_full_year, start = data.facts.q8q9.q9_current_first_year;
@@ -61,6 +48,13 @@
   });
 </script>
 
+{#if c === 'people'}
+<People {data} {lang} {vars} />
+{:else if c === 'income'}
+<Income {data} {lang} {vars} />
+{:else if c === 'rent'}
+<Rent {data} {lang} {vars} />
+{:else}
 <header class="col page-head">
   <p class="kicker">{t(lang, `${c}.kicker`)}</p>
   <h1>{t(lang, `${c}.title`)}</h1>
@@ -81,25 +75,17 @@
   </Figure>
 {/if}
 
+{#if c === 'data'}
+  <OnPage {lang} items={[{ id: 'map', label: t(lang, 'data.onpage.map') }, { id: 'trust', label: t(lang, 'data.trust.h') },
+                         { id: 'downloads', label: t(lang, 'data.downloads') }]} />
+  <div id="map"></div>
+{/if}
+
 <MapSwitch {lang} version={data.version ?? ''} facts={data.facts} {vars} options={inGroup(c)} initial={INITIAL[c] ?? null}
            source={t(lang, `fig.source.${c}`, vars)} notes={[t(lang, `${c}.fig.note`), azores]} />
 
-{#if chart && c === 'people'}
-  <Figure {lang} title={t(lang, 'people.chart.title')} subtitle={t(lang, 'people.chart.sub')} ramp={RAMP[c]} wide={false}
-          source={t(lang, 'fig.source.peoplechart', vars)} notes={[t(lang, 'people.chart.note', vars), t(lang, 'people.fig.note')]}>
-    <Lines {lang} {...chart} />
-  </Figure>
-{/if}
-
-{#if health.length && c === 'people'}
-  <Figure {lang} title={t(lang, 'health.chart.title')} subtitle={t(lang, 'health.chart.sub', vars)} ramp={RAMP[c]} wide={false}
-          source={t(lang, 'health.chart.source', vars)} notes={[t(lang, 'health.chart.note', vars)]}>
-    <Scatter points={health} xFmt={pc} yFmt={pc} xAxis={t(lang, 'health.chart.x')} yAxis={t(lang, 'health.chart.y')}
-             caption={t(lang, 'health.chart.title')} />
-  </Figure>
-{/if}
-
 <section class="col">
+  {#if c === 'data'}<h2 id="trust">{t(lang, 'data.trust.h')}</h2>{/if}
   <ul class="points">
     {#each points as p (p)}<li><Rich {lang} text={p} /></li>{/each}
   </ul>
@@ -114,9 +100,13 @@
         </li>
       {/each}
     </ul>
-    <p class="excel">{t(lang, 'data.excel')}</p>
+    <details class="excel"><summary>{t(lang, 'data.excel.h')}</summary><p>{t(lang, 'data.excel')}</p></details>
   {/if}
 </section>
+{#if c === 'climate' && data.deaths}
+  <WinterDeaths deaths={data.deaths} facts={data.facts} {lang} {vars} />
+{/if}
+{/if}
 
 
 <style>
@@ -133,5 +123,7 @@
   .files a { font-weight: 800; }
   .files a { overflow-wrap: anywhere; }
   .meta { display: block; font-size: 0.8125rem; color: var(--ink-2); }
-  .excel { font-size: 0.875rem; color: var(--ink-2); }
+  .excel { font-size: 0.875rem; color: var(--ink-2); margin-top: var(--space-4); }
+  .excel summary { cursor: pointer; font: 800 0.8125rem var(--sans); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); width: max-content; }
+  .excel p { margin: var(--space-2) 0 0; }
 </style>

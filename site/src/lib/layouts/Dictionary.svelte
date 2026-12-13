@@ -6,16 +6,17 @@
   import { DICTIONARY } from '#lib/dictionary.js';
   import { downloadName } from '#lib/viz/mapdata.js';
   import Rich from '#lib/ui/Rich.svelte';
-  let { lang } = $props();
+  import Kicker from '#lib/ui/Kicker.svelte';
+  let { lang, data } = $props();
 </script>
 
 <header class="col page-head">
-  <p class="kicker">{t(lang, 'dict.kicker')}</p>
+  <Kicker {lang} text={t(lang, 'dict.kicker')} parent={data.route.parent} />
   <h1>{t(lang, 'dict.title')}</h1>
   <p class="standfirst">{t(lang, 'dict.standfirst')}</p>
 </header>
 
-<section class="col">
+<section class="wide">
   <h2>{t(lang, 'dict.glossary.h')}</h2>
   <ul class="gloss">
     {#each ['eb', 'lohi', 'cohort', 'mask'] as k (k)}<li><Rich {lang} text={tr(lang, `dict.gloss.${k}`)} /></li>{/each}
@@ -26,6 +27,7 @@
     <p class="swipe">{t(lang, 'dict.swipe')}</p>
     <div class="scroll">
       <table>
+        <colgroup><col class="c1" /><col class="c2" /><col class="c3" /></colgroup>
         <thead><tr><th>{t(lang, 'dict.col')}</th><th>{t(lang, 'dict.meaning')}</th><th>{t(lang, 'dict.unit')}</th></tr></thead>
         <tbody>
           {#each f.rows as [col, pt, en, unit] (col)}
@@ -49,6 +51,9 @@
   table { border-collapse: collapse; font: 400 0.875rem/1.4 var(--sans); width: 100%; min-width: 30rem; }
   thead th { background: var(--ink); color: var(--paper); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; }
   th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
-  td:first-child { white-space: nowrap; }
+  table { table-layout: fixed; }
+  .c1 { width: 30%; } .c2 { width: 50%; } .c3 { width: 20%; }
+  td:first-child { overflow-wrap: anywhere; }
+  .gloss, .file, .tech { max-width: var(--col); }
   .tech { margin-top: var(--space-7); }
 </style>

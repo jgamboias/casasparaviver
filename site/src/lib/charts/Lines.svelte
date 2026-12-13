@@ -44,6 +44,7 @@
   .ln.dash { stroke-dasharray: 4 4; stroke-width: 2; }
   .a { stroke: var(--r5); } .pt.a { fill: var(--r5); }
   .b { stroke: var(--r3); } .pt.b { fill: var(--r3); }
+  .c { stroke: var(--ink-2); stroke-dasharray: 6 4; } .pt.c { fill: var(--ink-2); }
   /* energy classes: the label's own colours */
   .good { stroke: var(--class-a); } .pt.good { fill: var(--class-a); }
   .poor { stroke: var(--class-f); } .pt.poor { fill: var(--class-f); }
@@ -52,5 +53,6 @@
   .key li { display: inline-flex; align-items: center; gap: 6px; }
   .sw { display: inline-block; width: 18px; height: 4px; }
   .sw.a { background: var(--r5); } .sw.b { background: var(--r3); }
+  .sw.c { background: repeating-linear-gradient(90deg, var(--ink-2) 0 6px, transparent 6px 9px); }
   .sw.good { background: var(--class-a); } .sw.poor { background: var(--class-f); }
 </style>

@@ -65,12 +65,12 @@ export const DICTIONARY = [
       ['old_upgraded_<e>', 'casas anteriores a 1961 com o elemento melhorado (vidro duplo, parede ou cobertura isolada); máximos', 'pre-1961 homes with an upgraded element; upper bounds', share],
       ['new_poor_<e>', 'casas posteriores a 1990 em que esse elemento é fraco', 'post-1990 homes where that element is weak', share],
       ['k_*, n_* (coortes)', 'contagens por coorte, sem máscara, para agregar', 'cohort counts, unmasked, for pooling', count],
-      ['homes_rh', 'casas habitadas (alojamentos de residência habitual, Censos 2021)', 'homes lived in (habitual residences, 2021 census)', count],
+      ['homes_rh', 'casas habitadas (alojamentos de residência habitual, Censos 2021)', 'occupied homes (habitual residences, 2021 census)', count],
       ['homes_<x>', 'estimativa do número de casas habitadas com o problema: a percentagem reponderada pela idade das casas dos Censos × as casas habitadas (em branco quando a percentagem reponderada não é publicada); para glass_single, wall_uninsulated_high, wall_uninsulated_low, roof_uninsulated, any_weak_high, any_weak_low',
-        'estimated number of homes lived in with the problem: the share re-weighted to the age of the census homes × the homes lived in (blank where the re-weighted share is not published); for glass_single, wall_uninsulated_high, wall_uninsulated_low, roof_uninsulated, any_weak_high, any_weak_low', count],
+        'estimated number of occupied homes with the problem: the share re-weighted to the age of the census homes × the occupied homes (blank where the re-weighted share is not published); for glass_single, wall_uninsulated_high, wall_uninsulated_low, roof_uninsulated, any_weak_high, any_weak_low', count],
       ['homes_<x>_lo, homes_<x>_hi', 'margem de incerteza aproximada de 95% desse número', 'approximate 95% uncertainty range of that number', count],
       ['share_weak_multi_lo, share_weak_multi_hi', 'das casas habitadas com pelo menos um elemento fraco, a parte em edifícios com 3 ou mais alojamentos (mínimo e máximo: os Censos contam os edifícios por tamanho, não as casas)',
-        'of the homes lived in with at least one weak element, the share in buildings with 3 or more dwellings (lowest and highest: the census counts buildings by size, not homes)', share],
+        'of the occupied homes with at least one weak element, the share in buildings with 3 or more dwellings (lowest and highest: the census counts buildings by size, not homes)', share],
       ['homes_any_weak_multi_lo, homes_any_weak_multi_hi', 'o mesmo, em número de casas', 'the same, as a number of homes', count]
     ]
   },
@@ -182,8 +182,8 @@ export const DICTIONARY = [
       ['ewm, ewm_lo, ewm_hi', 'excesso de óbitos no inverno de pessoas com 65 ou mais anos: óbitos por semana de dezembro a março ÷ os dos quatro meses antes e depois − 1, nos invernos de 2021/22 a 2025/26, e a margem de incerteza de 95%',
         'excess winter deaths of people aged 65 or over: deaths per week from December to March ÷ those of the four months before and after − 1, winters 2021/22 to 2025/26, and the 95% uncertainty range', share],
       ['winters, deaths_65_winter', 'invernos completos e óbitos de pessoas com 65+ nesses invernos', 'complete winters and deaths of people aged 65+ in those winters', count],
-      ['heat_excess, heat_lo, heat_hi', 'óbitos de pessoas com 65+ nas semanas 28–29 de 2022 (onda de calor de julho) acima das mesmas semanas de 2021, 2023, 2024 e 2025, e a margem de 95%',
-        'deaths of people aged 65+ in weeks 28–29 of 2022 (July heatwave) above the same weeks of 2021, 2023, 2024 and 2025, and the 95% range', share]
+      ['heat_excess, heat_lo, heat_hi', 'óbitos de pessoas com 65+ nas semanas 28–29 de 2022 (onda de calor de julho) acima das mesmas semanas de 2021 e de 2023 a 2026, e a margem de 95%',
+        'deaths of people aged 65+ in weeks 28–29 of 2022 (July heatwave) above the same weeks of 2021 and 2023 to 2026, and the 95% range', share]
     ]
   }
 ];

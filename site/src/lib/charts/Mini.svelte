@@ -1,13 +1,15 @@
 <script>
   // The homepage's small graphics, one per box (HTML/SVG, no axes): a compact view of each analysis.
   //   cols   columns 0–100%, value on top, label below: rows [{ label, value, lo? }]; with lo, the column's lower part
-  //          (0–lo) is dark and the rest light; key [{ label, cls }] names the two parts
+  //          (0–lo) is dark and the rest light; key [{ label, cls }] names the two parts; a row with `quiet` shows neither value nor
+  //          label (many narrow columns: only the ends are written); `ends` [left, right] labels the two ends of the
+  //          axis under the columns instead of each column
   //   pie    one share of a whole: value, labels [the share's label, the rest's label]
   //   hbars  horizontal bars, label left, value right: rows [{ label, value, lo?, strong? }]; with lo, a range lo–value
   //   years  one 100% column per year, split in three: rows [{ year, good, poor, old? }]; key [good, middle, poor labels];
   //          marker: the label of the dashed line before the first year that is not `old`
   import { pct } from '#lib/i18n/index.js';
-  let { lang, kind, rows = [], key = [], value = 0, labels = [], max = null, marker = null } = $props();
+  let { lang, kind, rows = [], key = [], value = 0, labels = [], max = null, marker = null, ends = null } = $props();
   const top = $derived(max ?? Math.max(...rows.map((r) => r.value)));
   const range = (r) => (r.lo != null ? `${pct(lang, r.lo)}–${pct(lang, r.value)}` : pct(lang, r.value));
   // pie: the share as a slice from 12 o'clock, clockwise
@@ -24,15 +26,16 @@
     <div class="m-cols">
       {#each rows as r (r.label)}
         <div class="m-col" title="{r.label}: {range(r)}">
-          <span class="m-v">{pct(lang, r.value)}</span>
+          <span class="m-v">{r.quiet ? '\u00a0' : pct(lang, r.value)}</span>
           <span class="m-bar" style:height="{(r.value / top) * 56}px">
             {#if r.lo != null}<i class="k2" style:flex-grow={r.value - r.lo}></i><i class="k1" style:flex-grow={r.lo}></i>
             {:else}<i class="k1" style:flex-grow="1"></i>{/if}
           </span>
-          <span class="m-lab">{r.label}</span>
+          {#if !ends}<span class="m-lab">{r.quiet ? '\u00a0' : r.label}</span>{/if}
         </div>
       {/each}
     </div>
+    {#if ends}<p class="m-ends"><span>{ends[0]}</span><span>{ends[1]}</span></p>{/if}
     {#if key.length}<ul class="m-key">{#each key as k (k.label)}<li><i class={k.cls}></i>{k.label}</li>{/each}</ul>{/if}
   {:else if kind === 'pie'}
     <div class="m-pie">
@@ -88,6 +91,8 @@
   .m-bar i { min-height: 0; flex-basis: 0; }
   .m-lab { margin-top: 3px; font-size: 0.625rem; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
 
+  .m-ends { margin: 3px 0 0; display: flex; justify-content: space-between; gap: var(--space-2); font-size: 0.625rem; line-height: 1.15; }
+  .m-ends span:last-child { text-align: right; }
   .m-pie { display: grid; grid-template-columns: 84px 1fr; gap: var(--space-3); align-items: center; }
   .m-pie svg { width: 84px; height: 84px; display: block; }
   .m-pie .rest { fill: var(--grid); } .m-pie .on { fill: var(--ramp-deficit-5); stroke: var(--paper); stroke-width: 2; }
